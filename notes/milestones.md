@@ -714,3 +714,20 @@ Picture only.
   snow in the hood fold as a pad. Fur hat unchanged.
 - Triangles: rifleman 1 311, officer 1 260, MG gunner 1 419 (test_sv1 budget ≤ 1 450), Finn ~1 250–1 280
   (test_net2b < 1 450). Still one draw call each. Soviet mesh sums in test_net2b updated.
+
+
+## SV2 – the greatcoat (shinel) (2026-11-27)
+Plan: `claude/plan-soldier-polish.md`. Picture only. Soviets only (the Finns wear the smock).
+- Skirt: `_skirt_grid()` – 16 sides, rings `SKIRT` from the belt (0.98) to mid-calf (hem 0.31) +
+  an inner hem ring (cloth thickness from below); flares from 0.18 to 0.29 m; `SKIRT_FOLDS` 8 soft
+  folds deepening towards the hem (`SKIRT_FOLD_DEPTH` 7 %), a back pleat from `SKIRT_PLEAT_FROM`
+  0.82 m down (`_skirt_ripple`); hollows + just under the belt darker (`_skirt_color`, a `_color_fn`).
+  Same hip/thigh weights as before (sways with the legs).
+- Thin dark strips lying on the surface (`_strip`): the front edge (`FRONT_EDGE_A`) on the chest and
+  the skirt, the back pleat.
+- Fold-down collar `COLLAR` (lathe, 8 sides) with crimson tabs (`COLLAR_TAB`); brass belt buckle.
+- Sleeves 8 sides, a round elbow (sphere on the forearm) so a bent arm doesn't pinch, a turned-back
+  flared cuff; `_open_ends` leaves the hidden ends of these tubes open (saves 48 triangles).
+- Officer's map case moved out to x −0.238 (the wider skirt covered it).
+- Triangles: rifleman 1 531, officer 1 480, MG gunner 1 639 (test_sv1 ≤ 1 650, test_p2 < 1 650).
+  `shots_sv1.gd [prefix] [battle]` – battle 3 = daylight pictures.

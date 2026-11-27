@@ -1,7 +1,8 @@
 extends Node
 ## SV1 screenshots: Soviet soldiers close up (faces, hands, boots) – before/after pictures
 ## (not part of the game).
-##   xvfb-run -a godot --rendering-driver opengl3 --path . --script tools/run.gd -- tools/shots_sv1.gd [prefix]
+##   xvfb-run -a godot --rendering-driver opengl3 --path . --script tools/run.gd -- tools/shots_sv1.gd [prefix] [battle]
+## (battle: the look of that battle's weather / time of day; default = the game's start, 0 = keep it)
 
 var _cam: Camera3D
 var _walker: Enemy
@@ -26,6 +27,11 @@ func _ready() -> void:
 		vm.visible = false
 	p.weapons.set_process(false)
 	p.global_position = Vector3(0, -0.5, 40.0)
+	if args.size() > 2 and int(args[2]) > 0:
+		var dusk: DuskLight = game.get_node("Dusk")
+		dusk.set_process(false)
+		dusk._show_battle(int(args[2])) # e.g. 3 = daylight
+		dusk._apply_blend(0.0)
 	_cam = Camera3D.new()
 	_cam.fov = 40.0
 	_cam.near = 0.05

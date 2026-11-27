@@ -130,3 +130,6 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   (test_m2's 100 m shot failed ~1 in 10 this way until 19 Nov 2026.)
 - EC1b: NavigationAgent3D `path_desired_distance` 1.0 cuts the corners of the zigzag trench (soldiers stick
   on the inner corner). Path points sit ~0.4 m above the floor, so a distance below ~0.45 m is never reached.
+- `test_m3` "enemy fire damages the player" failed once in run_all (27 Nov 2026, SV2 – a picture-only
+  change) and passed on 3 reruns: one kneeling soldier sometimes misses for the whole 60 s. Rerun
+  before hunting a bug; if it repeats, look at enemy accuracy / the test's time limit.

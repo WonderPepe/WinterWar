@@ -107,7 +107,10 @@ you work on. Update this file and the right note at the end of every milestone.
   SV1b: rounder soldiers, Soviets and co-op Finns – oval chests into round shoulder caps, rounded
   boots, the budenovka / officer's cap with bulging sides and curved peaks (`SoldierMesh._lathe`,
   `_grid`, `_brim`, `_band`, `_rounded_foot`); ≤ 1 450 triangles, one draw call.
-  Next: SV2, then HR1–HR4; or owner's choice – online co-op ON0–ON5 (plan in Claude Docs, project doc
+  SV2: the greatcoat – long flaring skirt to mid-calf with soft folds, back pleat, front edge,
+  fold-down collar with crimson tabs, 8-sided sleeves with round elbows and turned-back cuffs, belt
+  buckle; ≤ 1 650 triangles (`_skirt_grid`, `_strip`).
+  Next: HR1–HR4 (hit reactions, `claude/plan-hit-reactions.md`); or owner's choice – online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0
   review's list (project doc `claude/review-2026-11-12.md`: U3, U4, D6, P2, V5, …) or wreck cover /
   field cover (idea 0). See `notes/milestones.md`.

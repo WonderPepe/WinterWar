@@ -54,6 +54,8 @@ const SNOW := Color(0.9, 0.93, 0.98, 0.0)
 const CAP := Color(0.36, 0.36, 0.27, 0.5)
 const CAP_BAND := Color(0.5, 0.1, 0.13, 0.0)
 const LEATHER := Color(0.3, 0.19, 0.11, 0.0)
+const BRASS := Color(0.5, 0.42, 0.22, 0.0) ## SV2: belt buckle.
+const COLLAR_TAB := Color(0.5, 0.07, 0.12, 0.0) ## SV2: crimson collar tabs (infantry).
 
 static var _cached: Dictionary = {} # EnemyData.Kind -> ArrayMesh
 
@@ -111,8 +113,13 @@ static func _build(kind: int = 0) -> ArrayMesh:
 	_use_bone(Bone.SPINE)
 	# SV1b: an oval chest that rounds over into the shoulders (no more tent-shaped top).
 	_lathe(CHEST, 10, COAT)
+	_strip_on_lathe(CHEST, FRONT_EDGE_A, 0.012, COAT_DARK) # SV2: the coat's front edge
 	_frustum(Vector3(0, 0.975, 0), Vector3(0, 1.04, 0), 0.188, 0.188, 10, BELT, 0.74)
-	_frustum(Vector3(0, 1.43, 0), Vector3(0, 1.5, 0), 0.075, 0.07, 8, COAT_DARK)
+	_box(Vector3(0, 1.007, -0.141), Vector3(0.05, 0.046, 0.01), BRASS) # SV2: belt buckle
+	# SV2: the wide fold-down collar, with the crimson infantry tabs at its front ends.
+	_lathe(COLLAR, 8, COAT_DARK)
+	for side in [-1.0, 1.0]:
+		_box(Vector3(side * 0.05, 1.468, -0.112), Vector3(0.032, 0.026, 0.006), COLLAR_TAB, Vector3(-0.55, side * 0.45, side * 0.35))
 	_box(Vector3(-0.1, 1.02, -0.13), Vector3(0.08, 0.07, 0.05), BELT)
 	_box(Vector3(0.1, 1.02, -0.13), Vector3(0.08, 0.07, 0.05), BELT)
 	# Snow lying on the shoulders: thin rounded pads.
@@ -134,11 +141,17 @@ static func _build(kind: int = 0) -> ArrayMesh:
 		var side: float = clampf(0.5 + p.x / 0.25, 0.0, 1.0) # 0 = left, 1 = right
 		return [PackedInt32Array([Bone.HIPS, Bone.THIGH_L, Bone.THIGH_R, 0]),
 			PackedFloat32Array([1.0 - leg, leg * (1.0 - side), leg * side, 0.0])]
-	_frustum(Vector3(0, 0.98, 0), Vector3(0, 0.36, 0), 0.18, 0.29, 10, COAT, 0.8)
+	# SV2: the shinel – long (to mid-calf), flaring, soft folds that deepen towards the hem, a pleat
+	# down the back; the hollows of the folds are a little darker (vertex colour).
+	_color_fn = _skirt_color
+	_grid(_skirt_grid(), _skirt_centers(), COAT)
+	_color_fn = Callable()
+	_strip_on_skirt(FRONT_EDGE_A, 0.012, COAT_DARK) # the front edge, left side over right
+	_strip_on_skirt(PI, 0.016, COAT_DARK, SKIRT_PLEAT_FROM) # the back pleat
 	_bone_fn = Callable()
 	if officer:
 		_use_bone(Bone.HIPS)
-		_box(Vector3(-0.2, 0.8, -0.02), Vector3(0.04, 0.2, 0.23), LEATHER) # map case
+		_box(Vector3(-0.238, 0.8, -0.02), Vector3(0.04, 0.2, 0.23), LEATHER) # map case
 
 	# --- Head: neck, face, budenovka (pointed cloth helmet) with star, peak and neck flap ---
 	# SV1: the neck bends smoothly – its bottom stays with the chest, its top turns with the head.
@@ -175,13 +188,17 @@ static func _build(kind: int = 0) -> ArrayMesh:
 		var fore: int = Bone.FOREARM_L if side < 0 else Bone.FOREARM_R
 		var shoulder := rest_global(upper)
 		_use_bone(upper)
-		_frustum(shoulder + Vector3(0, 0.02, 0), shoulder - Vector3(0, ARM_UPPER, 0), 0.062, 0.052, 6, COAT)
+		_open_ends = true # (the ends are inside the shoulder cap, the elbow and the cuff)
+		_frustum(shoulder + Vector3(0, 0.02, 0), shoulder - Vector3(0, ARM_UPPER, 0), 0.062, 0.054, 8, COAT)
 		# SV1b: a round shoulder cap on the joint – it turns in place when he lifts the arm.
 		_sphere(shoulder + Vector3(-side * 0.004, 0.0, 0.0), Vector3(0.07, 0.068, 0.072), 6, 3, COAT)
 		var elbow := rest_global(fore)
 		_use_bone(fore)
-		_frustum(elbow + Vector3(0, 0.02, 0), elbow - Vector3(0, 0.25, 0), 0.052, 0.047, 6, COAT)
-		_frustum(elbow - Vector3(0, 0.2, 0), elbow - Vector3(0, 0.26, 0), 0.05, 0.05, 6, COAT_DARK)
+		# SV2: 8-sided sleeve, a round elbow (no pinching when he bends it), a turned-back cuff.
+		_sphere(elbow, Vector3(0.054, 0.05, 0.054), 5, 2, COAT)
+		_frustum(elbow + Vector3(0, 0.0, 0), elbow - Vector3(0, 0.22, 0), 0.053, 0.048, 8, COAT)
+		_frustum(elbow - Vector3(0, 0.195, 0), elbow - Vector3(0, 0.255, 0), 0.053, 0.06, 8, COAT_DARK)
+		_open_ends = false
 		_use_bone(Bone.HAND_L if side < 0 else Bone.HAND_R)
 		_build_fist(elbow - Vector3(0, 0.25, 0), side)
 
@@ -254,6 +271,18 @@ const HEAD_CENTER := Vector3(0, 1.6, -0.005)
 const CHEST: Array = [Vector4(0.99, 0.176, 0.127, 0.0), Vector4(1.31, 0.2, 0.144, 0.0),
 		Vector4(1.39, 0.203, 0.145, 0.0), Vector4(1.435, 0.188, 0.135, 0.0), Vector4(1.47, 0.145, 0.105, 0.0),
 		Vector4(1.49, 0.085, 0.075, 0.0)]
+## SV2: the fold-down collar: up round the neck, folded over and lying out on the shoulders.
+const COLLAR: Array = [Vector4(1.43, 0.086, 0.078, 0.006), Vector4(1.503, 0.079, 0.073, 0.008),
+		Vector4(1.511, 0.093, 0.086, 0.008), Vector4(1.472, 0.13, 0.116, 0.008), Vector4(1.452, 0.143, 0.126, 0.008)]
+## SV2: the greatcoat skirt, belt → hem: (height, half width, half depth). The last ring is the
+## inside of the hem (so you see the cloth's thickness from below).
+const SKIRT: Array = [Vector3(0.98, 0.177, 0.13), Vector3(0.8, 0.205, 0.155), Vector3(0.55, 0.25, 0.192),
+		Vector3(0.31, 0.29, 0.224), Vector3(0.315, 0.272, 0.208)]
+const SKIRT_SIDES: int = 16
+const SKIRT_FOLDS: int = 8 ## Crests round the skirt (one every 2 sides).
+const SKIRT_FOLD_DEPTH: float = 0.07 ## At the hem, as a share of the radius (none at the belt).
+const SKIRT_PLEAT_FROM: float = 0.82 ## The back pleat runs from this height down.
+const FRONT_EDGE_A: float = -0.13 ## SV2: where the coat closes (angle; 0 = front, − = his right… seen from front: left over right).
 ## SV1b: the budenovka's rings, from the band up to the rounded tip.
 const BUDENOVKA: Array = [Vector4(1.643, 0.113, 0.113, 0.0), Vector4(1.665, 0.119, 0.119, 0.0), Vector4(1.7, 0.113, 0.113, 0.001),
 		Vector4(1.75, 0.09, 0.09, 0.003), Vector4(1.8, 0.057, 0.057, 0.005), Vector4(1.84, 0.026, 0.026, 0.007),
@@ -363,6 +392,98 @@ static func _lathe_radius(profile: Array, y: float) -> float:
 		if y >= a.x and y <= b.x:
 			return lerpf(a.z, b.z, (y - a.x) / maxf(b.x - a.x, 0.0001))
 	return 0.0
+
+
+## SV2: how deep the skirt's folds are at height y (0 at the belt … 1 at the hem).
+static func _skirt_fold(y: float) -> float:
+	return clampf((0.98 - y) / 0.67, 0.0, 1.0)
+
+
+## SV2: the skirt's radius factor at angle a, height y: folds + the back pleat.
+static func _skirt_ripple(a: float, y: float) -> float:
+	var k: float = _skirt_fold(y)
+	var r: float = 1.0 + SKIRT_FOLD_DEPTH * k * cos(SKIRT_FOLDS * a)
+	if y < SKIRT_PLEAT_FROM:
+		var back: float = wrapf(a - PI, -PI, PI)
+		r -= 0.09 * clampf((SKIRT_PLEAT_FROM - y) / 0.2, 0.0, 1.0) * _bell(back, 0.0, 0.2)
+	return r
+
+
+static func _skirt_point(ring: Vector3, a: float) -> Vector3:
+	var m: float = _skirt_ripple(a, ring.x)
+	return Vector3(sin(a) * ring.y * m, ring.x, -cos(a) * ring.z * m)
+
+
+static func _skirt_grid() -> Array:
+	var grid: Array = []
+	for ring in SKIRT:
+		var row: Array[Vector3] = []
+		for s in SKIRT_SIDES + 1:
+			row.append(_skirt_point(ring, TAU * s / SKIRT_SIDES))
+		grid.append(row)
+	return grid
+
+
+static func _skirt_centers() -> Array[Vector3]:
+	var c: Array[Vector3] = []
+	for ring in SKIRT:
+		c.append(Vector3(0, ring.x, 0))
+	return c
+
+
+## SV2: vertex colour of the skirt: the hollows of the folds and the back pleat a little darker,
+## and a shadow just under the belt.
+static func _skirt_color(p: Vector3, c: Color) -> Color:
+	if c.a < 0.75:
+		return c
+	var a: float = atan2(p.x, -p.z)
+	var dip: float = 1.0 - _skirt_ripple(a, p.y) # > 0 in a hollow
+	var shade: float = clampf(dip * 3.0, 0.0, 0.35)
+	if p.y > 0.95:
+		shade += 0.1 # under the belt
+	return Color(c.r * (1.0 - shade), c.g * (1.0 - shade), c.b * (1.0 - shade), c.a)
+
+
+## SV2: a thin dark strip lying on the skirt at angle a (front edge, back pleat), from the belt
+## (or from height `from`) to the hem.
+static func _strip_on_skirt(a: float, width: float, col: Color, from: float = 1.0) -> void:
+	var pts: Array[Vector3] = []
+	for i in SKIRT.size() - 1: # (not the inside of the hem)
+		var ring: Vector3 = SKIRT[i]
+		if ring.x > from:
+			var next: Vector3 = SKIRT[i + 1]
+			if next.x < from:
+				pts.append(_skirt_point(ring.lerp(next, (ring.x - from) / (ring.x - next.x)), a))
+			continue
+		pts.append(_skirt_point(ring, a))
+	_strip(pts, width, col)
+
+
+## SV2: the same on a lathe (the chest).
+static func _strip_on_lathe(profile: Array, a: float, width: float, col: Color) -> void:
+	var pts: Array[Vector3] = []
+	for v4 in profile:
+		var v: Vector4 = v4
+		if v.x > 1.45:
+			break # the collar covers the top
+		pts.append(Vector3(sin(a) * v.y, v.x, -cos(a) * v.z + v.w))
+	_strip(pts, width, col)
+
+
+## A ribbon through `pts` (top to bottom or bottom to top), lifted 3 mm off the surface (outward
+## from the body's centre line), `width` wide.
+static func _strip(pts: Array[Vector3], width: float, col: Color) -> void:
+	for i in pts.size() - 1:
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[i + 1]
+		var na := Vector3(a.x, 0, a.z).normalized()
+		var nb := Vector3(b.x, 0, b.z).normalized()
+		var sa: Vector3 = na.cross(Vector3.UP) * width * 0.5
+		var sb: Vector3 = nb.cross(Vector3.UP) * width * 0.5
+		a += na * 0.003
+		b += nb * 0.003
+		_tri(a - sa, b - sb, b + sb, na, nb, nb, col)
+		_tri(a - sa, b + sb, a + sa, na, nb, na, col)
 
 
 ## SV1b: a curved peak (visor) round the front: from angle a0 to a1 (0 = straight ahead),
@@ -580,6 +701,7 @@ static func tri(a: Vector3, b: Vector3, c: Vector3, na: Vector3, nb: Vector3, nc
 	_tri(a, b, c, na, nb, nc, col)
 
 
+static var _open_ends: bool = false ## SV2: tubes whose ends are hidden (sleeves) are left open.
 static var _bones := PackedInt32Array([0, 0, 0, 0])
 static var _weights := PackedFloat32Array([1.0, 0.0, 0.0, 0.0])
 
@@ -638,7 +760,9 @@ static func _frustum(a: Vector3, b: Vector3, ra: float, rb: float, sides: int, c
 	for i in sides:
 		_tri(ring_a[i], ring_b[i], ring_b[i + 1], normals[i], normals[i], normals[i + 1], col)
 		_tri(ring_a[i], ring_b[i + 1], ring_a[i + 1], normals[i], normals[i + 1], normals[i + 1], col)
-	# Close the narrow end so you can't look into the tube.
+	# Close the narrow end so you can't look into the tube (not when it is hidden anyway, SV2).
+	if _open_ends:
+		return
 	var tip: Vector3 = b if rb <= ra else a
 	var ring: Array[Vector3] = ring_b if rb <= ra else ring_a
 	var cap_n: Vector3 = axis if rb <= ra else -axis
