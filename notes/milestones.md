@@ -755,4 +755,10 @@ Owner approved the plan; blood stains are cleared at the day change (like the dr
   the head (fire), thrown (blast), sits against the wall (no room). Wall / sandbags / tank / trench-edge
   rays pick another side. The rifle drops into the snow, the body lies on the slope, thud on contact,
   a blood stain spreads under him. Details: `notes/soldiers-effects-sound.md` "HR3". Next: HR4 (polish).
+- Owner's benchmark after HR3 (2026-11-30, Windows, Radeon 780M, High, 1904 × 1022): 436.3 FPS
+  (2.29 ms), 1% low 360, worst 13.1 ms, draw calls 213 avg / 315 max, 260k triangles, physics
+  2.44 ms, 153 MB / 90 MB video, load 1.0 s. Against 20 Nov (TR1): −8 % FPS, +10 / +13 draw calls,
+  +25k triangles, +0.6 ms physics – expected from V10c (24 soldiers alive instead of 16, body
+  batches), SV1–SV2 (≈ +50 % triangles per soldier) and HR2/HR3 (2 blood MultiMeshes). Max draw calls
+  315 is now 15 over the README's 300: win them back (forest, props) before adding much new art.
 
