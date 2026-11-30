@@ -315,6 +315,13 @@ func _pose(delta: float) -> void:
 		var tilt: Quaternion = _x(pitch * 0.6)
 		gun_pos = pivot + tilt * (at - pivot)
 		gun_rot = tilt * _x(down)
+	# MC1: a rifle-butt blow – the gun swings round, the butt is driven forward at head height
+	# and the chest leans into it. (Read from the Melee child, which every computer runs.)
+	var blow: float = _blow_amount() if hands == Hands.GUN else 0.0
+	if blow > 0.0:
+		gun_pos = gun_pos.lerp(Vector3(-0.02, 0.56, -0.42), blow)
+		gun_rot = gun_rot.slerp(Quaternion(Basis.looking_at(Vector3(0.25, 0.12, 0.96).normalized(), Vector3.UP)), blow)
+		t[B.SPINE] = (t[B.SPINE] as Quaternion) * _x(-0.25 * blow) * Quaternion(Vector3.UP, 0.35 * blow)
 	# Recoil: the gun jumps back and up.
 	gun_pos += gun_rot * Vector3(0, 0.02, 0.06) * _kick
 	gun_rot = gun_rot * _x(0.15 * _kick)
@@ -326,7 +333,7 @@ func _pose(delta: float) -> void:
 		_skeleton.set_bone_pose_rotation(bone, _rot[bone])
 	_hips_y = lerpf(_hips_y, hips_y, w)
 	_skeleton.set_bone_pose_position(B.HIPS, Vector3(0, _hips_y, 0))
-	var gw: float = clampf(w + _kick, 0.0, 1.0)
+	var gw: float = 1.0 if blow > 0.0 else clampf(w + _kick, 0.0, 1.0) # (the blow is quick: no smoothing)
 	_gun_pos = _gun_pos.lerp(gun_pos, gw)
 	_gun_rot = _gun_rot.slerp(gun_rot, gw)
 	_skeleton.set_bone_pose_position(B.RIFLE, _gun_pos)
@@ -375,6 +382,21 @@ func _pose(delta: float) -> void:
 	_update_bottle(show_bottle)
 	SoldierMesh.reach(_skeleton, B.UPPER_ARM_R, B.FOREARM_R, right, pole_r)
 	SoldierMesh.reach(_skeleton, B.UPPER_ARM_L, B.FOREARM_L, left, pole_l)
+
+
+## MC1: how far into the rifle-butt blow the body is: 0 = normal pose, 1 = the butt forward
+## (reached when the blow lands, held a moment, then back).
+func _blow_amount() -> float:
+	if _player.melee == null:
+		return 0.0
+	var s: float = _player.melee.swing_progress()
+	if s < 0.0:
+		return 0.0
+	var hit: float = _player.melee.hit_at / maxf(_player.melee.swing_time, 0.01)
+	if s < hit:
+		return smoothstep(0.0, hit, s)
+	var hold: float = hit + 0.13
+	return 1.0 if s < hold else 1.0 - smoothstep(hold, 1.0, s)
 
 
 ## Overhand throw (chest space): hand back behind the shoulder → over the top, letting go at

@@ -85,6 +85,7 @@ var _shake: float = 0.0 # camera shake (artillery), local
 @onready var climb: ClimbHandler = $Climb
 var grab: GrenadeGrabHandler ## GR2: picking up a live grenade and throwing it back (made in _ready).
 var body: PlayerBody ## NET2b: the Finnish soldier the other players see (made in _ready).
+var melee: MeleeHandler ## MC1: the rifle-butt blow (made in _ready).
 
 
 func _enter_tree() -> void:
@@ -97,6 +98,9 @@ func _ready() -> void:
 	grab = GrenadeGrabHandler.new()
 	grab.name = "GrenadeGrab"
 	add_child(grab)
+	melee = MeleeHandler.new()
+	melee.name = "Melee"
+	add_child(melee)
 	body = PlayerBody.new()
 	body.name = "Body"
 	add_child(body) # shows itself only on the other players' computers
@@ -401,6 +405,7 @@ func respawn(at: Transform3D) -> void:
 	bandages = max_bandages
 	molotov.reset() # (T2: bottles have to be fetched from the box again)
 	grab.reset()
+	melee.reset()
 	weapons.refill_ammo()
 	is_dead = false
 	input.set_look.rpc_id(get_peer_id(), at.basis.get_euler().y, 0.0) # the owner controls the view

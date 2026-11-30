@@ -125,7 +125,13 @@ you work on. Update this file and the right note at the end of every milestone.
   growing blood stain (one MultiMesh, cleared at the day change); `body_after` 3.5 s.
   HR4: polish – a small settle bounce after landing, the rifle hops once, snow puffs where he lands
   (the bullet-hit snow spray pool), `death…` recordings as the last cry (silent until the owner adds them).
-  Next: owner's choice – online co-op ON0–ON5 (plan in Claude Docs, project doc
+  MC1: close combat, rifle-butt blow – V / middle mouse swings the gun, the butt forward at head height;
+  host hits the nearest Soviet within 1.8 m in front (no walls between), 35 damage (owner: three blows
+  kill) + `Reaction.BLOW` (no blood); "Melee kills" on the end screen / saved run (`MeleeHandler`,
+  Player child `Melee` made in code; `DamageCause.MELEE`). Plan MC2 (Soviet bayonet, a thrust kills
+  slowly – no escape), MC3 (puukko on key 1, Mosin 2, Suomi 3), MC4 (dramatic bayonet death) in
+  project doc `claude/plan-melee.md`.
+  Next: MC2 (Soviet bayonet charge). Other choices – online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0
   review's list (project doc `claude/review-2026-11-12.md`: U3, U4, D6, P2, V5, …) or wreck cover /
   field cover (idea 0). See `notes/milestones.md`.
@@ -196,7 +202,7 @@ you work on. Update this file and the right note at the end of every milestone.
 - `coop-issues.md` – co-op: what works, what breaks, status (NET2)
 - `architecture.md` – multiplayer architecture, co-op connection + load gate (NET1) + retry / day-screen hold (NET2), conventions, groups, physics layers, map coordinates
 - `graphics-and-web.md` – web export limits, quality presets, P1 graphics (sky, snow, forest LOD), weather per battle (B3), motion: spruce sway + cloud drift (V10a), ground tiles (TR1)
-- `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9)
+- `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1)
 - `soldiers-effects-sound.md` – soldier mesh/poses, impact effects, audio buses, background sounds, bodies that stay (V10b) + baked body batches (V10c), Finnish soldier body for the other players (NET2b), hit information (HR1), wound reactions + blood (HR2), death falls (HR3) + settle / puffs / last cry (HR4)
 - `battle.md` – MatchDirector, assault, ammo/bandages, dusk, waves, suppression, officers, MGs, artillery, air raid (A1), saved run / retry / continue (D1), hand grenades (GR1) + throwing them back (GR2) + round a corner in the trench (GR3), trench countdown (TC1)
 - `day-screen.md` – battle briefings (B1), photos, day screen

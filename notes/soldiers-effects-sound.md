@@ -251,3 +251,9 @@ landing puffs reuse the bullet-hit snow spray.
   pitch 0.92–1.08, freed by `become_body`. Files `assets/audio/recorded/death_*.ogg|wav` (README there).
 - Test `tools/test_hr4.gd`; pictures `tools/shots_hr4.gd [prefix] [battle]` (needs `--fixed-fps 30`:
   real landings, 0.05 / 0.15 / 0.35 s after contact).
+
+## Rifle-butt blow on a soldier (MC1)
+- `DamageCause.MELEE` → `Reaction.BLOW` (clip 6 in `SoldierClips`: head snaps back and aside, rifle
+  knocked off aim, left hand lets go, soft knees; aimed like BODY), `reel_blow_time` 0.8 s,
+  `reel_blow_step_m` 0.5. No blood spray / stain (`Enemy.causes_bleeding`). A kill by a blow uses the
+  normal HR3 falls (STAGGER away from the blow, …). Player side: `notes/weapons.md` "Rifle-butt blow (MC1)".

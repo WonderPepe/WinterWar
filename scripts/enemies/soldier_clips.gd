@@ -14,7 +14,7 @@ extends RefCounted
 ##   "rifle_pos"                 → Vector3: the rifle moved (metres, chest space)
 ##   "hand_l"                    → 0…1: the left hand lets go of the rifle and drops
 ##
-## HR2 reactions (Enemy.Reaction). BODY, BLAST and LOW are made for a shot from straight in
+## HR2 reactions (Enemy.Reaction). BODY, BLAST, LOW and BLOW (MC1) are made for a shot from straight in
 ## front; SoldierVisual turns the upper body's x / z changes round to point away from the real
 ## shot, and `y` (a twist) is made for a shot from his RIGHT (turned the other way from the left,
 ## none from the front). STUMBLE and LEGS are made for the LEFT side; mirrored = the right side.
@@ -89,6 +89,20 @@ const REACTIONS: Dictionary = {
 		[0.55, {B.SPINE: Vector3(0.1, -0.1, 0.0), "hips": -0.08,
 				B.THIGH_L: Vector3(0.2, 0, 0), B.SHIN_L: Vector3(-0.35, 0, 0),
 				"rifle": Vector3(-0.15, 0, 0), "hand_l": 0.4}],
+		[0.8, {}],
+	]},
+	# MC1 rifle-butt blow: the head snaps back and aside, the chest follows, the rifle is knocked
+	# off aim and the left hand lets go; he staggers back on soft knees, then recovers.
+	6: {"length": 0.8, "keys": [
+		[0.0, {}],
+		[0.06, {B.SPINE: Vector3(0.38, -0.35, 0.14), B.HEAD: Vector3(0.55, -0.6, 0.35), "hips": -0.02,
+				"rifle": Vector3(0.4, -0.45, 0.0), "rifle_pos": Vector3(0.0, 0.05, 0.1), "hand_l": 0.6}],
+		[0.3, {B.SPINE: Vector3(0.28, -0.3, 0.12), B.HEAD: Vector3(0.2, -0.45, 0.25), "hips": -0.1,
+				B.THIGH_L: Vector3(0.25, 0, 0), B.SHIN_L: Vector3(-0.45, 0, 0),
+				B.THIGH_R: Vector3(0.15, 0, 0), B.SHIN_R: Vector3(-0.3, 0, 0),
+				"rifle": Vector3(-0.3, -0.4, 0.0), "rifle_pos": Vector3(0.0, -0.08, 0.06), "hand_l": 0.9}],
+		[0.55, {B.SPINE: Vector3(0.1, -0.1, 0.04), B.HEAD: Vector3(0.05, -0.12, 0.06), "hips": -0.05,
+				B.THIGH_L: Vector3(0.1, 0, 0), B.SHIN_L: Vector3(-0.2, 0, 0), "rifle": Vector3(-0.1, 0, 0), "hand_l": 0.3}],
 		[0.8, {}],
 	]},
 }

@@ -167,7 +167,7 @@ func _trigger_finger_target() -> float:
 		return 0.0
 	var vm: ViewModel = _current_view_model() if current_slot < _view_models.size() else null
 	var busy: bool = is_reloading_now() or player.is_sprinting or player.is_bandaging or player.is_climbing \
-			or _now() < _raised_until or (vm != null and vm.is_cocking)
+			or _now() < _raised_until or (vm != null and vm.is_cocking) or player.melee.is_swinging()
 	if busy:
 		return 0.0
 	if is_aiming or _now() - _last_shot_time < 0.6 or input.fire_held:
@@ -199,7 +199,7 @@ func _process(delta: float) -> void:
 	var bottle: bool = _hands_busy() # T2: right mouse lights / aims the bottle instead (GR2: or a grenade in the hand)
 	var cocking: bool = get_mounted_gun() == null and current_slot < _view_models.size() and _current_view_model().is_cocking
 	is_aiming = input.aim_held and not reloading_hand_weapon and not player.is_sprinting and not player.is_bandaging \
-			and not player.is_climbing \
+			and not player.is_climbing and not player.melee.is_swinging() \
 			and not bottle and not cocking
 	_aim_t = move_toward(_aim_t, 1.0 if is_aiming else 0.0, delta / maxf(w.ads_time, 0.01))
 	holder.visible = player.is_local_player() and not player.is_dead and get_mounted_gun() == null and not bottle
@@ -258,7 +258,7 @@ func _owner_process(delta: float, w: WeaponData) -> void:
 
 func _can_fire_now() -> bool:
 	return _now() >= _next_fire_time and not is_reloading_now() and not player.is_sprinting and not player.is_dead \
-			and not player.is_bandaging and not player.is_climbing
+			and not player.is_bandaging and not player.is_climbing and not player.melee.is_swinging()
 
 
 func _fire(w: WeaponData) -> void:
@@ -386,15 +386,22 @@ func _host_process(delta: float, w: WeaponData) -> void:
 		input.consume_reload()
 		if slot == current_slot:
 			return
-	if slot >= 0 and slot < loadout.size() and slot != current_slot:
+	if slot >= 0 and slot < loadout.size() and slot != current_slot and not player.melee.is_swinging():
 		is_reloading = false
 		current_slot = slot
-	if input.consume_reload() and not player.is_climbing: # (C1: hands busy)
+	if input.consume_reload() and not player.is_climbing and not player.melee.is_swinging(): # (C1 / MC1: hands busy)
 		_start_reload(w)
 	if is_reloading:
 		_reload_timer -= delta
 		if _reload_timer <= 0.0:
 			_finish_reload(get_current_weapon())
+
+
+## Host (MC1): start a reload now if one is possible (after a rifle-butt swing cut it short).
+func start_reload_now() -> void:
+	var w := get_current_weapon()
+	if w and get_mounted_gun() == null:
+		_start_reload(w)
 
 
 ## Host only: spare ammo back to the starting amount (ammo crate). Magazines stay as they are.
@@ -583,6 +590,19 @@ func _on_cock_sound_cue(w: WeaponData) -> void:
 
 
 func _current_view_model() -> ViewModel:
+	return _view_models[current_slot]
+
+
+## MC1: true while the gun is being raised (switched in) or cocked – no rifle-butt swing then.
+func is_raising() -> bool:
+	var vm := get_view_model()
+	return _now() < _raised_until or (vm != null and vm.is_cocking)
+
+
+## MC1: the hand weapon's view model now (null on the Maxim or without one).
+func get_view_model() -> ViewModel:
+	if get_mounted_gun() or current_slot >= _view_models.size():
+		return null
 	return _view_models[current_slot]
 
 

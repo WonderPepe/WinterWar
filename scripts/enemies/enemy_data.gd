@@ -158,3 +158,8 @@ enum Kind { RIFLEMAN, OFFICER, MG_GUNNER }
 @export var reel_max_chain: float = 1.5
 ## ...and then for this long hits only make him flinch (so a burst can't hold him forever).
 @export var reel_immune_time: float = 1.0
+
+@export_group("Close combat (MC1)")
+## A rifle-butt blow: he reels this long (no aiming, firing or throwing)...
+@export var reel_blow_time: float = 0.8
+@export var reel_blow_step_m: float = 0.5 ## ...and staggers this far back from the blow.

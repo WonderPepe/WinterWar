@@ -61,6 +61,15 @@ signal cock_sound_cue
 ## AR3: on the way from the grip to the bolt / cocking knob (and back) the hand passes this far
 ## (Model space) from the straight line – up and out, so it goes over the receiver, not through it.
 @export var bolt_hand_lift: Vector3 = Vector3.ZERO
+@export_group("Rifle-butt blow (MC1)")
+## Pulled back and turned before the blow (offset in metres, turn in degrees x/y/z)...
+@export var melee_windup_offset: Vector3 = Vector3(0.08, -0.05, 0.08)
+@export var melee_windup_rotation_deg: Vector3 = Vector3(-10.0, -30.0, -20.0)
+## ...and where the gun is when the butt lands: swung round, the butt forward at head height,
+## the muzzle back over the left shoulder (left hand up by the face, right hand forward).
+@export var melee_strike_offset: Vector3 = Vector3(-0.42, 0.34, -0.04)
+@export var melee_strike_rotation_deg: Vector3 = Vector3(23.0, 157.0, -20.0)
+@export_group("")
 
 const MAX_DROPPED_MAGAZINES: int = 4
 ## Magazine reload, as parts of the reload time: [pulled out, dropped, at the pouch,
@@ -613,6 +622,40 @@ func _cock_knock() -> void:
 	is_cocked = true
 	_kick_back += 0.006
 	_kick_rotation += deg_to_rad(0.6)
+
+
+## MC1: the rifle-butt blow. The gun is pulled back and turned (`melee_windup_*`), then the
+## butt is driven forward at head height (`melee_strike_*`, reached at `hit_at`), held a moment
+## and brought back to rest by `duration`. The hands stay on their grips (the arms follow).
+## Kills any reload / bolt movement that was playing (the WeaponController restarts a reload).
+func play_melee(duration: float, hit_at: float) -> void:
+	_restart_tween()
+	_tween.set_parallel(true)
+	var wind: float = hit_at * 0.45
+	var windup_rot := _deg3(melee_windup_rotation_deg)
+	var strike_rot := _deg3(melee_strike_rotation_deg)
+	_tween.tween_property(self, "anim_offset", melee_windup_offset, wind).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self, "anim_rotation", windup_rot, wind).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self, "anim_offset", melee_strike_offset, hit_at - wind).set_delay(wind) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_tween.tween_property(self, "anim_rotation", strike_rot, hit_at - wind).set_delay(wind) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var back_at: float = hit_at + 0.08
+	var back: float = maxf(duration - back_at, 0.05)
+	_tween.tween_property(self, "anim_offset", Vector3.ZERO, back).set_delay(back_at) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_tween.tween_property(self, "anim_rotation", Vector3.ZERO, back).set_delay(back_at) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## MC1: a jolt through the gun when the blow lands (metres back, degrees up).
+func add_kick(back_m: float, rotation_deg: float) -> void:
+	_kick_back += back_m
+	_kick_rotation += deg_to_rad(rotation_deg)
+
+
+static func _deg3(v: Vector3) -> Vector3:
+	return Vector3(deg_to_rad(v.x), deg_to_rad(v.y), deg_to_rad(v.z))
 
 
 ## Weapon switched in: start low and raise it. `cock`: then pull the cocking handle (the first

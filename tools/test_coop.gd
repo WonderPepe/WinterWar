@@ -17,6 +17,7 @@ var client_pid: int = -1
 var _client_lines: PackedStringArray = []
 var _client_done: bool = false
 var _shoot_request: String = ""
+var _swing_request: bool = false
 var _finish: bool = false
 
 
@@ -131,6 +132,27 @@ func _run_host() -> void:
 	var dead: bool = await wait_for(func() -> bool: return not is_instance_valid(enemy) or enemy.state == Enemy.State.DEAD, 15.0)
 	check(dead, "a shot from the client killed the Soviet (host decides)")
 	check(cp.kills >= 1, "the kill counts for the client (%d)" % cp.kills)
+	# MC1: a rifle-butt blow from the client – a Soviet 1.2 m in front of him; the host decides.
+	var target: Enemy = null
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e is Enemy and (e as Enemy).state != Enemy.State.DEAD and not (e as Enemy).is_in_group("tanks"):
+			target = e
+			break
+	if target:
+		var mz: float = pz - 1.2
+		target.global_position = Vector3(px, ground.call(px, mz) + 0.05, mz)
+		target.velocity = Vector3.ZERO
+		target.set_physics_process(false)
+		var hp: float = target.health
+		await get_tree().create_timer(0.4).timeout
+		_swing.rpc_id(client_id)
+		var shown: bool = await wait_for(func() -> bool: return cp.melee.is_swinging(), 10.0)
+		check(shown, "MC1: the client's swing reached the host (his body swings there)")
+		var struck: bool = await wait_for(func() -> bool: return not is_instance_valid(target) or target.health < hp, 5.0)
+		check(struck and is_instance_valid(target) and absf(hp - target.health - cp.melee.damage) < 0.01,
+				"MC1: the host landed the client's blow (%.0f → %.0f)" % [hp, target.health if is_instance_valid(target) else -1.0])
+	else:
+		check(false, "MC1: a living Soviet for the blow")
 	var reported: bool = await wait_for(func() -> bool: return _client_done, 20.0)
 	check(reported, "client sent its report")
 	for line in _client_lines:
@@ -174,6 +196,11 @@ func ccheck(cond: bool, msg: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _shoot(enemy_name: String) -> void:
 	_shoot_request = enemy_name
+
+
+@rpc("authority", "call_remote", "reliable")
+func _swing() -> void:
+	_swing_request = true
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -235,6 +262,14 @@ func _run_client() -> void:
 				tries += 1
 				await get_tree().create_timer(1.6).timeout # Mosin bolt time
 			ccheck(not is_instance_valid(enemy) or enemy.state == Enemy.State.DEAD, "the client sees the Soviet die (after %d shots)" % tries)
+		# MC1: the host asks for a rifle-butt blow – the swing starts here at once (no waiting).
+		var swing: bool = await wait_for(func() -> bool: return _swing_request, 30.0)
+		ccheck(swing, "host asked for the rifle-butt blow")
+		if swing:
+			me.input.look_pitch = 0.0
+			me.melee.press()
+			ccheck(me.melee.is_swinging(), "MC1: the client's own swing starts at once")
+			await get_tree().create_timer(1.0).timeout
 	_client_report.rpc_id(1, _lines)
 	await wait_for(func() -> bool: return _finish, 30.0)
 	NetworkManager.leave_game() # like the pause menu's "Main menu"

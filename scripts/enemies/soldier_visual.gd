@@ -835,7 +835,7 @@ func _play_death_voice() -> void:
 
 
 func _death_cause_bleeds() -> bool:
-	return death_cause != Enemy.DamageCause.FIRE
+	return Enemy.causes_bleeding(death_cause)
 
 
 ## HR2: the wound reaction's pose now, ready to lay on top: bones and the rifle as Quaternions,
@@ -846,7 +846,8 @@ func _clip_pose() -> Dictionary:
 	if clip_kind == 0:
 		return {}
 	var raw: Dictionary = SoldierClips.sample(clip_kind, clip_time, _clip_mirror, _clip_size)
-	var aimed: bool = clip_kind == Enemy.Reaction.BODY or clip_kind == Enemy.Reaction.BLAST or clip_kind == Enemy.Reaction.LOW
+	var aimed: bool = clip_kind == Enemy.Reaction.BODY or clip_kind == Enemy.Reaction.BLAST or clip_kind == Enemy.Reaction.LOW \
+			or clip_kind == Enemy.Reaction.BLOW
 	var side: float = sin(_clip_yaw) # 1 = from his right, -1 = left, 0 = front or back
 	var turn := Quaternion(Vector3.UP, -_clip_yaw)
 	var out: Dictionary = {}

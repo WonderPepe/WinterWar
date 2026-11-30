@@ -770,3 +770,17 @@ Owner: add the death-sound hook now (he provides recordings later); puffs = the 
   calls); `death…` recordings in `assets/audio/recorded/` play as his last cry (silent until added).
   Details: `notes/soldiers-effects-sound.md` "HR4". HR1–HR4 are all done.
 
+
+## MC1 – the rifle-butt blow (2026-11-30)
+Plan for close combat (MC1 stock, MC2 Soviet bayonet, MC3 puukko on key 1, MC4 dramatic bayonet
+death later): project doc `claude/plan-melee.md`. **Owner decisions:** blow **35 damage** (close combat
+intensive, three blows kill), **V and the middle mouse button**, **"Melee kills" on the end screen**;
+for later: bayonet thrust = 100 (slow death, no escape), puukko on key 1 (Mosin 2, Suomi 3), bayonet
+charges the same on every difficulty.
+- V / middle mouse (`melee` action): the gun swings round, the butt is driven forward at head height
+  (0.6 s, the blow at 0.2 s). The host hits only the nearest living Soviet within 1.8 m in front
+  (70° cone), never through a wall; he reels back (`Reaction.BLOW`, 0.8 s, no blood). Not on the Maxim,
+  with a bottle / grenade, climbing, bandaging or while the gun is raised / cocked; no firing or aiming
+  during the swing; a reload is cut short and starts again. Co-op: other players see the blow on your
+  body. Details: `notes/weapons.md` "Rifle-butt blow (MC1)". Sounds: silent until the owner adds
+  recordings. Next: MC2 (Soviet bayonet charge).

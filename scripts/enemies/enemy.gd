@@ -568,8 +568,13 @@ func show_death(zone: int, from_yaw: int, cause: int, at: Vector3 = Vector3.ZERO
 		fall_yaw: int = 0) -> void:
 	var yaw: float = unpack_yaw(from_yaw)
 	visual.play_death(zone, yaw, cause, kind, unpack_yaw(fall_yaw))
-	if cause != DamageCause.FIRE:
+	if causes_bleeding(cause):
 		_bleed(at, yaw)
+
+
+## HR2 / MC1: fire and rifle-butt blows draw no blood (no spray, no stain).
+static func causes_bleeding(cause: int) -> bool:
+	return cause != DamageCause.FIRE and cause != DamageCause.MELEE
 
 
 ## HR2: blood at `at`, flying on the way the hit was going (away from where it came from).
@@ -601,12 +606,12 @@ func bullet_passed(where: Vector3) -> void:
 enum HitZone { BODY, HEAD, LEGS }
 
 ## HR1: what hurt him. (Add new values at the END: the number is sent over the network.)
-enum DamageCause { BULLET, FIRE, BLAST }
+enum DamageCause { BULLET, FIRE, BLAST, MELEE } ## MC1: MELEE = a rifle-butt blow
 
 ## HR2: how a wounded soldier reacts (the clips are in SoldierClips). Sent in one byte with
 ## show_hit: the kind in the low 4 bits, bit 4 = mirrored (the other side), bit 5 = variant.
 ## (Add new values at the END.)
-enum Reaction { NONE, BODY, STUMBLE, LEGS, LOW, BLAST }
+enum Reaction { NONE, BODY, STUMBLE, LEGS, LOW, BLAST, BLOW } ## MC1: BLOW = knocked back by a rifle butt
 const REACTION_MIRROR: int = 16
 const REACTION_VARIANT: int = 32
 
@@ -634,6 +639,19 @@ const LEGS_KNEELING: float = 0.4 ## Kneeling: only the lowest part (the legs are
 const LEGS_CROUCHING: float = 0.55 ## EC1: crouching: below his bent knees.
 const CROUCH_HEIGHT: float = 1.3 ## EC1: how tall he is while crouching (kneeling 1.2, standing 1.8).
 const LEGS_PRONE: float = 0.8 ## Lying flat: the rear 0.8 m of the body is legs.
+
+
+## MC1: how tall his body is now (metres from his feet): standing, crouching, kneeling or lying.
+func body_height() -> float:
+	if is_prone:
+		return 0.45
+	return _upright_height()
+
+
+## MC1: the radius of his collision capsule (how far his body reaches out from its centre line).
+func body_radius() -> float:
+	var capsule := collision.shape as CapsuleShape3D
+	return capsule.radius if capsule else 0.33
 
 
 ## The zone for a hit at `hit_position` (a point in the world, on his capsule).
@@ -715,6 +733,10 @@ func _start_reaction(zone: int, from_yaw: float, cause: int, hit_position: Vecto
 		kind = Reaction.BLAST
 		time = data.reel_blast_time
 		step_m = data.reel_blast_step_m
+	elif cause == DamageCause.MELEE:
+		kind = Reaction.BLOW # MC1: head knocked aside, a step back (also when running)
+		time = data.reel_blow_time
+		step_m = data.reel_blow_step_m
 	elif zone == HitZone.LEGS:
 		kind = Reaction.LEGS
 		time = data.reel_legs_time
@@ -739,7 +761,7 @@ func _start_reaction(zone: int, from_yaw: float, cause: int, hit_position: Vecto
 	# His feet: a step away from the shot / burst (in the first half), stumbling on slower, or none.
 	var away: Vector3 = away_from_yaw(from_yaw)
 	match kind:
-		Reaction.BODY, Reaction.BLAST:
+		Reaction.BODY, Reaction.BLAST, Reaction.BLOW:
 			_reel_velocity = away * (step_m / maxf(time * 0.5, 0.05))
 			_reel_step_until = now + time * 0.5
 		Reaction.STUMBLE:
@@ -789,7 +811,8 @@ func take_damage(amount: float, attacker_id: int, hit_position: Vector3, _hit_no
 	# HR1: where he was hit and where it came from. A bullet comes from the shooter (if we know
 	# him, else from where it hit); fire and blasts push away from the fire / burst itself.
 	var zone: int = hit_zone_at(hit_position) if cause == DamageCause.BULLET else HitZone.BODY
-	var source: Vector3 = attacker.global_position if (attacker and cause == DamageCause.BULLET) else hit_position
+	var from_attacker: bool = cause == DamageCause.BULLET or cause == DamageCause.MELEE
+	var source: Vector3 = attacker.global_position if (attacker and from_attacker) else hit_position
 	var yaw_byte: int = pack_yaw(yaw_from(source))
 	health -= amount
 	if health <= 0.0:
@@ -797,7 +820,7 @@ func take_damage(amount: float, attacker_id: int, hit_position: Vector3, _hit_no
 		return true
 	var strength: int = clampi(int(roundf(amount / maxf(data.max_health, 1.0) * 255.0)), 0, 255)
 	var reaction: int = _start_reaction(zone, unpack_yaw(yaw_byte), cause, hit_position)
-	show_hit.rpc(zone, yaw_byte, strength, reaction, hit_position, cause != DamageCause.FIRE)
+	show_hit.rpc(zone, yaw_byte, strength, reaction, hit_position, causes_bleeding(cause))
 	add_suppression(data.wounded_suppression)
 	# Wounded: react towards whoever shot us.
 	if attacker and state == State.HOLD:

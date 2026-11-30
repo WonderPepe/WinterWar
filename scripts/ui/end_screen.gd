@@ -47,6 +47,7 @@ func open(director: MatchDirector, player: Player, reports: FrontReports = null)
 		player.kills, player.deaths, accuracy, player.weapons.shots_hit, shots,
 		minutes, int(director.match_time) % 60]
 	stats.text += "\nGrenades thrown back: %d" % player.grab.thrown_back # GR2
+	stats.text += "\nMelee kills: %d" % player.melee.kills # MC1
 	if director.is_run():
 		stats.text += "\nRetries: %d" % RunSave.retries
 	again_button.visible = NetworkManager.is_single_player() or NetworkManager.is_coop_host()

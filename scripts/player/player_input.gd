@@ -79,6 +79,8 @@ func _process(_delta: float) -> void:
 		request_bandage.rpc_id(1)
 	if Input.is_action_just_pressed("molotov"):
 		request_molotov.rpc_id(1)
+	if Input.is_action_just_pressed("melee"):
+		(get_parent() as Player).melee.press() # MC1: rifle butt (the picture starts here at once)
 	# With a Molotov cocktail in the hand, the left mouse button throws it (T2).
 	var molotov := get_parent().get_node_or_null("Molotov") as MolotovHandler
 	if molotov and molotov.is_selected() and Input.is_action_just_pressed("fire") and not _block_fire_until_release:

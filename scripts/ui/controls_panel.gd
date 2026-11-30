@@ -18,6 +18,7 @@ const ROWS: Array = [
 	["fire", "Fire"],
 	["aim", "Aim down the sights (hold)"],
 	["reload", "Reload"],
+	["melee", "Hit with the rifle butt (close combat)"],
 	["weapon_1", "Mosin-Nagant rifle"],
 	["weapon_2", "Suomi submachine gun"],
 	"MOLOTOV COCKTAIL",

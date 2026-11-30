@@ -210,3 +210,41 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - Signal `hit_confirmed(killed, zone)`: anything listening must take both arguments.
 - Not zoned: `take_damage()` called directly (fire, shells, bombs), the tank, the target dummy,
   and damage to players.
+
+## Rifle-butt blow (MC1)
+- Plan + owner decisions for MC1–MC4: project doc `claude/plan-melee.md`.
+- Input action `melee` = V + middle mouse (project.godot; Controls screen row under Reload).
+  `PlayerInput` calls `Player.melee.press()` (owner side: the picture starts at once) →
+  `MeleeHandler.request_swing` RPC to the host (checks the sender, `can_swing()`, cooldown with 0.1 s
+  tolerance) → host times the swing itself (`_host_t`), `show_swing` (call_remote) to the others, and
+  at `hit_at` `_strike()` → `find_target()`.
+- `MeleeHandler` (`scripts/player/melee_handler.gd`, Player child "Melee" made in `Player._ready`):
+  `reach_m` 1.8 (eye → nearest point of the soldier's upright centre line, minus his capsule radius),
+  `cone_deg` 70 (full width; right up against him the angle doesn't matter), one world-layer ray from
+  the eye (walls, sandbags, bunker block it), the NEAREST soldier only. `damage` 35 →
+  `Enemy.take_damage(…, DamageCause.MELEE)`; `confirm_hit` (hit marker, zone BODY) and `blow_landed`
+  (owner: `add_shake` 0.45 + `ViewModel.add_kick`). `hear_noise` 10 m. `kills` (= "Melee kills", synced
+  to the owner like GR2's `thrown_back`; `RunSave` key `melee_kills`; end screen line).
+  `can_swing()`: not dead / climbing / bandaging / on the Maxim / bottle selected / grabbing a grenade /
+  while the gun is raised or cocked (`WeaponController.is_raising()` – a swing would kill the cocking
+  tween and leave the Suomi uncocked). A reload is cut short (host `is_reloading = false`) and restarted
+  with `WeaponController.start_reload_now()` when the swing ends. `reset()` on respawn.
+- WeaponController: no firing (`_can_fire_now`), aiming, reload start or weapon switch while
+  `melee.is_swinging()`; trigger finger outside the guard; `get_view_model()`.
+- ViewModel `play_melee(duration, hit_at)`: tween of `anim_offset` / `anim_rotation` – wind-up
+  (`melee_windup_*`, 45 % of hit_at, pulled back and turned right) → strike (`melee_strike_*`: rotation
+  (23°, 157°, −20°) = the gun swung round, muzzle back over the LEFT shoulder, butt forward at head
+  height; offset (−0.42, 0.34, −0.04) puts the butt near the screen centre) → held 0.08 s → back by
+  `duration`. Model origin lies between the hands (Mosin GripR z 0.19, GripL z −0.27), so the gun
+  turns round its middle; the arms follow by IK. Same values for both guns (screenshots looked right).
+- PlayerBody: `_blow_amount()` (0 → 1 at the blow, held, back) blends the gun to chest-space
+  (−0.02, 0.56, −0.42) with its muzzle back over the right side (looking_at (0.25, 0.12, 0.96)), spine
+  leans in and twists; no gun smoothing during the blow.
+- Enemy: `DamageCause.MELEE`, `Reaction.BLOW` (both appended), `EnemyData` "Close combat (MC1)"
+  `reel_blow_time` 0.8 / `reel_blow_step_m` 0.5; the source of a blow is the attacker (like bullets);
+  `Enemy.causes_bleeding()` (no blood for FIRE or MELEE, used by show_hit / show_death / the stain).
+  `body_height()` / `body_radius()` for the reach. Clip 6 in `SoldierClips` (head snaps back and aside,
+  rifle knocked off aim, left hand lets go, staggers on soft knees); SoldierVisual turns it like BODY.
+- Tests: `tools/test_melee.gd` (reach, behind / beside / wall, nearest only, 3 blows kill, melee kills,
+  can't-swing cases, no fire / aim, reload restart, saved run, end screen); `test_coop.gd` (a guest's
+  blow reaches the host and lands). Screenshots: `tools/shots_melee.gd [prefix] [side]`.
