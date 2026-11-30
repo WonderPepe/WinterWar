@@ -45,6 +45,15 @@ var _speed: float = 0.0
 var _phase: float = 0.0 # walk cycle, one step = PI
 var _kick: float = 0.0
 var _hit: float = 0.0
+var _hit_yaw: float = 0.0 # HR1: where the last wound came from (0 = in front, + = his right)
+var _hit_size: float = 1.0 # HR1: how big the flinch is (a harder hit = bigger)
+## HR1: how he was killed, from the host's show_death (kept for the fall, HR3). `has_death_info`
+## stays false if it never came (then the fall uses the old defaults).
+var has_death_info: bool = false
+var last_hit_zone: int = 0 ## HR1: Enemy.HitZone of the last wound.
+var death_zone: int = 0 ## HR1: Enemy.HitZone of the killing hit.
+var death_yaw: float = 0.0 ## HR1: where it came from (as Enemy.yaw_from).
+var death_cause: int = 0 ## HR1: Enemy.DamageCause.
 var _was_dead: bool = false
 var _dead_time: float = 0.0 # seconds since he fell (V10b)
 var _breath_timer: float = 0.0
@@ -120,9 +129,21 @@ func play_fire() -> void:
 	_kick = 1.0
 
 
-## Hit but still alive: he flinches back for a moment.
-func play_hit() -> void:
+## Hit but still alive: he flinches away from the shot for a moment (HR1: `from_yaw` as
+## Enemy.yaw_from, `strength` 0–1 = the share of his health the hit took).
+func play_hit(zone: int = 0, from_yaw: float = 0.0, strength: float = 0.25) -> void:
 	_hit = 1.0
+	last_hit_zone = zone
+	_hit_yaw = from_yaw
+	_hit_size = clampf(0.6 + strength * 1.6, 0.6, 1.4) # Suomi round ≈ 1.0, a big hit ≈ 1.4
+
+
+## HR1: he was killed (sent just before he turns DEAD). Only kept here for now – HR3 uses it.
+func play_death(zone: int, from_yaw: float, cause: int) -> void:
+	has_death_info = true
+	death_zone = zone
+	death_yaw = from_yaw
+	death_cause = cause
 
 
 ## Officer: whistle to the mouth for a moment.
@@ -393,7 +414,10 @@ func _pose(delta: float) -> void:
 		t[B.THIGH_L] = _x(0.3) # left foot forward, weight going onto it
 		t[B.SHIN_L] = _x(-0.15)
 		t[B.THIGH_R] = _x(-0.25)
-	t[B.SPINE] = _x(-lean + _hit * 0.35) # negative = top of the body forward; a hit pushes it back
+	# Negative = top of the body forward. HR1: a hit pushes the top AWAY from the shot – back for
+	# one from the front, forward from behind, sideways from the side (roll round his forward axis).
+	var flinch: float = _hit * 0.35 * _hit_size
+	t[B.SPINE] = Quaternion(Vector3.BACK, flinch * sin(_hit_yaw) * 0.8) * _x(-lean + flinch * cos(_hit_yaw))
 	if not prone:
 		t[B.HIPS] = Quaternion.IDENTITY
 	t[B.HEAD] = _x(lean * 0.6 + (0.08 if kneel else 0.0) + head_extra) # keep looking ahead

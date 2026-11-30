@@ -130,3 +130,27 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - `SoldierMesh.reach(skeleton, upper, fore, target, pole)` = the shared two-bone arm IK (targets in
   chest = spine space). SoldierVisual._reach calls it.
 
+
+
+## HR1 – hit information to every computer (2026-11-30)
+Plan: `claude/plan-hit-reactions.md` (HR1–HR4). Groundwork for stumbling (HR2) and falling the right
+way (HR3); the only visible change is the flinch.
+- `Enemy.take_damage(amount, attacker_id, hit_position, normal, cause = DamageCause.BULLET)` (host).
+  `DamageCause { BULLET, FIRE, BLAST }` (synced number: new values at the END). Grenades pass BLAST
+  (`GrenadeManager._explode`), Molotov fire passes FIRE (`MolotovManager._burn_things`); everything
+  else (bullets, Maxim) leaves it out.
+- Zone: `hit_zone_at(hit_position)` for bullets, BODY for fire / blasts. Direction: from the shooter
+  (the attacking Player) for bullets, else from `hit_position` (the burst / fire / bullet hit).
+  `yaw_from(point)` = flat direction in his own frame: 0 in front, +PI/2 his right, PI behind.
+  Sent as one byte: `Enemy.pack_yaw()` / `unpack_yaw()` (256 steps, ≤ 0.7° error).
+- Wounded: `show_hit.rpc(zone, yaw_byte, strength)` (unreliable as before; strength 0–255 = damage /
+  max_health) → `SoldierVisual.play_hit(zone, yaw, strength)`: the spine is pushed AWAY from the shot
+  (pitch × cos(yaw), roll round +Z × sin(yaw) × 0.8), size `_hit_size` = 0.6 + 1.6 × strength
+  (0.6–1.4; Suomi round = 1.0, the old flinch).
+- Killed: `_die(zone, yaw_byte, cause)` sends `show_death.rpc(...)` (reliable) BEFORE `state = DEAD`
+  → `SoldierVisual.play_death()` keeps `has_death_info`, `death_zone`, `death_yaw`, `death_cause`
+  for HR3. On a guest the RPC and the synced DEAD state can arrive in either order – HR3 must
+  handle `has_death_info` still false at the moment he turns DEAD (wait a moment or use defaults).
+  The fall itself is still the old 0.55 s tween.
+- Test: `tools/test_hr1.gd` (yaw byte, yaw_from in 4 directions, wound zone / direction / size, death
+  info before DEAD, head-shot kill, grenade BLAST from the burst, Molotov FIRE).

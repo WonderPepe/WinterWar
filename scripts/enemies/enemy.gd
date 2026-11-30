@@ -533,10 +533,19 @@ func show_shot_effects(hit_position: Vector3, hit_normal: Vector3, surface: Stri
 				effects.play_cover_hit(hit_position)
 
 
-## Wounded (but not killed): flinch on every computer.
+## Wounded (but not killed): flinch on every computer. HR1: the host also says WHERE he was hit
+## (`zone`, a HitZone), where it came FROM (`from_yaw`, one byte: see pack_yaw) and how hard
+## (`strength`, 0–255 = the share of his full health that hit took).
 @rpc("authority", "call_local", "unreliable")
-func show_hit() -> void:
-	visual.play_hit()
+func show_hit(zone: int, from_yaw: int, strength: int) -> void:
+	visual.play_hit(zone, unpack_yaw(from_yaw), strength / 255.0)
+
+
+## HR1: killed – sent (reliable = it always arrives) just before his state turns DEAD. Every
+## computer keeps it on the Visual, so the fall can match the hit (HR3). `cause`: a DamageCause.
+@rpc("authority", "call_local", "reliable")
+func show_death(zone: int, from_yaw: int, cause: int) -> void:
+	visual.play_death(zone, unpack_yaw(from_yaw), cause)
 
 
 ## Sent only to the player the bullet flew past: play its crack there.
@@ -552,6 +561,9 @@ func bullet_passed(where: Vector3) -> void:
 ## the bullet landed - there are no separate head / leg shapes, so movement is untouched.
 ## (Add new values at the END: the number is sent over the network with the hit marker.)
 enum HitZone { BODY, HEAD, LEGS }
+
+## HR1: what hurt him. (Add new values at the END: the number is sent over the network.)
+enum DamageCause { BULLET, FIRE, BLAST }
 
 const HEAD_LENGTH: float = 0.3 ## The top 0.3 m of the soldier is his head.
 const LEGS_STANDING: float = 0.85 ## Standing: everything below this height is legs.
@@ -596,21 +608,49 @@ func zone_damage_multiplier(zone: HitZone) -> float:
 	return 1.0
 
 
-## Called on the host when a bullet hits. Returns true if this hit killed the soldier.
-func take_damage(amount: float, attacker_id: int, _hit_position: Vector3, _hit_normal: Vector3) -> bool:
+## HR1: the direction `from` (a point in the world) as seen by this soldier, flat on the ground:
+## 0 = straight in front of him, PI/2 = from his right, PI = from behind, -PI/2 = from his left.
+func yaw_from(from: Vector3) -> float:
+	var d: Vector3 = global_transform.basis.inverse() * (from - global_position)
+	if Vector2(d.x, d.z).length() < 0.01:
+		return 0.0 # right on top of him (e.g. fire under his feet): call it "in front"
+	return atan2(d.x, -d.z)
+
+
+## HR1: an angle squeezed into one byte (0–255) for the network: 256 steps round, ~1.4° each.
+static func pack_yaw(yaw: float) -> int:
+	return int(roundf(wrapf(yaw, 0.0, TAU) / TAU * 256.0)) % 256
+
+
+## HR1: the byte back to an angle between -PI and PI.
+static func unpack_yaw(b: int) -> float:
+	return wrapf(b / 256.0 * TAU, -PI, PI)
+
+
+## Called on the host when he is hurt. Returns true if this hit killed the soldier.
+## `hit_position`: where the bullet landed – or, for fire and blasts, where the fire / burst is.
+## HR1 `cause`: bullets leave it out; grenades say BLAST, Molotov fire says FIRE.
+func take_damage(amount: float, attacker_id: int, hit_position: Vector3, _hit_normal: Vector3,
+		cause: int = DamageCause.BULLET) -> bool:
 	if not multiplayer.is_server() or state == State.DEAD:
 		return false
-	health -= amount
-	if health <= 0.0:
-		_die()
-		return true
-	show_hit.rpc()
-	add_suppression(data.wounded_suppression)
-	# Wounded: react towards whoever shot us.
 	var attacker: Player = null
 	for node in get_tree().get_nodes_in_group("players"):
 		if (node as Player).get_peer_id() == attacker_id:
 			attacker = node
+	# HR1: where he was hit and where it came from. A bullet comes from the shooter (if we know
+	# him, else from where it hit); fire and blasts push away from the fire / burst itself.
+	var zone: int = hit_zone_at(hit_position) if cause == DamageCause.BULLET else HitZone.BODY
+	var source: Vector3 = attacker.global_position if (attacker and cause == DamageCause.BULLET) else hit_position
+	var yaw_byte: int = pack_yaw(yaw_from(source))
+	health -= amount
+	if health <= 0.0:
+		_die(zone, yaw_byte, cause)
+		return true
+	var strength: int = clampi(int(roundf(amount / maxf(data.max_health, 1.0) * 255.0)), 0, 255)
+	show_hit.rpc(zone, yaw_byte, strength)
+	add_suppression(data.wounded_suppression)
+	# Wounded: react towards whoever shot us.
 	if attacker and state == State.HOLD:
 		_hold_alert_until = _now() + hold_alert_time
 		if not _can_see_target:
@@ -628,7 +668,8 @@ func take_damage(amount: float, attacker_id: int, _hit_position: Vector3, _hit_n
 	return false
 
 
-func _die() -> void:
+func _die(zone: int = HitZone.BODY, yaw_byte: int = 0, cause: int = DamageCause.BULLET) -> void:
+	show_death.rpc(zone, yaw_byte, cause) # HR1: before `state = DEAD`, so it is on its way first
 	_end_throw(true)
 	health = 0.0
 	velocity = Vector3.ZERO

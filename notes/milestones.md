@@ -731,3 +731,10 @@ Plan: `claude/plan-soldier-polish.md`. Picture only. Soviets only (the Finns wea
 - Officer's map case moved out to x −0.238 (the wider skirt covered it).
 - Triangles: rifleman 1 531, officer 1 480, MG gunner 1 639 (test_sv1 ≤ 1 650, test_p2 < 1 650).
   `shots_sv1.gd [prefix] [battle]` – battle 3 = daylight pictures.
+
+
+## HR1 – hit information to every computer (2026-11-30)
+Plan: `claude/plan-hit-reactions.md`. Owner approved the HR1 plan on 30 Nov 2026.
+- Every wound / death now carries zone, direction (one byte) and cause (bullet / fire / blast) to every
+  computer; the flinch leans away from the shot and is bigger for a harder hit. Details:
+  `notes/soldiers-effects-sound.md` "HR1". Next: HR2 (stumble + brief slow-down, blood).

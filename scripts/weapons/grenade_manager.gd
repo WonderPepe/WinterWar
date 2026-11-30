@@ -263,7 +263,7 @@ func _explode(g: Dictionary) -> void:
 			continue
 		var reached: bool = _reaches(blast_from, body) or _reaches(blast_from, head)
 		if reached and d <= harm_radius_m:
-			if e.take_damage(blast_damage(d), int(g.thrower), pos, Vector3.UP) and thrower:
+			if e.take_damage(blast_damage(d), int(g.thrower), pos, Vector3.UP, Enemy.DamageCause.BLAST) and thrower:
 				thrower.kills += 1 # GR2: a grenade thrown back
 		if reached and e.state != Enemy.State.DEAD:
 			e.add_suppression(suppression_amount * (1.0 - d / suppression_radius_m))

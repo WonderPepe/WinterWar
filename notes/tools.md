@@ -53,6 +53,7 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
   `earthwork_snow.gd` (V2: makes the soft snow meshes for the builder), `test_v2.gd`, `shots_v2.gd` (V2 snow lips / drifts / heaps / bunker snow; `shots_v2.gd before_` saves with another file prefix to compare),
   `test_v4.gd`, `shots_v4.gd` (V4 sandbags: nobody sees through the wall – thousands of straight and slanted lines against the bag mesh –, loophole free, collision unchanged; `shots_v4.gd before_` saves with another file prefix),
   `test_t5.gd` (T5 armour: a tank / wreck between a soldier and the player stops his sight and bullets, another tank's sight and fire, and a shell's blast),
+  `test_hr1.gd` (HR1: zone, direction (yaw byte) and cause sent with every wound / death, death info before DEAD),
   `test_d9.gd` (D9 hit zones: head / body / legs for a standing, kneeling and prone soldier, damage per weapon, head-shot ring, direct damage untouched),
   `test_c1.gd` (C1 climbing out of the trench: front / rear wall, from a crouch, time, no firing, bottle rules, firing position, death on the wall),
   `test_v10b.gd`, `shots_v10b.gd [prefix]` (V10b: bodies handed to the BodyKeeper, caps, pause, new day keeps 12 with snow, a soldier killed in the air comes down; tank track strips on the ground, pool wraps round, cleared at the day change),

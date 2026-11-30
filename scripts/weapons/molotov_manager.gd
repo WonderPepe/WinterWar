@@ -154,7 +154,7 @@ func _burn_things() -> void:
 		for node in get_tree().get_nodes_in_group("enemies"):
 			var e := node as Enemy
 			if e and e.state != Enemy.State.DEAD and _in_fire(e.global_position, pos):
-				if e.take_damage(enemy_burn_damage, f.thrower, pos, Vector3.UP):
+				if e.take_damage(enemy_burn_damage, f.thrower, pos, Vector3.UP, Enemy.DamageCause.FIRE):
 					for pn in get_tree().get_nodes_in_group("players"):
 						if (pn as Player).get_peer_id() == f.thrower:
 							(pn as Player).kills += 1 # burnt by his Molotov
