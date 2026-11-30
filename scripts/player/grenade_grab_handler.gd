@@ -44,7 +44,7 @@ func is_busy() -> bool:
 
 ## Host: F was pressed – grab the nearest live grenade within reach. True if one was taken.
 func try_grab() -> bool:
-	if not multiplayer.is_server() or _active or player.is_dead or player.is_climbing or player.is_bandaging \
+	if not multiplayer.is_server() or _active or player.is_dead or player.is_climbing or player.is_bandaging or player.is_bayoneted \
 			or player.get_mounted_gun() != null or not player.molotov.can_put_away():
 		return false
 	var manager := _manager()

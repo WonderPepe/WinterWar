@@ -118,9 +118,12 @@ properties/13/replication_mode = 2
 properties/14/path = NodePath(".:is_climbing")
 properties/14/spawn = true
 properties/14/replication_mode = 2
-properties/15/path = NodePath("Smoother:net_stamp")
+properties/15/path = NodePath(".:is_bayoneted")
 properties/15/spawn = true
-properties/15/replication_mode = 1
+properties/15/replication_mode = 2
+properties/16/path = NodePath("Smoother:net_stamp")
+properties/16/spawn = true
+properties/16/replication_mode = 1
 
 [node name="Player" type="CharacterBody3D" unique_id=992209146]
 collision_layer = 2

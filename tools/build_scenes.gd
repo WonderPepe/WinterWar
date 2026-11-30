@@ -339,6 +339,7 @@ func _build_player(mats: Dictionary) -> Node:
 		[".:bandages", true, ON_CHANGE],
 		[".:is_bandaging", true, ON_CHANGE],
 		[".:is_climbing", true, ON_CHANGE],
+		[".:is_bayoneted", true, ON_CHANGE], # MC2: on a Soviet bayonet, dying
 		["Smoother:net_stamp", true, ALWAYS], # NET3: must stay last
 	])
 	return p
@@ -1705,6 +1706,7 @@ func _build_enemy(mats: Dictionary, data_name := "soviet_rifleman", node_name :=
 		[".:is_throwing", true, ON_CHANGE], # GR1: arm swing of a grenade throw
 		[".:is_crouching", true, ON_CHANGE], # EC1: crouch-walk in the trench
 		[".:health", true, ON_CHANGE],
+		[".:bayonet_phase", true, ON_CHANGE], # MC2: bayonet charge / thrust / pin
 		["Smoother:net_stamp", true, ALWAYS], # NET3: must stay last
 	])
 	return e

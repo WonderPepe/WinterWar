@@ -64,6 +64,8 @@ var _tank_hint_shown: bool = false # once per match: the first battle that bring
 var _tank_hint_left: float = 0.0
 var _tank_hint_wait: float = 0.0 # it waits for the BATTLE n banner to fade (same place on screen)
 var grenade_warning: GrenadeWarning ## GR1: icons over live grenades near you (made in code).
+var bayonet_dark: ColorRect ## MC2: the screen darkens while you die on a bayonet (made in code).
+var _bayonet_sound_played: bool = false
 
 
 func _ready() -> void:
@@ -71,6 +73,14 @@ func _ready() -> void:
 	grenade_warning.name = "GrenadeWarning"
 	add_child(grenade_warning)
 	move_child(grenade_warning, damage_indicator.get_index() + 1) # under the menus and screens
+	bayonet_dark = ColorRect.new()
+	bayonet_dark.name = "BayonetDark"
+	bayonet_dark.color = Color(0.05, 0.0, 0.0, 1.0)
+	bayonet_dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bayonet_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bayonet_dark.modulate.a = 0.0
+	add_child(bayonet_dark)
+	move_child(bayonet_dark, damage_flash.get_index()) # under the red edges and everything else
 	damage_flash.modulate.a = 0.0
 	wave_banner.modulate.a = 0.0
 	banner_sub.modulate.a = 0.0
@@ -95,7 +105,15 @@ func _process(delta: float) -> void:
 		day_screen.close_now()
 		end_screen.open(_director, _player, front_reports)
 	_flash = maxf(_flash - delta / damage_flash_time, 0.0)
+	# MC2: on a bayonet the red edges stay and the picture slowly goes dark (no escape).
+	var dying: bool = _player.is_bayoneted and not _player.is_dead
+	if dying:
+		_flash = maxf(_flash, 0.7)
 	damage_flash.modulate.a = _flash
+	var dark_target: float = 0.6 if dying else 0.0
+	bayonet_dark.modulate.a = move_toward(bayonet_dark.modulate.a, dark_target, delta * (0.2 if dying else 2.0))
+	if not _player.is_bayoneted:
+		_bayonet_sound_played = false
 
 
 func _find_local_player() -> void:
@@ -115,6 +133,12 @@ func _find_local_player() -> void:
 
 
 func _on_health_changed(new_health: int) -> void:
+	if new_health < _last_health and _player and _player.is_bayoneted and _bayonet_sound_played:
+		_flash = 1.0 # MC2: dying on the bayonet – a red flash at each step, the hurt sound only once
+		_last_health = new_health
+		return
+	if _player and _player.is_bayoneted:
+		_bayonet_sound_played = true
 	if new_health < _last_health:
 		_flash = 1.0 # we got hurt: flash the screen edges red
 		# Real recordings only (assets/audio/recorded/hurt…): the generated thump sounded bad.

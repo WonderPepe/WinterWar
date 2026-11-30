@@ -135,7 +135,7 @@ func _physics_process(delta: float) -> void:
 	var input: PlayerInput = player.input
 	var wants_select: bool = input.consume_molotov()
 	var wants_throw: bool = input.consume_throw()
-	if player.is_dead:
+	if player.is_dead or player.is_bayoneted: # (MC2: on the bayonet the bottle falls too)
 		if phase == Phase.LIT:
 			_drop() # the lit bottle falls where he fell
 		if phase != Phase.NONE:

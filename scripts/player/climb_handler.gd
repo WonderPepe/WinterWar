@@ -82,7 +82,7 @@ func find_ledge() -> Variant:
 
 ## Host: Space was pressed on the ground. Starts a climb if there is a ledge; true = started.
 func try_start() -> bool:
-	if player.is_climbing or player.is_dead or player.is_bandaging or player.get_mounted_gun() != null:
+	if player.is_climbing or player.is_dead or player.is_bandaging or player.is_bayoneted or player.get_mounted_gun() != null:
 		return false
 	if not player.molotov.can_climb():
 		return false # owner: no climbing with a burning bottle in the hand

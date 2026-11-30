@@ -784,3 +784,19 @@ charges the same on every difficulty.
   during the swing; a reload is cut short and starts again. Co-op: other players see the blow on your
   body. Details: `notes/weapons.md` "Rifle-butt blow (MC1)". Sounds: silent until the owner adds
   recordings. Next: MC2 (Soviet bayonet charge).
+
+## MC2 – the Soviet bayonet charge (2026-11-30)
+Plan: project doc `claude/plan-melee.md`. Owner decisions (MC1 talk): a thrust that goes in kills –
+slowly, **no escape** (killing the Soviet doesn't save you), same on every difficulty; dramatic death later (MC4).
+- Riflemen in the trench fight / holding the captured trench charge a Finn in sight within **8 m**
+  (plan said 6 m – in the trench fight a Soviet stops at `trench_close_m` 10 m and fires, so 6 m was hardly
+  ever reached; 8 m gives the player ~1.5 s to shoot him; `EnemyData.bayonet_start_m`): run in upright
+  (4.5 m/s) → at 2 m stop and pull the rifle back 0.4 s (the warning) → thrust (reach 2 m, ±40°, < 0.8 m
+  height difference, clear line – never up out of the trench, down from the edge or through the bunker
+  slit) → PIN, or RECOVER 0.8 s after a miss. A shot or a rifle-butt blow during the charge / wind-up stops
+  it. Never two at one Finn; officers and MG crews never charge.
+- Run through: `Player.is_bayoneted` (synced) – no moving, little turning, no firing / aiming / reloading /
+  switching / bandaging / Molotov / grenade grab / climbing; 40 damage at once, the rest runs out in 10-HP
+  steps over 3 s, then dead. The view sags and tilts, the screen goes dark with red edges, the outside
+  sounds go dull. Co-op: the others see the Finn doubled over, the Soviet lunging into him.
+  Details: `notes/battle.md` "Bayonet charge (MC2)". Next: MC3 (puukko on key 1).

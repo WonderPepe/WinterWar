@@ -304,3 +304,37 @@ in as others die. Battle 2 briefing text rewritten by the owner. Edited in `reso
 - Note: a STANDING Finn's head shows over the trench edge (soldiers in the trench see across the
   flat ground, see gotchas L3), so in practice this happens to a Finn CROUCHING round a corner.
 - Test: GR3 part of `test_grenades.gd`.
+
+## Bayonet charge (MC2, owner 2026-11-30)
+- Plan + owner decisions MC1–MC4: project doc `claude/plan-melee.md`.
+- `Enemy.BayonetPhase` NONE / CHARGE / WINDUP / THRUST / RECOVER / PIN (new enum; synced
+  `bayonet_phase` in the three Soviet scenes' StateSync, before `Smoother:net_stamp`; also in
+  `build_scenes.gd`). Host only: `bayonet_target`, `_bayonet_t`, `_bayonet_next` (cooldown), `_last_shot_at`.
+- `_consider_bayonet(dt)` (with the senses, ~5×/s): RIFLEMAN only (not an MG helper), ASSAULT in the
+  trench or HOLD, target in sight, `can_bayonet()` (flat ≤ `bayonet_start_m` 8, |dy| ≤ 0.8, the Finn not
+  pinned, nobody else charging him), chance `bayonet_chance_per_s` 0.35 ×2.5 within 1.5 s after his own
+  shot (working the bolt). `start_bayonet(p)` (tests too).
+- `_bayonet_step` runs in `_think` after the reel / throw checks (so a wound comes first): CHARGE (nav
+  `_move_to` at `bayonet_charge_speed` 4.5, upright – stands at once, gives up after 4 s or 1 s out of
+  sight) → WINDUP at `bayonet_windup_m` 2 for 0.4 s → THRUST 0.15 s (a 1.5 m/s lunge) → `bayonet_reaches`
+  + `Player.start_bayoneted(self)` → PIN (holds until the Finn is dead, safety 6 s) or RECOVER 0.8 s.
+  `_end_bayonet()` sets the cooldown (3 s). `_start_reaction`: CHARGE / WINDUP → ended (shot or blow);
+  PIN → flinch only. `_die` ends it (the Finn still dies). No grenades while charging.
+- `bayonet_reaches(p)`: flat ≤ `bayonet_reach_m` 2, within ±`bayonet_cone_deg`/2 (40°) of his facing,
+  |dy| ≤ `bayonet_max_height_m` 0.8, a `Tank.SIGHT_MASK` ray from his chest (1.1 m) to the Finn's chest is
+  clear. The height rule alone keeps the bunker slit safe (Finn y −1.4 inside, Soviet y 0 outside);
+  `ArtilleryBarrage.is_point_in_bunker()` added for later.
+- Player (`player.gd`, "Bayonet (MC2)"): `start_bayoneted(by)` (false when dead / god mode / already) –
+  releases the Maxim, cancels climb / bandage / reload, `bayonet_first_damage` 40, then `_bayoneted_step`
+  (host, instead of all movement): held, health in 10-HP steps down to 0 over `bayonet_death_time` 3 s →
+  `_kill()` (new: the death part of `take_damage`). Synced `is_bayoneted` (player.tscn + builder).
+  Gates: WeaponController (fire, aim, reload, switch; gun sinks), MeleeHandler, Molotov (lit bottle drops
+  as when dead), GrenadeGrab, Climb, bandage; PlayerInput: mouse look ×0.12.
+- Picture: `SoldierVisual` poses per phase (CHARGE levelled at the hip, WINDUP pulled back on the rear
+  foot, THRUST / PIN lunge with the rifle forward at belly height, RECOVER pulling back; the rifle follows
+  3× faster in WINDUP / THRUST). Own view: head sags 0.45 m and tilts, HUD `BayonetDark` (ColorRect, to
+  0.6) + red edges held, hurt sound once; Ambience muffles (`_local_bayoneted`). Co-op body:
+  `PlayerBody.Hands.BAYONETED` (doubled over, knees giving, hands on the wound, gun on the back).
+- Sounds: the "Urraa!" shout and the stab are silent until the owner adds recordings.
+- Tests: `tools/test_bayonet.gd`; `tools/test_coop.gd` (a guest run through: synced both ways).
+  Screenshots: `tools/shots_bayonet.gd [prefix]`.

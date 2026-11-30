@@ -131,7 +131,11 @@ you work on. Update this file and the right note at the end of every milestone.
   Player child `Melee` made in code; `DamageCause.MELEE`). Plan MC2 (Soviet bayonet, a thrust kills
   slowly – no escape), MC3 (puukko on key 1, Mosin 2, Suomi 3), MC4 (dramatic bayonet death) in
   project doc `claude/plan-melee.md`.
-  Next: MC2 (Soviet bayonet charge). Other choices – online co-op ON0–ON5 (plan in Claude Docs, project doc
+  MC2: Soviet bayonet charge – riflemen in the trench fight / holding charge a Finn in sight ≤ 8 m: run
+  in, 0.4 s wind-up (the warning), thrust (2 m, same height, no wall); a hit = `Player.is_bayoneted`
+  (pinned, dies over 3 s, no escape – killing the Soviet doesn't help). A shot / rifle-butt blow stops a
+  charge. Synced `Enemy.bayonet_phase` (`BayonetPhase`) + `Player.is_bayoneted`. Details `notes/battle.md`.
+  Next: MC3 (puukko on key 1, Mosin 2, Suomi 3). Other choices – online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0
   review's list (project doc `claude/review-2026-11-12.md`: U3, U4, D6, P2, V5, …) or wreck cover /
   field cover (idea 0). See `notes/milestones.md`.
@@ -204,7 +208,7 @@ you work on. Update this file and the right note at the end of every milestone.
 - `graphics-and-web.md` – web export limits, quality presets, P1 graphics (sky, snow, forest LOD), weather per battle (B3), motion: spruce sway + cloud drift (V10a), ground tiles (TR1)
 - `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1)
 - `soldiers-effects-sound.md` – soldier mesh/poses, impact effects, audio buses, background sounds, bodies that stay (V10b) + baked body batches (V10c), Finnish soldier body for the other players (NET2b), hit information (HR1), wound reactions + blood (HR2), death falls (HR3) + settle / puffs / last cry (HR4)
-- `battle.md` – MatchDirector, assault, ammo/bandages, dusk, waves, suppression, officers, MGs, artillery, air raid (A1), saved run / retry / continue (D1), hand grenades (GR1) + throwing them back (GR2) + round a corner in the trench (GR3), trench countdown (TC1)
+- `battle.md` – MatchDirector, assault, ammo/bandages, dusk, waves, suppression, officers, MGs, artillery, air raid (A1), saved run / retry / continue (D1), hand grenades (GR1) + throwing them back (GR2) + round a corner in the trench (GR3), trench countdown (TC1), bayonet charge (MC2)
 - `day-screen.md` – battle briefings (B1), photos, day screen
 - `tank-and-molotov.md` – T-26 tank (T1), Molotov cocktail (T2), tanks in the waves (T3), turret feel (T4), armour stops enemy fire (T5), climbing out of the trench (C1), tank tracks (V10b), running tracks + turning wheels (T6)
 - `gotchas.md` – full list of lessons learned

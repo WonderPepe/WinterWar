@@ -151,6 +151,17 @@ func _run_host() -> void:
 		var struck: bool = await wait_for(func() -> bool: return not is_instance_valid(target) or target.health < hp, 5.0)
 		check(struck and is_instance_valid(target) and absf(hp - target.health - cp.melee.damage) < 0.01,
 				"MC1: the host landed the client's blow (%.0f → %.0f)" % [hp, target.health if is_instance_valid(target) else -1.0])
+		# MC2: the same Soviet now runs the client through with the bayonet (the host decides).
+		await get_tree().create_timer(1.5).timeout # (his stagger is over)
+		if is_instance_valid(target) and target.state != Enemy.State.DEAD:
+			target.state = Enemy.State.HOLD
+			target.hold_point = target.global_position
+			target.set_physics_process(true)
+			target.start_bayonet(cp)
+			var pinned: bool = await wait_for(func() -> bool: return cp.is_bayoneted, 5.0)
+			check(pinned, "MC2: a Soviet's bayonet goes into the client's soldier (host)")
+			var gone: bool = await wait_for(func() -> bool: return cp.is_dead, 6.0)
+			check(gone, "MC2: …and he dies a few seconds later")
 	else:
 		check(false, "MC1: a living Soviet for the blow")
 	var reported: bool = await wait_for(func() -> bool: return _client_done, 20.0)
@@ -269,7 +280,16 @@ func _run_client() -> void:
 			me.input.look_pitch = 0.0
 			me.melee.press()
 			ccheck(me.melee.is_swinging(), "MC1: the client's own swing starts at once")
-			await get_tree().create_timer(1.0).timeout
+			# MC2: the host then puts a bayonet into this soldier – synced here.
+			var pinned: bool = await wait_for(func() -> bool: return me.is_bayoneted, 8.0)
+			ccheck(pinned, "MC2: the client sees his own soldier on the bayonet (is_bayoneted synced)")
+			var pin_seen: bool = false
+			for e in get_tree().get_nodes_in_group("enemies"):
+				if e is Enemy and (e as Enemy).bayonet_phase == Enemy.BayonetPhase.PIN:
+					pin_seen = true
+			ccheck(pin_seen, "MC2: the client sees the Soviet holding the bayonet (bayonet_phase synced)")
+			await wait_for(func() -> bool: return me.is_dead, 6.0)
+			ccheck(me.is_dead, "MC2: the client's soldier dies on it")
 	_client_report.rpc_id(1, _lines)
 	await wait_for(func() -> bool: return _finish, 30.0)
 	NetworkManager.leave_game() # like the pause menu's "Main menu"

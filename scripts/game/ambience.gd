@@ -72,8 +72,19 @@ func _process(delta: float) -> void:
 	if _muffle and cam:
 		# Ears 0.4 m above the ground: open air. Ears 0.3 m below it: down in the trench.
 		var open_air: float = smoothstep(-0.3, 0.4, cam.global_position.y)
+		if _local_bayoneted():
+			open_air = 0.0 # MC2: dying on a bayonet – the world goes dull
 		var target: float = lerpf(muffled_cutoff_hz, 20000.0, open_air * open_air)
 		_muffle.cutoff_hz = lerpf(_muffle.cutoff_hz, target, clampf(delta * 3.0, 0.0, 1.0))
+
+
+## MC2: the player on this computer is on a Soviet bayonet.
+func _local_bayoneted() -> bool:
+	for node in get_tree().get_nodes_in_group("players"):
+		var p := node as Player
+		if p and p.is_local_player():
+			return p.is_bayoneted
+	return false
 
 
 ## One distant sound: mostly from the south (the Soviet side), sometimes along the front line.

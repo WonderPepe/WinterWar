@@ -111,7 +111,11 @@ static func is_covered(p: Player) -> bool:
 
 ## The bunker room dug into the slab (x ±2.5, z 57.25…61.75); its door is in the back wall (x ≈ 1.2).
 static func is_in_bunker(p: Player) -> bool:
-	var pos: Vector3 = p.global_position
+	return is_point_in_bunker(p.global_position)
+
+
+## MC2: the same room test for any point (feet), e.g. a Soviet who came in by the back door.
+static func is_point_in_bunker(pos: Vector3) -> bool:
 	return pos.y < -0.5 and absf(pos.x) < 2.5 and pos.z > 57.25 and pos.z < 61.75
 
 

@@ -191,12 +191,14 @@ func _update_fall() -> void:
 
 
 ## What his hands are doing now.
-enum Hands { GUN, MAXIM, BOTTLE, GRENADE, CLIMB, BANDAGE, DEAD }
+enum Hands { GUN, MAXIM, BOTTLE, GRENADE, CLIMB, BANDAGE, DEAD, BAYONETED }
 
 
 func _hands() -> Hands:
 	if _player.is_dead:
 		return Hands.DEAD
+	if _player.is_bayoneted:
+		return Hands.BAYONETED # MC2: run through – sagging, hands to the wound
 	if _player.is_climbing:
 		return Hands.CLIMB
 	if _player.get_mounted_gun():
@@ -254,6 +256,14 @@ func _pose(delta: float) -> void:
 		t[B.SHIN_R] = _x(-maxf(0.0, -cos(_phase)) * amp * 1.4)
 		hips_y = 0.95 - 0.02 + absf(cos(_phase)) * 0.025
 		lean = 0.05 + _speed * 0.04
+	if hands == Hands.BAYONETED:
+		# MC2: on the bayonet – knees giving way, doubled over the wound, head down.
+		hips_y = 0.8
+		lean = 0.5
+		t[B.THIGH_L] = _x(0.45)
+		t[B.SHIN_L] = _x(-0.7)
+		t[B.THIGH_R] = _x(0.25)
+		t[B.SHIN_R] = _x(-0.5)
 	if hands == Hands.CLIMB:
 		# Hauling himself over the edge: chest forward on the parapet, one knee up.
 		lean = 0.55
@@ -366,6 +376,9 @@ func _pose(delta: float) -> void:
 		Hands.BANDAGE:
 			right = Vector3(-0.12, 0.22, -0.22) # winding the bandage round his left forearm
 			left = Vector3(-0.05, 0.16, -0.3)
+		Hands.BAYONETED:
+			right = Vector3(0.04, -0.05, -0.2) # both hands clutching the wound
+			left = Vector3(-0.06, -0.02, -0.2)
 		Hands.BOTTLE:
 			show_bottle = _molotov_phase != MolotovHandler.Phase.THROWING or _molotov_t < 0.15
 			right = Vector3(0.16, 0.22, -0.32)

@@ -49,7 +49,7 @@ func _ready() -> void:
 ## True if the hands are free for a swing (a hand weapon held, nothing else going on).
 ## Works on every computer (it only reads synced state).
 func can_swing() -> bool:
-	return not player.is_dead and not player.is_climbing and not player.is_bandaging \
+	return not player.is_dead and not player.is_climbing and not player.is_bandaging and not player.is_bayoneted \
 			and player.get_mounted_gun() == null and not player.molotov.is_selected() \
 			and not player.grab.is_busy() and player.weapons.current_slot < player.weapons.loadout.size() \
 			and not player.weapons.is_raising()

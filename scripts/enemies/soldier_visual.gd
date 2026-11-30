@@ -437,6 +437,11 @@ func _pose(delta: float) -> void:
 		moving = false
 		kneel = false
 		crouch = false
+	# MC2: a bayonet charge – upright, rifle levelled; pulled back; driven forward in a lunge.
+	var bayonet: int = _enemy.bayonet_phase if not dead and not prone else Enemy.BayonetPhase.NONE
+	if bayonet != Enemy.BayonetPhase.NONE:
+		kneel = false
+		crouch = false
 
 	# Targets for this frame.
 	var t := {}
@@ -491,6 +496,23 @@ func _pose(delta: float) -> void:
 		t[B.SHIN_R] = _x(-maxf(0.0, -cos(_phase)) * amp * 1.4)
 		hips_y = 0.95 - 0.02 + absf(cos(_phase)) * 0.025
 		lean = 0.05 + _speed * 0.05
+	match bayonet:
+		Enemy.BayonetPhase.CHARGE:
+			lean = maxf(lean, 0.3) # running in, bent forward behind the bayonet
+		Enemy.BayonetPhase.WINDUP, Enemy.BayonetPhase.RECOVER:
+			lean = -0.05 # drawn back, weight on the rear foot, left foot forward
+			hips_y = 0.9
+			t[B.THIGH_L] = _x(0.35)
+			t[B.SHIN_L] = _x(-0.3)
+			t[B.THIGH_R] = _x(-0.3)
+			t[B.SHIN_R] = _x(-0.2)
+		Enemy.BayonetPhase.THRUST, Enemy.BayonetPhase.PIN:
+			lean = 0.35 # the lunge: left knee forward and bent, right leg pushing out behind
+			hips_y = 0.84
+			t[B.THIGH_L] = _x(0.75)
+			t[B.SHIN_L] = _x(-0.65)
+			t[B.THIGH_R] = _x(-0.45)
+			t[B.SHIN_R] = _x(-0.1)
 	if throwing:
 		var swing: Dictionary = _throw_swing()
 		lean = swing.lean
@@ -575,6 +597,21 @@ func _pose(delta: float) -> void:
 	if throwing:
 		rifle_pos = Vector3(-0.3, -0.12, -0.18) # hanging in his left hand, muzzle forward and down
 		rifle_rot = _x(-0.55)
+	if bayonet != Enemy.BayonetPhase.NONE and not officer:
+		# (Chest space: `_x(lean)` turns the rifle back to level against the leaning chest.)
+		match bayonet:
+			Enemy.BayonetPhase.CHARGE:
+				rifle_pos = Vector3(0.08, 0.16, -0.36) # levelled at the hip, bayonet first
+				rifle_rot = _x(lean * 0.9)
+			Enemy.BayonetPhase.WINDUP:
+				rifle_pos = Vector3(0.14, 0.2, -0.04) # pulled right back
+				rifle_rot = _x(lean + 0.06)
+			Enemy.BayonetPhase.THRUST, Enemy.BayonetPhase.PIN:
+				rifle_pos = Vector3(0.03, 0.12, -0.7) # driven forward at belly height
+				rifle_rot = _x(lean - 0.06)
+			Enemy.BayonetPhase.RECOVER:
+				rifle_pos = Vector3(0.1, 0.17, -0.28) # pulling it back
+				rifle_rot = _x(lean)
 	# Recoil: the rifle jumps back and up.
 	rifle_pos += rifle_rot * Vector3(0, 0.02, 0.07) * _kick
 	rifle_rot = rifle_rot * _x(0.18 * _kick)
@@ -591,8 +628,10 @@ func _pose(delta: float) -> void:
 		_skeleton.set_bone_pose_rotation(bone, q)
 	_hips_y = lerpf(_hips_y, hips_y, w)
 	_skeleton.set_bone_pose_position(B.HIPS, Vector3(0, _hips_y + float(clip.get("hips", 0.0)), 0))
-	_rifle_pos = _rifle_pos.lerp(rifle_pos, clampf(w + _kick, 0.0, 1.0))
-	_rifle_rot = _rifle_rot.slerp(rifle_rot, clampf(w + _kick, 0.0, 1.0))
+	# MC2: the wind-up and the thrust are quick – the rifle follows them three times as fast.
+	var rifle_w: float = w * (3.0 if bayonet == Enemy.BayonetPhase.WINDUP or bayonet == Enemy.BayonetPhase.THRUST else 1.0)
+	_rifle_pos = _rifle_pos.lerp(rifle_pos, clampf(rifle_w + _kick, 0.0, 1.0))
+	_rifle_rot = _rifle_rot.slerp(rifle_rot, clampf(rifle_w + _kick, 0.0, 1.0))
 	var shown_pos: Vector3 = _rifle_pos + (clip.get("rifle_pos", Vector3.ZERO) as Vector3)
 	var shown_rot: Quaternion = (clip.get("rifle", Quaternion.IDENTITY) as Quaternion) * _rifle_rot
 	_skeleton.set_bone_pose_position(B.RIFLE, shown_pos)

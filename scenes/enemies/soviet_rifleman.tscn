@@ -36,9 +36,12 @@ properties/6/replication_mode = 2
 properties/7/path = NodePath(".:health")
 properties/7/spawn = true
 properties/7/replication_mode = 2
-properties/8/path = NodePath("Smoother:net_stamp")
+properties/8/path = NodePath(".:bayonet_phase")
 properties/8/spawn = true
-properties/8/replication_mode = 1
+properties/8/replication_mode = 2
+properties/9/path = NodePath("Smoother:net_stamp")
+properties/9/spawn = true
+properties/9/replication_mode = 1
 
 [node name="SovietRifleman" type="CharacterBody3D" unique_id=1569883167]
 collision_layer = 4

@@ -41,6 +41,12 @@ signal hurt_from(source: Vector3) ## On the player's own computer: where a hit c
 @export_group("Health")
 @export var max_health: int = 100
 
+@export_group("Bayonet (MC2)")
+## Run through by a Soviet bayonet: the health runs out over this many seconds – no moving, no
+## shooting, no bandage, and killing the Soviet doesn't save you (owner: no escape).
+@export var bayonet_death_time: float = 3.0
+@export var bayonet_first_damage: int = 40 ## The stab itself; the rest runs out over the time above.
+
 @export_group("Bandages")
 @export var max_bandages: int = 2 ## Per life; the ammo crates give new ones.
 @export var bandage_heal: int = 50
@@ -66,6 +72,11 @@ var mounted_gun_path: NodePath = NodePath() ## The mounted gun we are using (emp
 var bandages: int = 2
 var is_bandaging: bool = false
 var is_climbing: bool = false ## C1: hauling himself over a trench edge (hands busy, no shooting).
+## MC2: a Soviet bayonet is in him (synced) – pinned, dying slowly (see `start_bayoneted`).
+var is_bayoneted: bool = false
+var bayoneted_by: Enemy = null ## Host: the Soviet holding the bayonet (may die meanwhile).
+var _bayonet_left: float = 0.0 # host: seconds until he dies
+var _bayonet_hp: float = 0.0 # host: health when the stab went in (after the first damage)
 
 var _bandage_timer: float = 0.0
 
@@ -199,7 +210,9 @@ func _process(delta: float) -> void:
 	_update_crouch_shape(delta)
 	# Death camera: sink to the ground and tilt the head sideways.
 	# (C1: climbing leans the head a little, like heaving the body over the edge.)
-	head.rotation.z = move_toward(head.rotation.z, 0.5 if is_dead else (0.09 if is_climbing else 0.0), delta * (2.0 if is_dead else 0.6))
+	# (MC2: on the bayonet the head slowly sags to the side and down.)
+	var roll: float = 0.5 if is_dead else (0.22 if is_bayoneted else (0.09 if is_climbing else 0.0))
+	head.rotation.z = move_toward(head.rotation.z, roll, delta * (2.0 if is_dead else (0.15 if is_bayoneted else 0.6)))
 	# Shaking ground (artillery): the camera jolts a little, then settles.
 	_shake = maxf(_shake - delta * 1.8, 0.0)
 	var amp: float = _shake * _shake * 0.035
@@ -222,6 +235,9 @@ func _physics_process(delta: float) -> void:
 		input.consume_bandage()
 		move_and_slide()
 		return
+	if is_bayoneted:
+		_bayoneted_step(delta) # MC2: pinned on the bayonet, dying – nothing else
+		return
 	if is_climbing:
 		# C1: on the way over the trench edge - nothing else until he stands on top.
 		input.consume_jump()
@@ -243,7 +259,7 @@ func _physics_process(delta: float) -> void:
 
 ## Host: B starts a bandage; after `bandage_time` seconds it heals. No shooting meanwhile.
 func _update_bandage(delta: float) -> void:
-	if input.consume_bandage() and not is_bandaging and bandages > 0 and health < max_health \
+	if input.consume_bandage() and not is_bandaging and bandages > 0 and health < max_health and not is_bayoneted \
 			and not molotov.is_selected() and not grab.is_busy(): # (T2: not with a bottle in the hand; GR2: nor a grenade)
 		is_bandaging = true
 		_bandage_timer = bandage_time
@@ -356,9 +372,13 @@ func _update_crouch_shape(delta: float) -> void:
 	capsule.height = move_toward(capsule.height, target_height, crouch_change_speed * delta)
 	collision.position.y = capsule.height / 2.0 # keep the feet on the ground
 	var target_eye: float = crouch_eye_height if is_crouching else stand_eye_height
+	var eye_speed: float = crouch_change_speed
 	if is_dead:
 		target_eye = 0.3
-	head.position.y = move_toward(head.position.y, target_eye, crouch_change_speed * delta)
+	elif is_bayoneted:
+		target_eye -= 0.45 # MC2: sagging on the bayonet, slowly
+		eye_speed = 0.2
+	head.position.y = move_toward(head.position.y, target_eye, eye_speed * delta)
 
 
 ## Called on the host when this player is hit. Returns true if the hit was fatal.
@@ -368,11 +388,63 @@ func take_damage(amount: float, _attacker_id: int, _hit_position: Vector3, _hit_
 	health = maxi(health - roundi(amount), 0)
 	if health > 0:
 		return false
+	_kill()
+	return true
+
+
+## Host: health reached 0.
+func _kill() -> void:
+	health = 0
 	is_bandaging = false
+	is_bayoneted = false
+	bayoneted_by = null
 	deaths += 1
 	is_dead = true
 	died.emit(self) # the Game starts the respawn timer
+
+
+## Host (MC2): a Soviet's bayonet went in. Returns false if it can't (dead already, god mode).
+## From now on he can't move, shoot, bandage or throw; his health runs out over
+## `bayonet_death_time` and nothing saves him – not even killing the Soviet (owner's decision).
+func start_bayoneted(by: Enemy) -> bool:
+	if not multiplayer.is_server() or is_dead or god_mode or is_bayoneted:
+		return false
+	var gun := get_mounted_gun()
+	if gun:
+		gun.release()
+	climb.cancel()
+	is_bandaging = false
+	is_sprinting = false
+	weapons.is_reloading = false
+	is_bayoneted = true
+	bayoneted_by = by
+	_bayonet_left = bayonet_death_time
+	health = maxi(health - bayonet_first_damage, 1)
+	_bayonet_hp = health
+	if by:
+		notify_hurt.rpc_id(get_peer_id(), by.global_position) # (the damage indicator)
 	return true
+
+
+## Host (MC2): one frame on the bayonet – held where he is, the health running out.
+func _bayoneted_step(delta: float) -> void:
+	input.consume_jump()
+	input.consume_interact()
+	input.consume_bandage()
+	velocity.x = 0.0
+	velocity.z = 0.0
+	if not is_on_floor():
+		velocity.y -= _gravity * delta
+	move_and_slide()
+	_bayonet_left -= delta
+	if _bayonet_left <= 0.0:
+		_kill()
+		return
+	# Down in a few steps (each one a red flash on his screen), not every frame.
+	var share: float = _bayonet_left / maxf(bayonet_death_time, 0.01)
+	var target: int = maxi(ceili(_bayonet_hp * share / 10.0) * 10, 1)
+	if target < health:
+		health = target
 
 
 ## The host tells the player's computer that a crate refilled ammo and bandages (HUD message).
@@ -401,6 +473,8 @@ func respawn(at: Transform3D) -> void:
 	is_crouching = false
 	is_sprinting = false
 	is_bandaging = false
+	is_bayoneted = false
+	bayoneted_by = null
 	climb.cancel()
 	bandages = max_bandages
 	molotov.reset() # (T2: bottles have to be fetched from the box again)

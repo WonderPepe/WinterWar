@@ -21,6 +21,10 @@ signal died(enemy: Enemy)
 signal whistled ## An officer blew his whistle (host).
 
 enum State { IDLE, PATROL, ALERT, ATTACK, DEAD, ASSAULT, HOLD } # (new states go at the end: synced as numbers)
+## MC2: a bayonet charge. CHARGE runs at the Finn, WINDUP pulls the rifle back (the warning),
+## THRUST stabs, RECOVER pulls back after a miss, PIN = the bayonet is in a Finn (he dies slowly).
+## (Synced as a number: new values at the END.)
+enum BayonetPhase { NONE, CHARGE, WINDUP, THRUST, RECOVER, PIN }
 
 const TRENCH_FLOOR_BELOW: float = -0.85 ## Below this height (and behind z = 48) = inside the trench.
 const TRENCH_FRONT_Z: float = 48.0
@@ -66,6 +70,8 @@ var is_throwing: bool = false ## GR1: in the middle of a grenade throw (the Sold
 var is_crouching: bool = false:
 	set = _set_crouching
 var health: float = 100.0
+## MC2: where he is in a bayonet charge (a BayonetPhase; synced – the SoldierVisual shows it).
+var bayonet_phase: int = 0
 
 ## Set by the WaveSpawner: the place in front of the trench this soldier advances to.
 var attack_point: Vector3 = Vector3.ZERO
@@ -165,6 +171,13 @@ var _bound_shots_left: int = 0       # ...after this many more shots from where 
 var _trench_blocked: float = 0.0     # EC1b: how long he has been walking into something in the trench
 var _trench_last_pos: Vector3
 var _repath_flip: float = 1.0
+# --- MC2 bayonet, host only ---
+var bayonet_target: Player = null ## The Finn he is charging (null = none).
+var bayonet_hits: int = 0 ## Statistics / tests: Finns run through.
+var _bayonet_t: float = 0.0 # seconds in the current phase
+var _bayonet_next: float = 0.0 # may charge again from then on (his clock)
+var _bayonet_lost_sight: float = 0.0
+var _last_shot_at: float = -100.0 # his clock: his last rifle shot (he works the bolt after it)
 
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var visual: SoldierVisual = $Visual
@@ -230,7 +243,7 @@ func _physics_process(delta: float) -> void:
 	_think(delta)
 	if state != State.DEAD and _want_crouch != is_crouching:
 		# EC1b: once down or up, he stays so for a moment (no bobbing) – but stands at once to throw.
-		if is_throwing or _clock - _pose_changed_at >= data.crouch_min_pose_time:
+		if is_throwing or bayonet_phase != BayonetPhase.NONE or _clock - _pose_changed_at >= data.crouch_min_pose_time:
 			is_crouching = _want_crouch
 			_pose_changed_at = _clock
 
@@ -247,6 +260,7 @@ func _think(delta: float) -> void:
 		if _can_see_target:
 			_seen_target_at = _now()
 		_consider_grenade(interval)
+		_consider_bayonet(interval)
 	if _now() < _panic_until:
 		# T2: bailed out of a burning tank – run back towards the forest, don't fight yet.
 		suppression = 0.0
@@ -264,6 +278,10 @@ func _think(delta: float) -> void:
 		return
 	if is_throwing:
 		_throw_step(delta) # GR1: arm back, throw, arm down – nothing else meanwhile
+		_fall_and_slide(delta)
+		return
+	if bayonet_phase != BayonetPhase.NONE:
+		_bayonet_step(delta) # MC2: charging, stabbing or holding the bayonet in a Finn
 		_fall_and_slide(delta)
 		return
 
@@ -487,6 +505,7 @@ func _shoot() -> void:
 	if _shots_at_target == 0:
 		spread *= data.first_shot_multiplier
 	_shots_at_target += 1
+	_last_shot_at = _now() # MC2: working the bolt now – a close Finn may get the bayonet instead
 
 	var forward: Vector3 = (aim_point - origin).normalized()
 	var basis := Basis.looking_at(forward)
@@ -718,6 +737,10 @@ func is_reeling() -> bool:
 func _start_reaction(zone: int, from_yaw: float, cause: int, hit_position: Vector3) -> int:
 	if cause == DamageCause.FIRE:
 		return Reaction.NONE # burning: the flinch only (HR3 has the fire death)
+	if bayonet_phase == BayonetPhase.PIN:
+		return Reaction.NONE # MC2: the bayonet is in a Finn – he only flinches, the Finn is lost
+	if bayonet_phase == BayonetPhase.CHARGE or bayonet_phase == BayonetPhase.WINDUP:
+		_end_bayonet() # MC2: hit (shot or a rifle-butt blow) while charging / pulling back: no thrust
 	var now: float = _now()
 	if now < _reel_immune_until:
 		return Reaction.NONE
@@ -847,6 +870,7 @@ func _die(zone: int = HitZone.BODY, yaw_byte: int = 0, cause: int = DamageCause.
 	death_fall_yaw = fall[1]
 	show_death.rpc(zone, yaw_byte, cause, at, death_kind, pack_yaw(death_fall_yaw)) # HR1: before `state = DEAD`
 	_end_throw(true)
+	_end_bayonet() # MC2 (a Finn he had pinned still dies: no escape)
 	health = 0.0
 	velocity = Vector3.ZERO
 	is_kneeling = false
@@ -1694,6 +1718,142 @@ func exit_deep_snow() -> void:
 	_deep_snow_count = maxi(_deep_snow_count - 1, 0)
 
 
+# ------------------------------------------------------------------ MC2: the bayonet charge
+## Host, with his senses (~5×/s): charge a close Finn in sight with the bayonet? Riflemen only, in
+## the trench fight or holding the captured trench, more likely while he works the bolt after a shot.
+func _consider_bayonet(dt: float) -> void:
+	if bayonet_phase != BayonetPhase.NONE or data.kind != EnemyData.Kind.RIFLEMAN or state == State.DEAD:
+		return
+	if _now() < _bayonet_next or is_throwing or is_prone or is_reeling() or is_pinned() or is_panicking():
+		return
+	if is_instance_valid(mg_gunner):
+		return # a machine-gun helper stays with his gun
+	var fighting: bool = (state == State.ASSAULT and is_in_trench()) or state == State.HOLD
+	if not fighting or not _can_see_target or _target == null or not is_instance_valid(_target):
+		return
+	if not can_bayonet(_target):
+		return
+	var chance: float = data.bayonet_chance_per_s
+	if _now() - _last_shot_at < data.bayonet_after_shot_time:
+		chance *= data.bayonet_after_shot_factor
+	if _rng.randf() > chance * dt:
+		return
+	start_bayonet(_target)
+
+
+## Host: may he charge `p` now? Close enough, not far above / below him (no charging up out of the
+## trench), and nobody else is already charging him or has him on the bayonet.
+func can_bayonet(p: Player) -> bool:
+	if p == null or p.is_dead or p.is_bayoneted:
+		return false
+	var to: Vector3 = p.global_position - global_position
+	if Vector2(to.x, to.z).length() > data.bayonet_start_m or absf(to.y) > data.bayonet_max_height_m:
+		return false
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var e := node as Enemy
+		if e != null and e != self and e.bayonet_phase != BayonetPhase.NONE and e.bayonet_target == p:
+			return false
+	return true
+
+
+## Host: start a bayonet charge at `p` (the AI calls it; tests too).
+func start_bayonet(p: Player) -> void:
+	bayonet_target = p
+	_target = p
+	_bayonet_lost_sight = 0.0
+	is_kneeling = false
+	_aim_time = 0.0
+	_set_bayonet(BayonetPhase.CHARGE)
+
+
+func _set_bayonet(phase: int) -> void:
+	bayonet_phase = phase
+	_bayonet_t = 0.0
+
+
+## Host: the charge is over (missed, gave up, hit, killed) – back to the normal fight in a moment.
+func _end_bayonet() -> void:
+	if bayonet_phase == BayonetPhase.NONE and bayonet_target == null:
+		return
+	bayonet_phase = BayonetPhase.NONE
+	bayonet_target = null
+	_bayonet_next = _now() + data.bayonet_cooldown
+	_aim_time = 0.0
+
+
+## Host: one frame of the charge. Run at him upright → stop and pull the rifle back (the warning)
+## → thrust → in him (PIN, until he is dead) or pull back after a miss (RECOVER).
+func _bayonet_step(delta: float) -> void:
+	_bayonet_t += delta
+	var p: Player = bayonet_target
+	var valid: bool = p != null and is_instance_valid(p) and not p.is_dead
+	match bayonet_phase:
+		BayonetPhase.CHARGE:
+			if not valid or _bayonet_t > data.bayonet_max_charge_time or (p.is_bayoneted and p.bayoneted_by != self):
+				_end_bayonet()
+				return
+			_bayonet_lost_sight = 0.0 if _can_see_target else _bayonet_lost_sight + delta
+			if _bayonet_lost_sight > 1.0:
+				_end_bayonet()
+				return
+			var to: Vector3 = p.global_position - global_position
+			if Vector2(to.x, to.z).length() <= data.bayonet_windup_m:
+				_stop()
+				_set_bayonet(BayonetPhase.WINDUP)
+			else:
+				_move_to(p.global_position, data.bayonet_charge_speed)
+			_face_towards(p.global_position, delta * 2.0)
+		BayonetPhase.WINDUP:
+			_stop()
+			if not valid:
+				_end_bayonet()
+				return
+			_face_towards(p.global_position, delta * 2.0)
+			if _bayonet_t >= data.bayonet_windup_time:
+				_set_bayonet(BayonetPhase.THRUST)
+		BayonetPhase.THRUST:
+			# A short lunge forward with the thrust; the stab lands at its end.
+			var forward: Vector3 = -global_basis.z
+			velocity.x = forward.x * 1.5
+			velocity.z = forward.z * 1.5
+			if _bayonet_t >= data.bayonet_thrust_time:
+				_stop()
+				if valid and bayonet_reaches(p) and p.start_bayoneted(self):
+					bayonet_hits += 1
+					_set_bayonet(BayonetPhase.PIN)
+				else:
+					_set_bayonet(BayonetPhase.RECOVER)
+		BayonetPhase.RECOVER:
+			_stop()
+			if _bayonet_t >= data.bayonet_recover_time:
+				_end_bayonet()
+		BayonetPhase.PIN:
+			# He holds the bayonet in the Finn until he is dead, then pulls it out.
+			_stop()
+			if not valid or not p.is_bayoneted:
+				_set_bayonet(BayonetPhase.RECOVER)
+			elif _bayonet_t > 6.0:
+				_set_bayonet(BayonetPhase.RECOVER) # (safety net)
+
+
+## Host: would a thrust now run `p` through? Within reach in front of him, about the same height
+## (not up out of the trench, not down from the edge, never through the bunker's firing slit), and
+## nothing solid between his chest and the Finn's.
+func bayonet_reaches(p: Player) -> bool:
+	var to: Vector3 = p.global_position - global_position
+	var flat := Vector3(to.x, 0.0, to.z)
+	if flat.length() > data.bayonet_reach_m or absf(to.y) > data.bayonet_max_height_m:
+		return false
+	var forward: Vector3 = -global_basis.z
+	forward.y = 0.0
+	if flat.length() > 0.3 and forward.angle_to(flat) > deg_to_rad(data.bayonet_cone_deg * 0.5):
+		return false
+	var from: Vector3 = global_position + Vector3.UP * 1.1
+	var query := PhysicsRayQueryParameters3D.create(from, _chest_of(p), Tank.SIGHT_MASK)
+	query.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
 # ------------------------------------------------------------------ GR1: hand grenades
 ## The middle of the bunker's firing hole, just inside the room (a flat throw from in front)...
 const BUNKER_SLIT_AIM := Vector3(0.0, 0.2, 57.8)
@@ -1707,7 +1867,7 @@ const BUNKER_DOOR_AIM := Vector3(1.2, -1.1, 61.3)
 ## GR3: down in the trench (assault) only at a Finn he can't see right now but knows is there,
 ## at least `grenade_trench_min_m` away, and the grenade must come down in the trench, not near him.
 func _consider_grenade(dt: float) -> void:
-	if grenades <= 0 or is_throwing or state == State.DEAD:
+	if grenades <= 0 or is_throwing or state == State.DEAD or bayonet_phase != BayonetPhase.NONE:
 		return
 	if not state in [State.PATROL, State.ALERT, State.ATTACK, State.ASSAULT, State.HOLD]:
 		return
