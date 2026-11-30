@@ -131,6 +131,15 @@ var _clock: float = 0.0             # game seconds since he appeared
 var _mg_next_burst: float = 0.0
 var _prone_since: float = 0.0
 var _prone_patience: float = 8.0
+# HR2: reeling after a wound (host only; the picture comes with show_hit).
+var _reel_until: float = -100.0
+var _reel_kind: int = 0             # a Reaction
+var _reel_chain_start: float = -100.0
+var _reel_immune_until: float = -100.0
+var _reel_velocity: Vector3 = Vector3.ZERO
+var _reel_step_until: float = -100.0
+var _hit_count: int = 0
+var reels_started: int = 0 ## HR2: since he appeared (tests).
 var _dash_until: float = -100.0     # up and running for a few seconds despite the fire
 var _hold_offset: float = 0.0       # each soldier waits for the barrage at a slightly different line
 var _panic_until: float = -100.0    # T2: crew of a burning tank – running away, not fighting
@@ -249,6 +258,10 @@ func _think(delta: float) -> void:
 		_fall_and_slide(delta)
 		return
 	_update_suppression(delta)
+	if is_reeling():
+		_reel_step() # HR2: wounded a moment ago – can't fire, throw or decide anything yet
+		_fall_and_slide(delta)
+		return
 	if is_throwing:
 		_throw_step(delta) # GR1: arm back, throw, arm down – nothing else meanwhile
 		_fall_and_slide(delta)
@@ -536,16 +549,39 @@ func show_shot_effects(hit_position: Vector3, hit_normal: Vector3, surface: Stri
 ## Wounded (but not killed): flinch on every computer. HR1: the host also says WHERE he was hit
 ## (`zone`, a HitZone), where it came FROM (`from_yaw`, one byte: see pack_yaw) and how hard
 ## (`strength`, 0–255 = the share of his full health that hit took).
-@rpc("authority", "call_local", "unreliable")
-func show_hit(zone: int, from_yaw: int, strength: int) -> void:
-	visual.play_hit(zone, unpack_yaw(from_yaw), strength / 255.0)
+## HR2: also `reaction` (a Reaction byte, see there), `at` (where it hit) and `bleed` (blood?).
+## Reliable now, so nobody sees a soldier stop without the stumble.
+@rpc("authority", "call_local", "reliable")
+func show_hit(zone: int, from_yaw: int, strength: int, reaction: int = 0, at: Vector3 = Vector3.ZERO,
+		bleed: bool = false) -> void:
+	var yaw: float = unpack_yaw(from_yaw)
+	visual.play_hit(zone, yaw, strength / 255.0, reaction)
+	if bleed:
+		_bleed(at, yaw)
 
 
 ## HR1: killed – sent (reliable = it always arrives) just before his state turns DEAD. Every
 ## computer keeps it on the Visual, so the fall can match the hit (HR3). `cause`: a DamageCause.
 @rpc("authority", "call_local", "reliable")
-func show_death(zone: int, from_yaw: int, cause: int) -> void:
-	visual.play_death(zone, unpack_yaw(from_yaw), cause)
+func show_death(zone: int, from_yaw: int, cause: int, at: Vector3 = Vector3.ZERO) -> void:
+	var yaw: float = unpack_yaw(from_yaw)
+	visual.play_death(zone, yaw, cause)
+	if cause != DamageCause.FIRE:
+		_bleed(at, yaw)
+
+
+## HR2: blood at `at`, flying on the way the hit was going (away from where it came from).
+func _bleed(at: Vector3, from_yaw: float) -> void:
+	var effects := get_tree().get_first_node_in_group("impact_effects") as ImpactEffects
+	if effects:
+		effects.spawn_blood(at, away_from_yaw(from_yaw) + Vector3.DOWN * 0.15)
+
+
+## HR2: the flat direction in the world pointing AWAY from `from_yaw` (as yaw_from gives it).
+func away_from_yaw(from_yaw: float) -> Vector3:
+	var toward: Vector3 = global_transform.basis * Vector3(sin(from_yaw), 0.0, -cos(from_yaw))
+	toward.y = 0.0
+	return -toward.normalized() if toward.length() > 0.001 else Vector3.ZERO
 
 
 ## Sent only to the player the bullet flew past: play its crack there.
@@ -564,6 +600,13 @@ enum HitZone { BODY, HEAD, LEGS }
 
 ## HR1: what hurt him. (Add new values at the END: the number is sent over the network.)
 enum DamageCause { BULLET, FIRE, BLAST }
+
+## HR2: how a wounded soldier reacts (the clips are in SoldierClips). Sent in one byte with
+## show_hit: the kind in the low 4 bits, bit 4 = mirrored (the other side), bit 5 = variant.
+## (Add new values at the END.)
+enum Reaction { NONE, BODY, STUMBLE, LEGS, LOW, BLAST }
+const REACTION_MIRROR: int = 16
+const REACTION_VARIANT: int = 32
 
 const HEAD_LENGTH: float = 0.3 ## The top 0.3 m of the soldier is his head.
 const LEGS_STANDING: float = 0.85 ## Standing: everything below this height is legs.
@@ -627,6 +670,91 @@ static func unpack_yaw(b: int) -> float:
 	return wrapf(b / 256.0 * TAU, -PI, PI)
 
 
+## HR2: true while he reels from a wound (host): no firing, no throwing, no thinking.
+func is_reeling() -> bool:
+	return _clock < _reel_until
+
+
+## HR2 (host): a wound – pick how he reacts and start reeling. Returns the Reaction byte for
+## show_hit (0 = only the flinch: fire, or a hit during his short "immune" time).
+func _start_reaction(zone: int, from_yaw: float, cause: int, hit_position: Vector3) -> int:
+	if cause == DamageCause.FIRE:
+		return Reaction.NONE # burning: the flinch only (HR3 has the fire death)
+	var now: float = _now()
+	if now < _reel_immune_until:
+		return Reaction.NONE
+	var flat_velocity := Vector3(velocity.x, 0.0, velocity.z)
+	var kind: int = Reaction.BODY
+	var time: float = data.reel_body_time
+	var step_m: float = data.reel_body_step_m
+	if is_prone or is_kneeling or _deployed:
+		kind = Reaction.LOW
+		time = data.reel_low_time
+		step_m = 0.0
+	elif cause == DamageCause.BLAST:
+		kind = Reaction.BLAST
+		time = data.reel_blast_time
+		step_m = data.reel_blast_step_m
+	elif zone == HitZone.LEGS:
+		kind = Reaction.LEGS
+		time = data.reel_legs_time
+		step_m = 0.0
+	elif flat_velocity.length() > data.reel_run_speed:
+		kind = Reaction.STUMBLE
+		time = data.reel_run_time
+		step_m = 0.0
+	# More hits while reeling: longer, but at most `reel_max_chain` in a row, then a short
+	# time when hits only make him flinch.
+	var end: float = now + time
+	if is_reeling():
+		var cap: float = _reel_chain_start + data.reel_max_chain
+		if end >= cap:
+			end = cap
+			_reel_immune_until = cap + data.reel_immune_time
+		end = maxf(end, _reel_until)
+	else:
+		_reel_chain_start = now
+	_reel_until = end
+	_reel_kind = kind
+	# His feet: a step away from the shot / burst (in the first half), stumbling on slower, or none.
+	var away: Vector3 = away_from_yaw(from_yaw)
+	match kind:
+		Reaction.BODY, Reaction.BLAST:
+			_reel_velocity = away * (step_m / maxf(time * 0.5, 0.05))
+			_reel_step_until = now + time * 0.5
+		Reaction.STUMBLE:
+			_reel_velocity = flat_velocity * data.reel_run_speed_factor
+			_reel_step_until = end
+		_:
+			_reel_velocity = Vector3.ZERO
+			_reel_step_until = now
+	_aim_time = 0.0 # knocked off aim
+	if is_throwing:
+		_end_throw(false) # GR2-style: the throw is off, he keeps the grenade
+	_hit_count += 1
+	reels_started += 1
+	var variant: int = (absi(hash(str(name))) + _hit_count) % 2
+	var mirror: int = 0
+	match kind:
+		Reaction.LEGS:
+			mirror = 1 if to_local(hit_position).x > 0.0 else 0 # the clip buckles the LEFT knee; right leg hit = mirrored
+		Reaction.STUMBLE:
+			mirror = variant
+		_:
+			mirror = 1 if sin(from_yaw) > 0.0 else 0 # the clips react to a shot from his LEFT
+	return kind | (REACTION_MIRROR if mirror == 1 else 0) | (REACTION_VARIANT if variant == 1 else 0)
+
+
+## HR2 (host): one frame of reeling – only his feet move (see _start_reaction).
+func _reel_step() -> void:
+	_aim_time = 0.0
+	if _now() < _reel_step_until:
+		velocity.x = _reel_velocity.x
+		velocity.z = _reel_velocity.z
+	else:
+		_stop()
+
+
 ## Called on the host when he is hurt. Returns true if this hit killed the soldier.
 ## `hit_position`: where the bullet landed – or, for fire and blasts, where the fire / burst is.
 ## HR1 `cause`: bullets leave it out; grenades say BLAST, Molotov fire says FIRE.
@@ -645,10 +773,11 @@ func take_damage(amount: float, attacker_id: int, hit_position: Vector3, _hit_no
 	var yaw_byte: int = pack_yaw(yaw_from(source))
 	health -= amount
 	if health <= 0.0:
-		_die(zone, yaw_byte, cause)
+		_die(zone, yaw_byte, cause, hit_position)
 		return true
 	var strength: int = clampi(int(roundf(amount / maxf(data.max_health, 1.0) * 255.0)), 0, 255)
-	show_hit.rpc(zone, yaw_byte, strength)
+	var reaction: int = _start_reaction(zone, unpack_yaw(yaw_byte), cause, hit_position)
+	show_hit.rpc(zone, yaw_byte, strength, reaction, hit_position, cause != DamageCause.FIRE)
 	add_suppression(data.wounded_suppression)
 	# Wounded: react towards whoever shot us.
 	if attacker and state == State.HOLD:
@@ -668,8 +797,9 @@ func take_damage(amount: float, attacker_id: int, hit_position: Vector3, _hit_no
 	return false
 
 
-func _die(zone: int = HitZone.BODY, yaw_byte: int = 0, cause: int = DamageCause.BULLET) -> void:
-	show_death.rpc(zone, yaw_byte, cause) # HR1: before `state = DEAD`, so it is on its way first
+func _die(zone: int = HitZone.BODY, yaw_byte: int = 0, cause: int = DamageCause.BULLET,
+		at: Vector3 = Vector3.ZERO) -> void:
+	show_death.rpc(zone, yaw_byte, cause, at) # HR1: before `state = DEAD`, so it is on its way first
 	_end_throw(true)
 	health = 0.0
 	velocity = Vector3.ZERO

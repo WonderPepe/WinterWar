@@ -154,3 +154,39 @@ way (HR3); the only visible change is the flinch.
   The fall itself is still the old 0.55 s tween.
 - Test: `tools/test_hr1.gd` (yaw byte, yaw_from in 4 directions, wound zone / direction / size, death
   info before DEAD, head-shot kill, grenade BLAST from the burst, Molotov FIRE).
+
+
+## HR2 – wound reactions (stumble), brief slow-down, blood (2026-11-30)
+Plan approved by the owner 30 Nov 2026 (numbers as proposed; Blood switch in Settings, On by default).
+- Host (`Enemy._start_reaction`, called from `take_damage` on a wound): picks an `Enemy.Reaction`
+  (synced number, new values at the END): LOW if kneeling / prone / `_deployed`, else BLAST for
+  grenades, else LEGS for a leg hit, else STUMBLE if faster than `reel_run_speed`, else BODY; FIRE =
+  NONE (flinch only). While `is_reeling()` `_think` only runs senses + `_reel_step()` (a step away
+  from the shot in the first half for BODY / BLAST, ×`reel_run_speed_factor` of his speed for
+  STUMBLE, stopped for LEGS / LOW) – no aiming (`_aim_time` = 0), firing, throwing or decisions.
+  A hit during the wind-up cancels the throw (`_end_throw(false)`: grenade kept, slot freed).
+  More hits extend it, capped at `reel_max_chain` from the first, then `reel_immune_time` of flinch
+  only. All numbers: `EnemyData` "Hit reactions (HR2)" (body 0.5 s / 0.3 m, run 0.6 s 40 %, legs 0.9 s,
+  low 0.4 s, blast 0.8 s / 0.6 m, chain 1.5 s, immune 1 s). Same on every difficulty.
+- Byte sent in `show_hit` (now **reliable**, + `at`, `bleed`): kind in the low 4 bits,
+  `REACTION_MIRROR` 16 (LEGS: right leg hit by `to_local(hit).x > 0`; STUMBLE: variant; others: shot
+  from his right), `REACTION_VARIANT` 32 (size 1.12 instead of 0.92; from `hash(name)` + hit count).
+- Picture: `SoldierClips` (`scripts/enemies/soldier_clips.gd`, data only): key poses of CHANGES
+  (bones as euler Vector3, "hips", "rifle", "rifle_pos", "hand_l"), smoothstep between keys, start
+  and end at zero, `sample(kind, t, mirrored, size)`. BODY / BLAST / LOW are made for a shot from the
+  front: `SoldierVisual._clip_pose()` turns the spine / head tilt round to point away from the real
+  shot (conjugate by `Quaternion(UP, -yaw)`) and scales their twist (`y`) by sin(yaw). Laid on top
+  AFTER the pose smoothing (`q = clip * _rot[bone]`), so the jerk stays quick; the HR1 flinch is
+  ×0.3 while a clip plays. `clip_kind` / `clip_time` on the Visual; a death ends the clip.
+- Blood (`ImpactEffects.spawn_blood(at, direction)`, only with `Settings.show_blood`): spray pool
+  `blood_sprays` 8 (14 round dark-red drops, 0.45 s, through `web_fallback`), + `blood_drops_per_hit`
+  3 drops on the ground (one world-layer ray each, 0.15–0.9 m on along the shot) in ONE MultiMesh
+  `BloodDrops` (`blood_drop_pool` 48, oldest reused; matte, no specular – the low sun made them pale).
+  Cleared at the day change (day screen black, like TankTracks) and when Blood is switched off.
+  Bullets and blasts bleed (also the killing hit, from `show_death`); fire doesn't.
+- Settings: `Settings.show_blood` (cfg "graphics"/"show_blood"), `SettingsMenu.blood` CheckButton
+  `Panel/VBox/Grid/Blood` (+ BloodLabel / BloodHint) – added to `ui/settings_menu.tscn` by hand AND
+  to `build_scenes.gd`.
+- Test `tools/test_hr2.gd`; pictures `tools/shots_hr2.gd [prefix] [battle]` (each reaction frozen at
+  its strongest moment: `_front`, `_side_<kind>`, `_legs`, `_blood`, `_drops`). Note: under xvfb the
+  frame time is ~0.13 s, so the freeze sets `clip_time - delta`.

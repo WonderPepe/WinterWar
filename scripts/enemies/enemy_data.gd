@@ -137,3 +137,24 @@ enum Kind { RIFLEMAN, OFFICER, MG_GUNNER }
 @export var grenade_comrade_clear_m: float = 4.0
 ## Shot during the wind-up: the chance that the live grenade falls at his own feet.
 @export_range(0.0, 1.0) var grenade_drop_chance: float = 0.5
+
+@export_group("Hit reactions (HR2)")
+## A wounded soldier "reels" for a moment: he can't fire or throw, and has to aim again after.
+## Standing / crouched, hit in the body or head: he jerks away from the shot...
+@export var reel_body_time: float = 0.5
+@export var reel_body_step_m: float = 0.3 ## ...and takes this long a step away from it.
+## Running (faster than `reel_run_speed`): he stumbles but keeps going, slower.
+@export var reel_run_time: float = 0.6
+@export var reel_run_speed: float = 1.5 ## m/s: faster than this counts as running.
+@export_range(0.0, 1.0) var reel_run_speed_factor: float = 0.4 ## His speed while stumbling (× his speed).
+## Hit in the legs (standing or running): the knee gives way, he stops and nearly goes down.
+@export var reel_legs_time: float = 0.9
+## Kneeling, lying or at the DP-27: he slumps a little (MG bursts stop meanwhile).
+@export var reel_low_time: float = 0.4
+## Wounded by a grenade blast: a bigger jerk away from the burst...
+@export var reel_blast_time: float = 0.8
+@export var reel_blast_step_m: float = 0.6 ## ...and a longer step away from it.
+## More hits while he reels make it last longer, but never more than this in a row (s)...
+@export var reel_max_chain: float = 1.5
+## ...and then for this long hits only make him flinch (so a burst can't hold him forever).
+@export var reel_immune_time: float = 1.0

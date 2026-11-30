@@ -738,3 +738,12 @@ Plan: `claude/plan-hit-reactions.md`. Owner approved the HR1 plan on 30 Nov 2026
 - Every wound / death now carries zone, direction (one byte) and cause (bullet / fire / blast) to every
   computer; the flinch leans away from the shot and is bigger for a harder hit. Details:
   `notes/soldiers-effects-sound.md` "HR1". Next: HR2 (stumble + brief slow-down, blood).
+
+
+## HR2 – wound reactions, brief slow-down, blood (2026-11-30)
+Owner approved the plan with the proposed numbers and asked for a Blood switch in Settings (On).
+- A wounded soldier reels: body jerk + step back (0.5 s), stumble while running (0.6 s, 40 % speed),
+  knee gives way on a leg hit (0.9 s, stopped), slump when low (0.4 s), blast (0.8 s, 0.6 m) – no
+  firing / throwing meanwhile, max 1.5 s in a row then 1 s immune. Clips in `SoldierClips`. Blood
+  spray + drops (one MultiMesh). Details: `notes/soldiers-effects-sound.md` "HR2". Next: HR3 (deaths).
+

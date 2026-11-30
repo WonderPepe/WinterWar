@@ -54,6 +54,12 @@ var last_hit_zone: int = 0 ## HR1: Enemy.HitZone of the last wound.
 var death_zone: int = 0 ## HR1: Enemy.HitZone of the killing hit.
 var death_yaw: float = 0.0 ## HR1: where it came from (as Enemy.yaw_from).
 var death_cause: int = 0 ## HR1: Enemy.DamageCause.
+## HR2: the wound reaction playing now (an Enemy.Reaction, 0 = none) and how far into it (s).
+var clip_kind: int = 0
+var clip_time: float = 0.0
+var _clip_mirror: bool = false
+var _clip_yaw: float = 0.0
+var _clip_size: float = 1.0
 var _was_dead: bool = false
 var _dead_time: float = 0.0 # seconds since he fell (V10b)
 var _breath_timer: float = 0.0
@@ -131,15 +137,25 @@ func play_fire() -> void:
 
 ## Hit but still alive: he flinches away from the shot for a moment (HR1: `from_yaw` as
 ## Enemy.yaw_from, `strength` 0–1 = the share of his health the hit took).
-func play_hit(zone: int = 0, from_yaw: float = 0.0, strength: float = 0.25) -> void:
+## HR2 `reaction`: an Enemy.Reaction byte from the host – the clip (stumble, knee giving way…)
+## to play on top of his pose (0 = only the flinch).
+func play_hit(zone: int = 0, from_yaw: float = 0.0, strength: float = 0.25, reaction: int = 0) -> void:
 	_hit = 1.0
 	last_hit_zone = zone
 	_hit_yaw = from_yaw
 	_hit_size = clampf(0.6 + strength * 1.6, 0.6, 1.4) # Suomi round ≈ 1.0, a big hit ≈ 1.4
+	var kind: int = reaction & 15
+	if SoldierClips.reaction_length(kind) > 0.0:
+		clip_kind = kind
+		clip_time = 0.0
+		_clip_mirror = (reaction & Enemy.REACTION_MIRROR) != 0
+		_clip_yaw = from_yaw
+		_clip_size = 1.12 if (reaction & Enemy.REACTION_VARIANT) != 0 else 0.92 # a little variety
 
 
 ## HR1: he was killed (sent just before he turns DEAD). Only kept here for now – HR3 uses it.
 func play_death(zone: int, from_yaw: float, cause: int) -> void:
+	clip_kind = 0 # (HR3: the fall will be a clip too)
 	has_death_info = true
 	death_zone = zone
 	death_yaw = from_yaw
@@ -174,6 +190,10 @@ func _process(delta: float) -> void:
 			_breath_timer = _rng.randf_range(2.0, 3.5) if _speed < 2.5 else _rng.randf_range(1.0, 1.6)
 	_kick = move_toward(_kick, 0.0, delta * 6.0)
 	_hit = move_toward(_hit, 0.0, delta * 3.0)
+	if clip_kind != 0:
+		clip_time += delta
+		if clip_time >= SoldierClips.reaction_length(clip_kind) or _enemy.state == Enemy.State.DEAD:
+			clip_kind = 0
 	_whistle = maxf(_whistle - delta, 0.0)
 	var dead: bool = _enemy.state == Enemy.State.DEAD
 	if dead and not _was_dead and near and not _step_sounds.is_empty():
@@ -416,7 +436,7 @@ func _pose(delta: float) -> void:
 		t[B.THIGH_R] = _x(-0.25)
 	# Negative = top of the body forward. HR1: a hit pushes the top AWAY from the shot – back for
 	# one from the front, forward from behind, sideways from the side (roll round his forward axis).
-	var flinch: float = _hit * 0.35 * _hit_size
+	var flinch: float = _hit * 0.35 * _hit_size * (0.3 if clip_kind != 0 else 1.0) # HR2: the clip does the big move
 	t[B.SPINE] = Quaternion(Vector3.BACK, flinch * sin(_hit_yaw) * 0.8) * _x(-lean + flinch * cos(_hit_yaw))
 	if not prone:
 		t[B.HIPS] = Quaternion.IDENTITY
@@ -497,19 +517,26 @@ func _pose(delta: float) -> void:
 	rifle_rot = rifle_rot * _x(0.18 * _kick)
 
 	var w: float = clampf(delta * pose_speed, 0.0, 1.0)
+	# HR2: a wound reaction is laid on top AFTER the smoothing, so its quick jerk stays quick.
+	var clip: Dictionary = _clip_pose()
 	for bone in [B.HIPS, B.SPINE, B.HEAD, B.THIGH_L, B.SHIN_L, B.THIGH_R, B.SHIN_R, B.FOOT_L, B.FOOT_R]:
 		var target: Quaternion = t.get(bone, Quaternion.IDENTITY)
 		_rot[bone] = (_rot[bone] as Quaternion).slerp(target, w)
-		_skeleton.set_bone_pose_rotation(bone, _rot[bone])
+		var q: Quaternion = _rot[bone]
+		if clip.has(bone):
+			q = (clip[bone] as Quaternion) * q
+		_skeleton.set_bone_pose_rotation(bone, q)
 	_hips_y = lerpf(_hips_y, hips_y, w)
-	_skeleton.set_bone_pose_position(B.HIPS, Vector3(0, _hips_y, 0))
+	_skeleton.set_bone_pose_position(B.HIPS, Vector3(0, _hips_y + float(clip.get("hips", 0.0)), 0))
 	_rifle_pos = _rifle_pos.lerp(rifle_pos, clampf(w + _kick, 0.0, 1.0))
 	_rifle_rot = _rifle_rot.slerp(rifle_rot, clampf(w + _kick, 0.0, 1.0))
-	_skeleton.set_bone_pose_position(B.RIFLE, _rifle_pos)
-	_skeleton.set_bone_pose_rotation(B.RIFLE, _rifle_rot)
+	var shown_pos: Vector3 = _rifle_pos + (clip.get("rifle_pos", Vector3.ZERO) as Vector3)
+	var shown_rot: Quaternion = (clip.get("rifle", Quaternion.IDENTITY) as Quaternion) * _rifle_rot
+	_skeleton.set_bone_pose_position(B.RIFLE, shown_pos)
+	_skeleton.set_bone_pose_rotation(B.RIFLE, shown_rot)
 
 	# Arms: right hand on the grip, left hand under the fore-end (dead: hanging down).
-	var rifle_xf := Transform3D(Basis(_rifle_rot), _rifle_pos)
+	var rifle_xf := Transform3D(Basis(shown_rot), shown_pos)
 	var grip: Vector3 = rifle_xf * Vector3(0.0, -0.05, 0.12)
 	var fore_end: Vector3 = rifle_xf * Vector3(0.0, -0.03, -0.3)
 	if officer:
@@ -525,6 +552,10 @@ func _pose(delta: float) -> void:
 	if dead and not prone:
 		grip = SoldierMesh.BONE_REST[B.UPPER_ARM_R] + Vector3(0.05, -0.55, 0.0)
 		fore_end = SoldierMesh.BONE_REST[B.UPPER_ARM_L] + Vector3(-0.05, -0.55, 0.0)
+	var hand_l: float = float(clip.get("hand_l", 0.0))
+	if hand_l > 0.0 and not officer:
+		# HR2: the left hand lets go of the rifle and drops to his side for a moment.
+		fore_end = fore_end.lerp(SoldierMesh.BONE_REST[B.UPPER_ARM_L] + Vector3(-0.1, -0.5, -0.08), clampf(hand_l, 0.0, 1.0))
 	var pole_r := Vector3(0.5, -1.0, 0.4)
 	if throwing:
 		grip = _throw_swing().hand # GR1: the throwing arm
@@ -532,6 +563,38 @@ func _pose(delta: float) -> void:
 		pole_r = Vector3(0.8, -0.3, 0.6) # elbow out to the side and back
 	_reach(B.UPPER_ARM_R, B.FOREARM_R, grip, pole_r)
 	_reach(B.UPPER_ARM_L, B.FOREARM_L, fore_end, Vector3(-0.6, -1.0, 0.2))
+
+
+## HR2: the wound reaction's pose now, ready to lay on top: bones and the rifle as Quaternions,
+## "hips" / "hand_l" as numbers, "rifle_pos" as a Vector3. Empty when no reaction plays.
+## BODY, BLAST and LOW are made for a shot from the front: the upper body's tilt is turned round
+## to point away from the real shot, and their twist is made for a shot from his right.
+func _clip_pose() -> Dictionary:
+	if clip_kind == 0:
+		return {}
+	var raw: Dictionary = SoldierClips.sample(clip_kind, clip_time, _clip_mirror, _clip_size)
+	var aimed: bool = clip_kind == Enemy.Reaction.BODY or clip_kind == Enemy.Reaction.BLAST or clip_kind == Enemy.Reaction.LOW
+	var side: float = sin(_clip_yaw) # 1 = from his right, -1 = left, 0 = front or back
+	var turn := Quaternion(Vector3.UP, -_clip_yaw)
+	var out: Dictionary = {}
+	for key in raw:
+		var v: Variant = raw[key]
+		if key is int:
+			var e: Vector3 = v
+			if aimed:
+				e.y *= side
+			var q: Quaternion = Quaternion.from_euler(e)
+			if aimed and (key == B.SPINE or key == B.HEAD):
+				q = turn * q * turn.inverse() # tip away from where the shot came from
+			out[key] = q
+		elif key == "rifle":
+			var r: Vector3 = v
+			if aimed:
+				r.y *= side
+			out[key] = Quaternion.from_euler(r)
+		else:
+			out[key] = v
+	return out
 
 
 ## GR1: the throwing arm at this moment of the throw: {hand: chest-space point, lean: radians}.

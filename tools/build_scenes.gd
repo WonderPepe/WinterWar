@@ -2811,6 +2811,12 @@ func _build_settings_menu(theme: Theme) -> Node:
 	br.button_pressed = true
 	_label(grid, "BreathHint", "", 14)
 
+	_label(grid, "BloodLabel", "Blood", 18)
+	var bl: CheckButton = _add(grid, CheckButton.new(), "Blood")
+	bl.text = ""
+	bl.button_pressed = true
+	_label(grid, "BloodHint", "", 14)
+
 	_label(grid, "FullscreenLabel", "Fullscreen", 18)
 	var fs: CheckButton = _add(grid, CheckButton.new(), "Fullscreen")
 	fs.text = ""

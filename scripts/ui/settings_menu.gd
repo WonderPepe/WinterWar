@@ -15,6 +15,7 @@ signal closed
 @onready var ambience: HSlider = $Panel/VBox/Grid/Ambience
 @onready var ambience_value: Label = $Panel/VBox/Grid/AmbienceValue
 @onready var breath: CheckButton = $Panel/VBox/Grid/Breath
+@onready var blood: CheckButton = $Panel/VBox/Grid/Blood
 @onready var fullscreen: CheckButton = $Panel/VBox/Grid/Fullscreen
 @onready var back: Button = $Panel/VBox/BackButton
 
@@ -39,6 +40,7 @@ func _ready() -> void:
 		Settings.set_ambience_volume(v / 100.0)
 		_refresh_labels())
 	breath.toggled.connect(Settings.set_show_breath)
+	blood.toggled.connect(Settings.set_show_blood)
 	fullscreen.toggled.connect(Settings.set_fullscreen)
 	back.pressed.connect(close)
 	visibility_changed.connect(_on_visibility_changed)
@@ -71,6 +73,7 @@ func _on_visibility_changed() -> void:
 	volume.set_value_no_signal(Settings.volume * 100.0)
 	ambience.set_value_no_signal(Settings.ambience_volume * 100.0)
 	breath.set_pressed_no_signal(Settings.show_breath)
+	blood.set_pressed_no_signal(Settings.show_blood)
 	fullscreen.set_pressed_no_signal(Settings.fullscreen)
 	_refresh_labels()
 

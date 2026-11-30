@@ -14,6 +14,13 @@ extends Node3D
 @export var max_flashes: int = 12
 @export var max_cracks: int = 4
 @export var hole_size: float = 0.07
+## HR2: blood when a soldier is hit (only with Settings.show_blood). A dark-red spray out of the
+## far side (`blood_sprays` pooled), and a few drops in the snow under him: all drops are ONE
+## MultiMesh (one draw call), `blood_drop_pool` of them, the oldest used again; cleared at a new day.
+@export var blood_sprays: int = 8
+@export var blood_drop_pool: int = 48
+@export var blood_drops_per_hit: int = 3
+@export var blood_color: Color = Color(0.26, 0.015, 0.02)
 @export var flash_duration: float = 0.05
 @export var flash_size: float = 0.35 ## Metres, in daylight.
 @export_group("Muzzle flashes in the dark (V1)")
@@ -46,6 +53,13 @@ var _next_spray: Dictionary = {}
 var _smoke: Array[CPUParticles3D] = []
 var _next_smoke: int = 0
 var _flashes: Array[MeshInstance3D] = []
+var _blood_sprays: Array[CPUParticles3D] = []
+var _next_blood_spray: int = 0
+var blood_sprays_shown: int = 0 ## HR2: since the start (tests).
+var _drops: MultiMesh
+var _next_drop: int = 0
+var _drop_check: float = 0.0
+var _was_black: bool = false
 var _next_flash: int = 0
 var _flash_mat: StandardMaterial3D
 var _flash_quad: QuadMesh
@@ -95,6 +109,11 @@ func _ready() -> void:
 			pool.append(p)
 		_sprays[surface] = pool
 		_next_spray[surface] = 0
+	for i in blood_sprays:
+		var b := _make_blood_spray()
+		add_child(b)
+		_blood_sprays.append(b)
+	_make_blood_drops()
 	for i in max_smoke:
 		var s := make_smoke_emitter(_soft_tex)
 		add_child(s)
@@ -177,6 +196,134 @@ func _spawn_spray(surface: String, pos: Vector3, normal: Vector3, up: Vector3) -
 	p.restart()
 
 
+## HR2: blood where a soldier was hit: `pos` = the hit, `direction` = the way the bullet (or the
+## blast) was going. A spray out of the far side, and `blood_drops_per_hit` drops on the ground
+## below, scattered a little that way. Nothing when the player switched blood off.
+func spawn_blood(pos: Vector3, direction: Vector3) -> void:
+	if not Settings.show_blood:
+		return
+	var dir: Vector3 = direction.normalized() if direction.length() > 0.01 else Vector3.DOWN
+	var spray := _blood_sprays[_next_blood_spray]
+	_next_blood_spray = (_next_blood_spray + 1) % _blood_sprays.size()
+	var up: Vector3 = Vector3.RIGHT if absf(dir.y) > 0.99 else Vector3.UP
+	spray.global_transform = Transform3D(Basis.looking_at(-dir, up) * Basis(Vector3.RIGHT, PI / 2.0), pos)
+	spray.visible = true
+	spray.restart()
+	blood_sprays_shown += 1
+	if not is_inside_tree():
+		return
+	var flat := Vector3(dir.x, 0.0, dir.z)
+	flat = flat.normalized() if flat.length() > 0.01 else Vector3.ZERO
+	var space := get_world_3d().direct_space_state
+	for i in blood_drops_per_hit:
+		var along: float = randf_range(0.15, 0.9)
+		var side := Vector3(-flat.z, 0.0, flat.x) * randf_range(-0.25, 0.25)
+		var from: Vector3 = pos + flat * along + side + Vector3.UP * 0.2
+		var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 3.0, 1) # 1 = the world layer
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			continue
+		_place_drop(hit.position, hit.normal, randf_range(0.04, 0.1) * (1.6 if i == 0 else 1.0))
+
+
+## HR2: drops in the snow now shown (tests).
+func blood_drops_shown() -> int:
+	return _drops.visible_instance_count
+
+
+## HR2: removes all drops (a new day, or blood switched off).
+func clear_blood() -> void:
+	_next_drop = 0
+	_drops.visible_instance_count = 0
+
+
+func _place_drop(pos: Vector3, normal: Vector3, size: float) -> void:
+	var n: Vector3 = normal.normalized()
+	var fwd: Vector3 = Vector3.FORWARD if absf(n.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT
+	var x: Vector3 = n.cross(fwd).normalized()
+	var z: Vector3 = x.cross(n).normalized()
+	var stretch: float = randf_range(1.0, 1.6) # a little oval
+	var basis := Basis(x * size * stretch, n, z * size).rotated(n, randf() * TAU)
+	_drops.set_instance_transform(_next_drop, Transform3D(basis, pos + n * 0.015))
+	_next_drop = (_next_drop + 1) % _drops.instance_count
+	_drops.visible_instance_count = mini(_drops.visible_instance_count + 1, _drops.instance_count)
+
+
+func _process(delta: float) -> void:
+	if _drops == null or _drops.visible_instance_count == 0:
+		return
+	_drop_check -= delta
+	if _drop_check > 0.0:
+		return
+	_drop_check = 0.25
+	# A new day: clear the drops behind the black day screen (like the tank tracks).
+	var screen: Node = get_tree().get_first_node_in_group("day_screen")
+	var black: bool = screen != null and screen.has_method("is_black") and screen.is_black()
+	if (black and not _was_black) or not Settings.show_blood:
+		clear_blood()
+	_was_black = black
+
+
+func _make_blood_spray() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.emitting = false
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.local_coords = false
+	p.direction = Vector3.UP # turned to point along the bullet's way
+	p.amount = 14
+	p.lifetime = 0.45
+	p.spread = 22.0
+	p.initial_velocity_min = 1.5
+	p.initial_velocity_max = 4.0
+	p.gravity = Vector3(0, -9.8, 0)
+	p.damping_min = 1.0
+	p.damping_max = 2.0
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.3
+	var q := QuadMesh.new()
+	q.size = Vector2(0.06, 0.06)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = _round_tex
+	q.material = m
+	p.mesh = q
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var fade := Gradient.new()
+	fade.set_color(0, Color(blood_color.r * 1.3, blood_color.g, blood_color.b, 1.0))
+	fade.set_color(1, Color(blood_color.r, blood_color.g, blood_color.b, 0.0))
+	p.color_ramp = fade
+	web_fallback(p) # (particle colours draw black in browsers – see CLAUDE.md)
+	return p
+
+
+func _make_blood_drops() -> void:
+	var plane := PlaneMesh.new() # flat, facing up (1 × 1, scaled per drop)
+	plane.size = Vector2(1.0, 1.0)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = blood_color
+	m.albedo_texture = _round_tex
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	m.alpha_scissor_threshold = 0.5
+	m.roughness = 1.0
+	m.metallic_specular = 0.0 # no shine: the low sun made wet-looking drops pale
+	plane.material = m
+	_drops = MultiMesh.new()
+	_drops.transform_format = MultiMesh.TRANSFORM_3D
+	_drops.mesh = plane
+	_drops.instance_count = blood_drop_pool
+	_drops.visible_instance_count = 0
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "BloodDrops"
+	mmi.multimesh = _drops
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.custom_aabb = AABB(Vector3(-300, -40, -300), Vector3(600, 100, 600)) # never culled away
+	add_child(mmi)
+
+
 ## A puff of gun smoke drifting away from a muzzle. `direction` = where the barrel points.
 ## `faint` = your own gun: a thinner puff that is blown away quicker, so you can still aim.
 func spawn_smoke(pos: Vector3, direction: Vector3, big: bool = false, faint: bool = false) -> void:
@@ -212,6 +359,8 @@ func hide_all() -> void:
 			p.visible = false
 	for s in _smoke:
 		s.visible = false
+	for b in _blood_sprays:
+		b.visible = false
 
 
 ## Surface type from the "surface" metadata of the hit object (or its parents).
