@@ -190,3 +190,43 @@ Plan approved by the owner 30 Nov 2026 (numbers as proposed; Blood switch in Set
 - Test `tools/test_hr2.gd`; pictures `tools/shots_hr2.gd [prefix] [battle]` (each reaction frozen at
   its strongest moment: `_front`, `_side_<kind>`, `_legs`, `_blood`, `_drops`). Note: under xvfb the
   frame time is ~0.13 s, so the freeze sets `clip_time - delta`.
+
+
+## HR3 – deaths that fall the right way (2026-11-30)
+Plan approved by the owner 30 Nov 2026 (stains cleared at the day change, like the drops).
+- The old 0.55 s "plank" tween in `Enemy._update_visuals` is gone; the SoldierVisual plays a fall clip.
+- Host: `Enemy._pick_death(zone, from_yaw, cause)` (in `_die`, before velocity is zeroed) →
+  `Enemy.Death` (synced number, new values at the END): PRONE if lying; FIRE; BLAST (away from the
+  burst); KNEEL; RUN (> `reel_run_speed`, the way he ran); CRUMPLE (head); KNEE (legs); else STAGGER
+  (away from the shot ± a little). Fall yaw as `yaw_from` (0 forward, PI/2 his right). Room check
+  `_fall_is_clear(yaw, DEATH_REACH[kind])`: rays at 1.0 m and 0.35 m on `Tank.SIGHT_MASK` (world +
+  armour) and one down 1 m out (no ground within 1.2 m = trench edge → blocked). Tries: wanted,
+  ±90° (side from `hash(name)`), opposite; `DEATH_FRONT_ONLY` clips never fall backwards. Nothing
+  free → SLUMP (sits, back to the wall on the wanted side). `show_death(..., kind, fall_yaw byte)`;
+  host keeps `death_kind` / `death_fall_yaw` (tests).
+- Clips: `SoldierClips.deaths()` (built once; `_lie_back()` / `_lie_front()` final poses, `_with`
+  merges). WHOLE poses, not changes: key 0 = a snapshot of his pose when hit (bones, hips, hand
+  targets `_last_grip` / `_last_fore_end`, rifle bone). Per value a track (`_build_tracks`), so a
+  value a key leaves out blends from the last key that had it. Values: bones (euler → Quaternion),
+  "hips", "hand_r"/"hand_l" (chest space), "pitch" (whole body round the feet, + = onto his back),
+  "move" (his frame, −z forward), "lift". Per clip: "length", "contact", "rifle_drop". "front" /
+  "back" variants; the Visual picks by cos(fall yaw) and turns the clip (`_death_twist`, blended in
+  by the contact time) to the exact way. Lengths 0.7–1.4 s.
+- Visual (`_pose_death`, from `_pose` when DEAD unless `_falls_old_way()` = PRONE or lying without
+  info): Visual node transform = slope (one ground ray at the start, ≤ 30°, weight by |pitch|) ·
+  lift · twist · move · pitch. Bones set directly (no smoothing) + per-soldier `_death_vary` (seeded
+  by `hash(name)`). Rifle: held until `rifle_drop`, then its world transform flies in 0.5 s
+  (`RIFLE_FALL_TIME`, sideways ease-out, down ease-in) to `_rifle_rest_place()` (beside him, on its
+  side, ground ray) – converted back into rifle-bone space each frame, so it stays part of the one
+  mesh (and of the baked body). Hands: on the rifle until it drops, then blend to the clip's hand
+  targets. At `contact`: thud (the old 0.45 s thud only for the old way) + `ImpactEffects.spawn_stain`
+  under the chest (not FIRE, not SLUMP, not without info).
+- Another computer: `show_death` may arrive after DEAD → hold the pose up to `DEATH_INFO_WAIT` 0.3 s,
+  then the default STAGGER, fall from `hash(name)` (70 % back) – same everywhere.
+- `body_after` 3 → 3.5 s (longest clip 1.4 s + 0.3 s wait, finished before the BodyKeeper takes it).
+- Stains: `ImpactEffects` "BloodStains" MultiMesh, `blood_stain_pool` 24, size 0.45–0.75 m oval,
+  grow from 15 % in `stain_grow_time` 2 s (ease-out), darker than the drops, matte; `_stain_xf` keeps
+  the transforms (headless can't read a MultiMesh). Cleared with the drops (`clear_blood`: day
+  change, Blood off).
+- Test `tools/test_hr3.gd`; pictures `tools/shots_hr3.gd [prefix] [battle]` – every fall at 0 / 0.3 /
+  0.6 / 0.9 / 1.5 s from the side + low close-ups (`_low_*`) to see the body lies ON the snow.

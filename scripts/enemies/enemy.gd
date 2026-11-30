@@ -562,10 +562,12 @@ func show_hit(zone: int, from_yaw: int, strength: int, reaction: int = 0, at: Ve
 
 ## HR1: killed – sent (reliable = it always arrives) just before his state turns DEAD. Every
 ## computer keeps it on the Visual, so the fall can match the hit (HR3). `cause`: a DamageCause.
+## HR3: + `kind` (a Death) and `fall_yaw` (one byte, the way he falls) chosen by the host.
 @rpc("authority", "call_local", "reliable")
-func show_death(zone: int, from_yaw: int, cause: int, at: Vector3 = Vector3.ZERO) -> void:
+func show_death(zone: int, from_yaw: int, cause: int, at: Vector3 = Vector3.ZERO, kind: int = Death.NONE,
+		fall_yaw: int = 0) -> void:
 	var yaw: float = unpack_yaw(from_yaw)
-	visual.play_death(zone, yaw, cause)
+	visual.play_death(zone, yaw, cause, kind, unpack_yaw(fall_yaw))
 	if cause != DamageCause.FIRE:
 		_bleed(at, yaw)
 
@@ -607,6 +609,24 @@ enum DamageCause { BULLET, FIRE, BLAST }
 enum Reaction { NONE, BODY, STUMBLE, LEGS, LOW, BLAST }
 const REACTION_MIRROR: int = 16
 const REACTION_VARIANT: int = 32
+
+## HR3: how a soldier falls when killed (the clips are in SoldierClips.DEATHS). Sent with
+## show_death. (Add new values at the END.)
+##   CRUMPLE head shot: knees fold, tips forward / sideways   STAGGER body: steps away, falls away
+##   KNEE    legs: onto the knee, then forward                 RUN     running: face-first, slides
+##   KNEEL   was kneeling: slumps forward / sideways          FIRE    hands to the head, collapses
+##   BLAST   thrown away from the burst                        PRONE   lying already: a small jerk
+##   SLUMP   no room to fall (walls all round): sits down against the wall
+enum Death { NONE, CRUMPLE, STAGGER, KNEE, RUN, KNEEL, FIRE, BLAST, PRONE, SLUMP }
+## HR3: how far (m, from his feet) each fall needs free room – a body length plus how far he moves.
+const DEATH_REACH: Dictionary = {
+	Death.CRUMPLE: 1.7, Death.STAGGER: 2.4, Death.KNEE: 1.8, Death.RUN: 2.6, Death.KNEEL: 1.5,
+	Death.FIRE: 2.0, Death.BLAST: 2.8,
+}
+## HR3: falls that only go forward / sideways (never on his back).
+const DEATH_FRONT_ONLY: Array = [Death.CRUMPLE, Death.KNEE, Death.RUN, Death.KNEEL, Death.FIRE]
+var death_kind: int = Death.NONE ## HR3: (host) how he fell – for tests.
+var death_fall_yaw: float = 0.0 ## HR3: (host) the way he fell (as yaw_from: 0 = forward).
 
 const HEAD_LENGTH: float = 0.3 ## The top 0.3 m of the soldier is his head.
 const LEGS_STANDING: float = 0.85 ## Standing: everything below this height is legs.
@@ -799,7 +819,10 @@ func take_damage(amount: float, attacker_id: int, hit_position: Vector3, _hit_no
 
 func _die(zone: int = HitZone.BODY, yaw_byte: int = 0, cause: int = DamageCause.BULLET,
 		at: Vector3 = Vector3.ZERO) -> void:
-	show_death.rpc(zone, yaw_byte, cause, at) # HR1: before `state = DEAD`, so it is on its way first
+	var fall: Array = _pick_death(zone, unpack_yaw(yaw_byte), cause) # HR3 (before he stops: running?)
+	death_kind = fall[0]
+	death_fall_yaw = fall[1]
+	show_death.rpc(zone, yaw_byte, cause, at, death_kind, pack_yaw(death_fall_yaw)) # HR1: before `state = DEAD`
 	_end_throw(true)
 	health = 0.0
 	velocity = Vector3.ZERO
@@ -810,6 +833,70 @@ func _die(zone: int = HitZone.BODY, yaw_byte: int = 0, cause: int = DamageCause.
 	died.emit(self)
 	# (false = the countdown stops while the game is paused, like the body's own clock.)
 	get_tree().create_timer(corpse_time, false).timeout.connect(_remove_dead)
+
+
+## HR3 (host): which fall, and which way (as yaw_from: 0 = forward, PI/2 = to his right).
+## The wanted way first; if a wall / sandbags / a tank is in the way (or the ground drops away,
+## e.g. the trench edge), to one side, the other side, then the opposite way. No room at all:
+## SLUMP (he sits down with his back to the wall). Returns [Death, fall yaw].
+func _pick_death(zone: int, from_yaw: float, cause: int) -> Array:
+	if is_prone:
+		return [Death.PRONE, 0.0]
+	var h: int = absi(hash(str(name)))
+	var side: float = 1.0 if h % 2 == 0 else -1.0
+	var flat_velocity := Vector3(velocity.x, 0.0, velocity.z)
+	var kind: int = Death.STAGGER
+	var want: float = from_yaw + PI + ((h / 2) % 5 - 2) * 0.12 # away from the shot, a little off
+	if cause == DamageCause.FIRE:
+		kind = Death.FIRE
+		want = ((h / 2) % 5 - 2) * 0.25
+	elif cause == DamageCause.BLAST:
+		kind = Death.BLAST
+		want = from_yaw + PI
+	elif is_kneeling:
+		kind = Death.KNEEL
+		want = [0.0, 0.0, PI / 2.0, -PI / 2.0][(h / 2) % 4]
+	elif flat_velocity.length() > data.reel_run_speed:
+		kind = Death.RUN
+		var v: Vector3 = global_transform.basis.inverse() * flat_velocity
+		want = atan2(v.x, -v.z) # the way he was running
+	elif zone == HitZone.HEAD:
+		kind = Death.CRUMPLE
+		want = [0.0, 0.7, -0.7][(h / 2) % 3]
+	elif zone == HitZone.LEGS:
+		kind = Death.KNEE
+		want = ((h / 2) % 3 - 1) * 0.3
+	want = wrapf(want, -PI, PI)
+	var front_only: bool = DEATH_FRONT_ONLY.has(kind)
+	if front_only:
+		want = clampf(want, -PI / 2.0, PI / 2.0)
+	var tries: Array = [want, want + side * PI / 2.0, want - side * PI / 2.0, want + PI]
+	for t in tries:
+		var yaw: float = wrapf(t, -PI, PI)
+		if front_only and absf(yaw) > PI / 2.0 + 0.01:
+			continue # (these clips can't fall on his back)
+		if _fall_is_clear(yaw, DEATH_REACH.get(kind, 2.0)):
+			return [kind, yaw]
+	return [Death.SLUMP, want] # back to the wall on his wanted side
+
+
+## HR3 (host): is there room to fall `reach` metres that way (yaw as yaw_from)? Two rays (chest
+## and knee height) against the world and armour (walls, sandbags, bunker, tanks, wrecks), and
+## one down a metre out: the ground must be there (not the trench below the edge).
+func _fall_is_clear(yaw: float, reach: float) -> bool:
+	var dir: Vector3 = global_transform.basis * Vector3(sin(yaw), 0.0, -cos(yaw))
+	dir.y = 0.0
+	dir = dir.normalized()
+	var space := get_world_3d().direct_space_state
+	for height in [1.0, 0.35]:
+		var from: Vector3 = global_position + Vector3.UP * height
+		var q := PhysicsRayQueryParameters3D.create(from, from + dir * reach, Tank.SIGHT_MASK)
+		q.exclude = [get_rid()]
+		if not space.intersect_ray(q).is_empty():
+			return false
+	var out: Vector3 = global_position + dir * 1.0 + Vector3.UP * 0.5
+	var down := PhysicsRayQueryParameters3D.create(out, out + Vector3.DOWN * 1.2, 1)
+	return not space.intersect_ray(down).is_empty()
 
 
 ## Host: the dead soldier's node goes (the other computers follow). His body stays behind
@@ -1762,16 +1849,7 @@ func _update_visuals() -> void:
 	var capsule := collision.shape as CapsuleShape3D
 	if state == State.DEAD:
 		collision.set_deferred("disabled", true) # bullets and players pass through bodies
-		if is_prone or not is_instance_valid(visual) or visual.is_body:
-			return # already lying in the snow: the visual just goes limp (or is a kept body, V10b)
-		# Fall: backwards most of the time, sometimes forwards, a little twisted. Chosen from the
-		# soldier's name so every computer shows the same fall.
-		var h: int = absi(hash(str(name)))
-		var fall_x: float = deg_to_rad(86.0) if h % 10 < 7 else deg_to_rad(-84.0)
-		var tween := create_tween().set_parallel(true)
-		tween.tween_property(visual, "rotation:x", fall_x, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tween.tween_property(visual, "rotation:y", ((h / 10) % 9 - 4) * 0.1, 0.55)
-		return
+		return # HR3: the fall is a clip the SoldierVisual plays (see play_death)
 	if is_prone:
 		# Lying flat: the capsule lies along the body (head forward), eyes just above the snow.
 		capsule.height = 1.7

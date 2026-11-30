@@ -747,3 +747,12 @@ Owner approved the plan with the proposed numbers and asked for a Blood switch i
   firing / throwing meanwhile, max 1.5 s in a row then 1 s immune. Clips in `SoldierClips`. Blood
   spray + drops (one MultiMesh). Details: `notes/soldiers-effects-sound.md` "HR2". Next: HR3 (deaths).
 
+
+## HR3 – deaths that fall the right way (2026-11-30)
+Owner approved the plan; blood stains are cleared at the day change (like the drops).
+- The plank tween is replaced by fall clips (0.7–1.4 s) chosen by the host: stagger + fall away from
+  the shot, crumple (head), onto the knee (legs), face-first slide (running), slump (kneeling), hands to
+  the head (fire), thrown (blast), sits against the wall (no room). Wall / sandbags / tank / trench-edge
+  rays pick another side. The rifle drops into the snow, the body lies on the slope, thud on contact,
+  a blood stain spreads under him. Details: `notes/soldiers-effects-sound.md` "HR3". Next: HR4 (polish).
+

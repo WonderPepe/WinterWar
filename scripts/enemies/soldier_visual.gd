@@ -25,7 +25,7 @@ const B := SoldierMesh.Bone
 @export var material: ShaderMaterial ## soldier.gdshader; each soldier gets his own copy (coat tint).
 @export var kind: EnemyData.Kind = EnemyData.Kind.RIFLEMAN ## Used when there is no Enemy parent (warm-up, screenshots).
 ## V10b: this long after he fell (he lies still by then) the body is handed to the BodyKeeper.
-@export var body_after: float = 3.0
+@export var body_after: float = 3.5
 ## V10c: further away than this he is posed every 2nd frame, beyond twice this every 3rd – from
 ## that far nobody sees the difference, and posing the bones is most of a soldier's cost.
 @export var far_pose_distance: float = 60.0
@@ -60,6 +60,33 @@ var clip_time: float = 0.0
 var _clip_mirror: bool = false
 var _clip_yaw: float = 0.0
 var _clip_size: float = 1.0
+## HR3: the fall. `death_kind` (Enemy.Death) and `death_fall_yaw` (the way he falls, as
+## Enemy.yaw_from) come from the host's show_death; `death_time` = seconds into the fall.
+var death_kind: int = 0
+var death_fall_yaw: float = 0.0
+var death_time: float = 0.0
+var death_started: bool = false
+var death_contact: bool = false ## HR3: he has hit the ground (thud, blood stain).
+var _death: Dictionary = {}       # the clip (SoldierClips.death_clip)
+var _death_start: Dictionary = {} # snapshot of his pose when he was hit
+var _death_twist: float = 0.0     # how far the clip is turned round (radians) to fall the right way
+var _death_slope: Quaternion = Quaternion.IDENTITY # lies along the ground's slope at the end
+var _death_vary: Dictionary = {}  # small per-soldier changes to the final pose
+var _death_side: float = 1.0      # which side the rifle lands on
+var _death_rifle_pos: Vector3
+var _death_rifle_rot: Quaternion
+var _rifle_from: Transform3D      # the rifle in the world when it left his hands…
+var _rifle_to: Transform3D        # …and where it comes to rest in the snow
+var _rifle_dropped: bool = false
+var _last_grip: Vector3           # where the hands were last frame (chest space)
+var _last_fore_end: Vector3
+## HR3: on another computer the host's show_death may come a moment after he turned DEAD: hold
+## the pose this long for it, then fall the default way.
+const DEATH_INFO_WAIT: float = 0.3
+const RIFLE_FALL_TIME: float = 0.5 ## HR3: seconds from his hands to the snow.
+const DEATH_BONES: Array = [SoldierMesh.Bone.HIPS, SoldierMesh.Bone.SPINE, SoldierMesh.Bone.HEAD,
+	SoldierMesh.Bone.THIGH_L, SoldierMesh.Bone.SHIN_L, SoldierMesh.Bone.THIGH_R, SoldierMesh.Bone.SHIN_R,
+	SoldierMesh.Bone.FOOT_L, SoldierMesh.Bone.FOOT_R]
 var _was_dead: bool = false
 var _dead_time: float = 0.0 # seconds since he fell (V10b)
 var _breath_timer: float = 0.0
@@ -154,8 +181,18 @@ func play_hit(zone: int = 0, from_yaw: float = 0.0, strength: float = 0.25, reac
 
 
 ## HR1: he was killed (sent just before he turns DEAD). Only kept here for now – HR3 uses it.
-func play_death(zone: int, from_yaw: float, cause: int) -> void:
-	clip_kind = 0 # (HR3: the fall will be a clip too)
+## HR3: + `kind` (Enemy.Death) and `fall_yaw` – which fall the host chose and which way.
+func play_death(zone: int, from_yaw: float, cause: int, kind: int = 0, fall_yaw: float = 0.0) -> void:
+	clip_kind = 0
+	death_kind = kind
+	death_fall_yaw = fall_yaw
+	if kind == Enemy.Death.PRONE:
+		# Lying already: stays down, one small jerk (HR2's slump).
+		clip_kind = Enemy.Reaction.LOW
+		clip_time = 0.0
+		_clip_yaw = from_yaw
+		_clip_mirror = false
+		_clip_size = 1.0
 	has_death_info = true
 	death_zone = zone
 	death_yaw = from_yaw
@@ -192,12 +229,15 @@ func _process(delta: float) -> void:
 	_hit = move_toward(_hit, 0.0, delta * 3.0)
 	if clip_kind != 0:
 		clip_time += delta
-		if clip_time >= SoldierClips.reaction_length(clip_kind) or _enemy.state == Enemy.State.DEAD:
+		if clip_time >= SoldierClips.reaction_length(clip_kind) \
+				or (_enemy.state == Enemy.State.DEAD and death_kind != Enemy.Death.PRONE):
 			clip_kind = 0
+	if death_started:
+		death_time += delta
 	_whistle = maxf(_whistle - delta, 0.0)
 	var dead: bool = _enemy.state == Enemy.State.DEAD
-	if dead and not _was_dead and near and not _step_sounds.is_empty():
-		# The thud of the body falling into the snow.
+	if dead and not _was_dead and near and not _step_sounds.is_empty() and _falls_old_way():
+		# The thud of the body falling into the snow (HR3: a fall clip thuds when he lands).
 		_footsteps.stream = _step_sounds[0]
 		_footsteps.pitch_scale = 0.55
 		_footsteps.volume_db = -2.0
@@ -357,10 +397,18 @@ func _play_step() -> void:
 	_footsteps.play()
 
 
+## HR3: true if he dies the old way: he was lying flat (he just goes limp where he lies).
+func _falls_old_way() -> bool:
+	return death_kind == Enemy.Death.PRONE or (not has_death_info and _enemy.is_prone)
+
+
 # ------------------------------------------------------------------ posing
 func _pose(delta: float) -> void:
 	var state: Enemy.State = _enemy.state
 	var dead: bool = state == Enemy.State.DEAD
+	if dead and not _falls_old_way():
+		_pose_death()
+		return
 	var prone: bool = _enemy.is_prone # lying flat (also stays flat when killed lying down)
 	var moving: bool = _speed > 0.4 and not dead and not prone
 	var kneel: bool = _enemy.is_kneeling and not moving and not dead and not prone
@@ -563,6 +611,159 @@ func _pose(delta: float) -> void:
 		pole_r = Vector3(0.8, -0.3, 0.6) # elbow out to the side and back
 	_reach(B.UPPER_ARM_R, B.FOREARM_R, grip, pole_r)
 	_reach(B.UPPER_ARM_L, B.FOREARM_L, fore_end, Vector3(-0.6, -1.0, 0.2))
+	_last_grip = grip
+	_last_fore_end = fore_end
+
+
+# ------------------------------------------------------------------ HR3: the fall
+## One frame of the fall: the whole body (tipped, moved, turned, laid on the slope), the bones,
+## the hands, the rifle on its own way to the snow; the thud and the blood when he lands.
+func _pose_death() -> void:
+	if not death_started:
+		if not has_death_info and _dead_time < DEATH_INFO_WAIT:
+			return # (another computer: the host's message is on its way – hold still a moment)
+		_start_death()
+	var clip: Dictionary = _death
+	var t: float = minf(death_time, clip.length)
+	var pose: Dictionary = SoldierClips.sample_death(clip, t, _death_start)
+	var settle: float = smoothstep(0.0, clip.contact, t) # 0 → 1 by the time he lands
+	# The whole body: tipped round his feet, moved, turned to fall the right way, on the slope.
+	var pitch: float = pose.get("pitch", 0.0)
+	var root := Transform3D(Basis(Quaternion.IDENTITY.slerp(_death_slope, clampf(absf(pitch) / 1.4, 0.0, 1.0))), Vector3.ZERO) \
+			* Transform3D(Basis.IDENTITY, Vector3.UP * float(pose.get("lift", 0.0))) \
+			* Transform3D(Basis(Vector3.UP, _death_twist * settle), Vector3.ZERO) \
+			* Transform3D(Basis.IDENTITY, pose.get("move", Vector3.ZERO)) \
+			* Transform3D(Basis(Vector3.RIGHT, pitch), Vector3.ZERO)
+	transform = root
+	# Bones.
+	for bone in DEATH_BONES:
+		var q: Quaternion = pose.get(bone, _death_start.get(bone, Quaternion.IDENTITY))
+		if _death_vary.has(bone):
+			q = q * Quaternion.from_euler((_death_vary[bone] as Vector3) * settle)
+		_skeleton.set_bone_pose_rotation(bone, q)
+	var hips_y: float = pose.get("hips", _death_start.hips)
+	_skeleton.set_bone_pose_position(B.HIPS, Vector3(0, hips_y, 0))
+	# The rifle: in his hands until it drops, then on its own path to the snow.
+	var spine_xf: Transform3D = Transform3D(Basis(_skeleton.get_bone_pose_rotation(B.HIPS)), Vector3(0, hips_y, 0)) \
+			* Transform3D(Basis(_skeleton.get_bone_pose_rotation(B.SPINE)), SoldierMesh.BONE_REST[B.SPINE])
+	var hands_free: float = 0.0
+	if t < clip.rifle_drop:
+		_skeleton.set_bone_pose_position(B.RIFLE, _death_rifle_pos)
+		_skeleton.set_bone_pose_rotation(B.RIFLE, _death_rifle_rot)
+	else:
+		var skel: Transform3D = _skeleton.global_transform
+		if not _rifle_dropped:
+			_rifle_dropped = true
+			_rifle_from = skel * spine_xf * Transform3D(Basis(_death_rifle_rot), _death_rifle_pos)
+			_rifle_to = _rifle_rest_place()
+		var k: float = clampf((t - clip.rifle_drop) / RIFLE_FALL_TIME, 0.0, 1.0)
+		var at: Vector3 = _rifle_from.origin.lerp(_rifle_to.origin, 1.0 - (1.0 - k) * (1.0 - k)) # sideways: quick, then slower
+		at.y = lerpf(_rifle_from.origin.y, _rifle_to.origin.y, k * k) # down: falling, faster and faster
+		var world := Transform3D(Basis(_rifle_from.basis.get_rotation_quaternion().slerp(_rifle_to.basis.get_rotation_quaternion(), k)), at)
+		var local: Transform3D = spine_xf.affine_inverse() * (skel.affine_inverse() * world)
+		_skeleton.set_bone_pose_position(B.RIFLE, local.origin)
+		_skeleton.set_bone_pose_rotation(B.RIFLE, local.basis.get_rotation_quaternion())
+		hands_free = smoothstep(clip.rifle_drop, clip.rifle_drop + 0.25, t)
+	var hand_r: Vector3 = _death_start.hand_r
+	var hand_l: Vector3 = _death_start.hand_l
+	hand_r = hand_r.lerp(pose.get("hand_r", hand_r), hands_free)
+	hand_l = hand_l.lerp(pose.get("hand_l", hand_l), hands_free)
+	_reach(B.UPPER_ARM_R, B.FOREARM_R, hand_r, Vector3(0.5, -1.0, 0.4))
+	_reach(B.UPPER_ARM_L, B.FOREARM_L, hand_l, Vector3(-0.6, -1.0, 0.2))
+	if not death_contact and t >= clip.contact:
+		death_contact = true
+		_on_ground(spine_xf)
+
+
+## HR3: the fall begins – which clip, turned which way, a snapshot of how he stands now.
+func _start_death() -> void:
+	death_started = true
+	death_time = 0.0
+	var h: int = absi(hash(str(_enemy.name)))
+	var kind: int = death_kind
+	var fall: float = death_fall_yaw
+	if not has_death_info or kind == Enemy.Death.NONE:
+		kind = Enemy.Death.STAGGER # the host's message never came: the same default on every computer
+		fall = PI if h % 10 < 7 else 0.0
+		death_kind = kind
+		death_fall_yaw = fall
+	var back: bool = cos(fall) < 0.0 or kind == Enemy.Death.SLUMP
+	_death = SoldierClips.death_clip(kind, back)
+	var has_back: bool = SoldierClips.deaths()[kind].has("back") and _death == SoldierClips.deaths()[kind].back
+	var made_for: float = PI if has_back else 0.0 # the way the clip itself falls
+	_death_twist = wrapf(made_for - fall, -PI, PI)
+	_death_side = 1.0 if h % 2 == 0 else -1.0
+	# How he stands now (bones, hips, hands, rifle) – the fall starts from here.
+	_death_start = {"hips": _skeleton.get_bone_pose_position(B.HIPS).y, "hand_r": _last_grip, "hand_l": _last_fore_end}
+	for bone in DEATH_BONES:
+		_death_start[bone] = _skeleton.get_bone_pose_rotation(bone)
+	_death_rifle_pos = _skeleton.get_bone_pose_position(B.RIFLE)
+	_death_rifle_rot = _skeleton.get_bone_pose_rotation(B.RIFLE)
+	# A little different for every soldier, so the bodies don't all lie alike.
+	var r := RandomNumberGenerator.new()
+	r.seed = h
+	_death_vary = {B.HEAD: Vector3(0, r.randf_range(-0.35, 0.35), 0), B.SPINE: Vector3(0, r.randf_range(-0.15, 0.15), 0),
+		B.THIGH_L: Vector3(r.randf_range(-0.15, 0.2), 0, r.randf_range(-0.08, 0.08)),
+		B.THIGH_R: Vector3(r.randf_range(-0.15, 0.25), 0, r.randf_range(-0.08, 0.08))}
+	# The ground where his body will lie: lie along its slope (one ray down).
+	_death_slope = Quaternion.IDENTITY
+	var middle: Vector3 = _final_local(Vector3(0, 0, 0.9 if has_back else -0.9))
+	var hit: Dictionary = _ground_below(_enemy.global_transform * middle)
+	if not hit.is_empty() and absf((hit.position as Vector3).y - _enemy.global_position.y) < 0.6:
+		var n: Vector3 = (_enemy.global_transform.basis.inverse() * (hit.normal as Vector3)).normalized()
+		if n.angle_to(Vector3.UP) < deg_to_rad(30.0):
+			_death_slope = Quaternion(Vector3.UP, n)
+	_rifle_dropped = false
+	death_contact = false
+
+
+## HR3: a point given in the clip's own frame (after its last "move") in his (the Enemy's) space.
+func _final_local(p: Vector3) -> Vector3:
+	var move: Vector3 = Vector3.ZERO
+	var tracks: Dictionary = _death.tracks
+	if tracks.has("move"):
+		move = tracks.move[tracks.move.size() - 1][1]
+	return Basis(Vector3.UP, _death_twist) * (move + p)
+
+
+func _ground_below(point: Vector3) -> Dictionary:
+	if not is_inside_tree():
+		return {}
+	var from: Vector3 = point + Vector3.UP * 1.2
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 3.0, 1) # 1 = the world layer
+	return get_world_3d().direct_space_state.intersect_ray(q)
+
+
+## HR3: where the rifle comes to rest: in the snow beside him, flat on its side, roughly along him.
+func _rifle_rest_place() -> Transform3D:
+	var back: bool = _death.has("tracks") and _death.tracks.has("pitch") and float(_death.tracks.pitch[_death.tracks.pitch.size() - 1][1]) > 0.0
+	var local: Vector3 = _final_local(Vector3(0.45 * _death_side, 0.0, 0.7 if back else -0.7))
+	var world: Vector3 = _enemy.global_transform * local
+	var hit: Dictionary = _ground_below(world)
+	world.y = ((hit.position as Vector3).y if not hit.is_empty() else _enemy.global_position.y) + 0.03
+	var yaw: float = _enemy.global_rotation.y + _death_twist + 0.5 * _death_side
+	return Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, PI / 2.0 * _death_side), world)
+
+
+## HR3: he has hit the ground – the thud, and a blood stain spreading under his chest.
+func _on_ground(spine_xf: Transform3D) -> void:
+	if _is_near_camera() and not _step_sounds.is_empty():
+		_footsteps.stream = _step_sounds[0]
+		_footsteps.pitch_scale = 0.55
+		_footsteps.volume_db = -2.0
+		_footsteps.play()
+	if death_kind == Enemy.Death.SLUMP or not has_death_info:
+		pass # (sitting: no stain under him; no message: no cause either – no blood)
+	elif _death_cause_bleeds():
+		var effects := get_tree().get_first_node_in_group("impact_effects") as ImpactEffects
+		var chest: Vector3 = _skeleton.global_transform * (spine_xf * Vector3(0, 0.2, 0))
+		var hit: Dictionary = _ground_below(chest)
+		if effects and not hit.is_empty():
+			effects.spawn_stain(hit.position, hit.normal)
+
+
+func _death_cause_bleeds() -> bool:
+	return death_cause != Enemy.DamageCause.FIRE
 
 
 ## HR2: the wound reaction's pose now, ready to lay on top: bones and the rifle as Quaternions,

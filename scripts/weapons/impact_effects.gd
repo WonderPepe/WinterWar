@@ -21,6 +21,12 @@ extends Node3D
 @export var blood_drop_pool: int = 48
 @export var blood_drops_per_hit: int = 3
 @export var blood_color: Color = Color(0.26, 0.015, 0.02)
+## HR3: a dark stain spreading in the snow under a fallen soldier (ONE MultiMesh, `blood_stain_pool`
+## of them, the oldest used again; cleared at a new day). Grows to its size in `stain_grow_time` s.
+@export var blood_stain_pool: int = 24
+@export var stain_size_min: float = 0.45
+@export var stain_size_max: float = 0.75
+@export var stain_grow_time: float = 2.0
 @export var flash_duration: float = 0.05
 @export var flash_size: float = 0.35 ## Metres, in daylight.
 @export_group("Muzzle flashes in the dark (V1)")
@@ -60,6 +66,10 @@ var _drops: MultiMesh
 var _next_drop: int = 0
 var _drop_check: float = 0.0
 var _was_black: bool = false
+var _stains: MultiMesh
+var _next_stain: int = 0
+var _growing: Array = [] # [index, age, Basis (full size), position]
+var _stain_xf: Array[Transform3D] = [] # where each stain lies now (a headless build can't ask the MultiMesh)
 var _next_flash: int = 0
 var _flash_mat: StandardMaterial3D
 var _flash_quad: QuadMesh
@@ -114,6 +124,7 @@ func _ready() -> void:
 		add_child(b)
 		_blood_sprays.append(b)
 	_make_blood_drops()
+	_make_blood_stains()
 	for i in max_smoke:
 		var s := make_smoke_emitter(_soft_tex)
 		add_child(s)
@@ -231,10 +242,49 @@ func blood_drops_shown() -> int:
 	return _drops.visible_instance_count
 
 
-## HR2: removes all drops (a new day, or blood switched off).
+## HR2: removes all drops (HR3: and stains) – a new day, or blood switched off.
 func clear_blood() -> void:
 	_next_drop = 0
 	_drops.visible_instance_count = 0
+	_next_stain = 0
+	_stains.visible_instance_count = 0
+	_growing.clear()
+
+
+## HR3: a dark stain spreading in the snow at `pos` (on the ground, `normal` = its slope).
+func spawn_stain(pos: Vector3, normal: Vector3) -> void:
+	if not Settings.show_blood:
+		return
+	var n: Vector3 = normal.normalized()
+	var fwd: Vector3 = Vector3.FORWARD if absf(n.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT
+	var x: Vector3 = n.cross(fwd).normalized()
+	var z: Vector3 = x.cross(n).normalized()
+	var size: float = randf_range(stain_size_min, stain_size_max)
+	var full := Basis(x * size * randf_range(1.0, 1.35), n, z * size).rotated(n, randf() * TAU)
+	var i: int = _next_stain
+	_next_stain = (_next_stain + 1) % _stains.instance_count
+	_stains.visible_instance_count = mini(_stains.visible_instance_count + 1, _stains.instance_count)
+	for g in _growing.duplicate():
+		if g[0] == i:
+			_growing.erase(g)
+	var at: Vector3 = pos + n * 0.02 # (just above the drops, 0.015)
+	_growing.append([i, 0.0, full, at])
+	_set_stain(i, Transform3D(full.scaled(Vector3.ONE * 0.15), at))
+
+
+## HR3: stains now shown (tests).
+func blood_stains_shown() -> int:
+	return _stains.visible_instance_count
+
+
+## HR3: how big stain `i` is now (tests).
+func stain_size(i: int) -> float:
+	return _stain_xf[i].basis.x.length()
+
+
+func _set_stain(i: int, xf: Transform3D) -> void:
+	_stains.set_instance_transform(i, xf)
+	_stain_xf[i] = xf
 
 
 func _place_drop(pos: Vector3, normal: Vector3, size: float) -> void:
@@ -250,7 +300,16 @@ func _place_drop(pos: Vector3, normal: Vector3, size: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if _drops == null or _drops.visible_instance_count == 0:
+	if _drops == null:
+		return
+	for g in _growing.duplicate():
+		g[1] += delta
+		var k: float = clampf(g[1] / stain_grow_time, 0.0, 1.0)
+		var grow: float = lerpf(0.15, 1.0, 1.0 - (1.0 - k) * (1.0 - k)) # fast at first, then slower
+		_set_stain(g[0], Transform3D((g[2] as Basis).scaled(Vector3.ONE * grow), g[3]))
+		if k >= 1.0:
+			_growing.erase(g)
+	if _drops.visible_instance_count == 0 and _stains.visible_instance_count == 0:
 		return
 	_drop_check -= delta
 	if _drop_check > 0.0:
@@ -298,6 +357,31 @@ func _make_blood_spray() -> CPUParticles3D:
 	p.color_ramp = fade
 	web_fallback(p) # (particle colours draw black in browsers – see CLAUDE.md)
 	return p
+
+
+func _make_blood_stains() -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(1.0, 1.0)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = blood_color.darkened(0.2)
+	m.albedo_texture = _round_tex
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	m.alpha_scissor_threshold = 0.5
+	m.roughness = 1.0
+	m.metallic_specular = 0.0
+	plane.material = m
+	_stains = MultiMesh.new()
+	_stains.transform_format = MultiMesh.TRANSFORM_3D
+	_stains.mesh = plane
+	_stains.instance_count = blood_stain_pool
+	_stains.visible_instance_count = 0
+	_stain_xf.resize(blood_stain_pool)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "BloodStains"
+	mmi.multimesh = _stains
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.custom_aabb = AABB(Vector3(-300, -40, -300), Vector3(600, 100, 600))
+	add_child(mmi)
 
 
 func _make_blood_drops() -> void:
