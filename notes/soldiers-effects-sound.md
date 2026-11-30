@@ -230,3 +230,24 @@ Plan approved by the owner 30 Nov 2026 (stains cleared at the day change, like t
   change, Blood off).
 - Test `tools/test_hr3.gd`; pictures `tools/shots_hr3.gd [prefix] [battle]` – every fall at 0 / 0.3 /
   0.6 / 0.9 / 1.5 s from the side + low close-ups (`_low_*`) to see the body lies ON the snow.
+
+
+## HR4 – polish of the falls (2026-11-30)
+Plan approved by the owner 30 Nov 2026: the death-sound hook now (he adds recordings later); the
+landing puffs reuse the bullet-hit snow spray.
+- Settle: `SoldierVisual.settle_bounce(s)` = sin(π s/T)·(1 − s/T) for 0 < s < `SETTLE_TIME` 0.3 s
+  after `contact` (peak ≈ 0.58). Body lift + `SETTLE_LIFT` 0.05 × it (≈ 3 cm), head nods away from the
+  ground (`SETTLE_HEAD` 0.18 rad × sign(pitch)) and the hands lift `SETTLE_HANDS` 0.05 m, both 0.06 s
+  later. Driven by `death_time` (not the clamped clip time: it may run past the clip's end); ends at
+  exactly the HR3 pose. Rifle hops `RIFLE_BOUNCE` 2.5 cm in `RIFLE_BOUNCE_TIME` 0.15 s when it lands.
+- Puffs: `_on_ground` – near the camera (`effects_distance` 30 m) – `ImpactEffects.spawn_landing_puff`
+  = `_spawn_spray("snow", …)` (the bullet-hit snow pool: no nodes / draw calls of its own, no hole, no
+  ricochet) at chest + hips, + knees for BLAST / RUN, only hips for SLUMP. Uses the stain's one ground
+  ray (now also done for FIRE / SLUMP deaths when near). `landing_puffs` (Visual),
+  `landing_puffs_shown` (ImpactEffects) for tests.
+- Last cry: `_play_death_voice()` when he turns DEAD (every way of dying, every computer, near the
+  camera only): `RecordedSounds.pick("death")` – nothing without files; the `DeathVoice`
+  AudioStreamPlayer3D (SFX bus, unit size 4, at head height) is made only when a recording exists,
+  pitch 0.92–1.08, freed by `become_body`. Files `assets/audio/recorded/death_*.ogg|wav` (README there).
+- Test `tools/test_hr4.gd`; pictures `tools/shots_hr4.gd [prefix] [battle]` (needs `--fixed-fps 30`:
+  real landings, 0.05 / 0.15 / 0.35 s after contact).

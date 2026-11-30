@@ -20,6 +20,8 @@ extends RefCounted
 ##   fire_loop…       burning fuel / a burning tank (should loop)
 ##   raid_engine… / raid_whistle… / raid_boom…  air raid (A1): bomber, falling bomb, explosion
 ##   grenade_boom… / grenade_land…  GR1: an F-1 hand grenade exploding / landing on frozen ground
+##   death…         HR4: a Soviet soldier's last cry when he is killed near you (several files =
+##                  a random one each time, a slightly different pitch; silent if there is none)
 ## Example: hurt_1.ogg, hurt_2.ogg, hurt_3.ogg, reload_mosin.ogg.
 ## Missing files = silence (better than a bad placeholder). See the README in the folder.
 

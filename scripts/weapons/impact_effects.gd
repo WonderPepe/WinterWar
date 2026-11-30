@@ -21,6 +21,14 @@ extends Node3D
 @export var blood_drop_pool: int = 48
 @export var blood_drops_per_hit: int = 3
 @export var blood_color: Color = Color(0.26, 0.015, 0.02)
+## HR4: snow powder bursting up where a falling soldier hits the ground – the bullet-hit snow
+## spray (same pool: no extra nodes or draw calls), without the hole or a ricochet sound.
+func spawn_landing_puff(pos: Vector3, normal: Vector3) -> void:
+	var up: Vector3 = Vector3.RIGHT if absf(normal.y) > 0.99 else Vector3.UP
+	_spawn_spray("snow", pos + normal * 0.05, normal, up)
+	landing_puffs_shown += 1
+
+
 ## HR3: a dark stain spreading in the snow under a fallen soldier (ONE MultiMesh, `blood_stain_pool`
 ## of them, the oldest used again; cleared at a new day). Grows to its size in `stain_grow_time` s.
 @export var blood_stain_pool: int = 24
@@ -62,6 +70,7 @@ var _flashes: Array[MeshInstance3D] = []
 var _blood_sprays: Array[CPUParticles3D] = []
 var _next_blood_spray: int = 0
 var blood_sprays_shown: int = 0 ## HR2: since the start (tests).
+var landing_puffs_shown: int = 0 ## HR4: since the start (tests).
 var _drops: MultiMesh
 var _next_drop: int = 0
 var _drop_check: float = 0.0

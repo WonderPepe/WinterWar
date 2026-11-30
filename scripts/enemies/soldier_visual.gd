@@ -84,6 +84,16 @@ var _last_fore_end: Vector3
 ## the pose this long for it, then fall the default way.
 const DEATH_INFO_WAIT: float = 0.3
 const RIFLE_FALL_TIME: float = 0.5 ## HR3: seconds from his hands to the snow.
+## HR4: the little bounce after he lands – how long (s), how high the body (m), the head's nod and
+## the hands' lift (radians / m), and the rifle's own small bounce when it hits the snow.
+const SETTLE_TIME: float = 0.3
+const SETTLE_LIFT: float = 0.05 ## (the curve peaks at ~0.6 of it: ~3 cm)
+const SETTLE_HEAD: float = 0.18
+const SETTLE_HANDS: float = 0.05
+const RIFLE_BOUNCE: float = 0.025
+const RIFLE_BOUNCE_TIME: float = 0.15
+var landing_puffs: int = 0 ## HR4: snow puffs made when he landed (tests).
+var _voice: AudioStreamPlayer3D # HR4: his last cry (only made if a "death…" recording exists)
 const DEATH_BONES: Array = [SoldierMesh.Bone.HIPS, SoldierMesh.Bone.SPINE, SoldierMesh.Bone.HEAD,
 	SoldierMesh.Bone.THIGH_L, SoldierMesh.Bone.SHIN_L, SoldierMesh.Bone.THIGH_R, SoldierMesh.Bone.SHIN_R,
 	SoldierMesh.Bone.FOOT_L, SoldierMesh.Bone.FOOT_R]
@@ -236,6 +246,8 @@ func _process(delta: float) -> void:
 		death_time += delta
 	_whistle = maxf(_whistle - delta, 0.0)
 	var dead: bool = _enemy.state == Enemy.State.DEAD
+	if dead and not _was_dead:
+		_play_death_voice() # HR4 (every way of dying)
 	if dead and not _was_dead and near and not _step_sounds.is_empty() and _falls_old_way():
 		# The thud of the body falling into the snow (HR3: a fall clip thuds when he lands).
 		_footsteps.stream = _step_sounds[0]
@@ -280,6 +292,9 @@ func become_body(hide_distance_m: float, shadows: bool) -> void:
 	if _breath:
 		_breath.queue_free()
 		_breath = null
+	if _voice:
+		_voice.queue_free()
+		_voice = null
 	if _mesh:
 		if not shadows:
 			_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -627,10 +642,14 @@ func _pose_death() -> void:
 	var t: float = minf(death_time, clip.length)
 	var pose: Dictionary = SoldierClips.sample_death(clip, t, _death_start)
 	var settle: float = smoothstep(0.0, clip.contact, t) # 0 → 1 by the time he lands
+	# HR4: one small bounce after he lands (0 → 1 → 0); the head and hands a moment behind.
+	# (from the real time: the bounce may run on past the clip's end)
+	var bounce: float = settle_bounce(death_time - clip.contact)
+	var bounce_late: float = settle_bounce(death_time - clip.contact - 0.06)
 	# The whole body: tipped round his feet, moved, turned to fall the right way, on the slope.
 	var pitch: float = pose.get("pitch", 0.0)
 	var root := Transform3D(Basis(Quaternion.IDENTITY.slerp(_death_slope, clampf(absf(pitch) / 1.4, 0.0, 1.0))), Vector3.ZERO) \
-			* Transform3D(Basis.IDENTITY, Vector3.UP * float(pose.get("lift", 0.0))) \
+			* Transform3D(Basis.IDENTITY, Vector3.UP * (float(pose.get("lift", 0.0)) + SETTLE_LIFT * bounce)) \
 			* Transform3D(Basis(Vector3.UP, _death_twist * settle), Vector3.ZERO) \
 			* Transform3D(Basis.IDENTITY, pose.get("move", Vector3.ZERO)) \
 			* Transform3D(Basis(Vector3.RIGHT, pitch), Vector3.ZERO)
@@ -640,6 +659,8 @@ func _pose_death() -> void:
 		var q: Quaternion = pose.get(bone, _death_start.get(bone, Quaternion.IDENTITY))
 		if _death_vary.has(bone):
 			q = q * Quaternion.from_euler((_death_vary[bone] as Vector3) * settle)
+		if bone == B.HEAD and bounce_late > 0.0:
+			q = q * _x(SETTLE_HEAD * bounce_late * signf(pitch)) # nods away from the ground, falls back
 		_skeleton.set_bone_pose_rotation(bone, q)
 	var hips_y: float = pose.get("hips", _death_start.hips)
 	_skeleton.set_bone_pose_position(B.HIPS, Vector3(0, hips_y, 0))
@@ -656,9 +677,12 @@ func _pose_death() -> void:
 			_rifle_dropped = true
 			_rifle_from = skel * spine_xf * Transform3D(Basis(_death_rifle_rot), _death_rifle_pos)
 			_rifle_to = _rifle_rest_place()
-		var k: float = clampf((t - clip.rifle_drop) / RIFLE_FALL_TIME, 0.0, 1.0)
+		var k: float = clampf((death_time - clip.rifle_drop) / RIFLE_FALL_TIME, 0.0, 1.0)
 		var at: Vector3 = _rifle_from.origin.lerp(_rifle_to.origin, 1.0 - (1.0 - k) * (1.0 - k)) # sideways: quick, then slower
 		at.y = lerpf(_rifle_from.origin.y, _rifle_to.origin.y, k * k) # down: falling, faster and faster
+		var since_land: float = death_time - clip.rifle_drop - RIFLE_FALL_TIME
+		if since_land > 0.0 and since_land < RIFLE_BOUNCE_TIME:
+			at.y += RIFLE_BOUNCE * sin(PI * since_land / RIFLE_BOUNCE_TIME) # HR4: hops once off the snow
 		var world := Transform3D(Basis(_rifle_from.basis.get_rotation_quaternion().slerp(_rifle_to.basis.get_rotation_quaternion(), k)), at)
 		var local: Transform3D = spine_xf.affine_inverse() * (skel.affine_inverse() * world)
 		_skeleton.set_bone_pose_position(B.RIFLE, local.origin)
@@ -668,6 +692,12 @@ func _pose_death() -> void:
 	var hand_l: Vector3 = _death_start.hand_l
 	hand_r = hand_r.lerp(pose.get("hand_r", hand_r), hands_free)
 	hand_l = hand_l.lerp(pose.get("hand_l", hand_l), hands_free)
+	if bounce_late > 0.0:
+		# HR4: the hands lift a little off the snow and drop back (lying on his back the ground is
+		# behind him, +z in chest space; face down it is in front, −z).
+		var up_from_ground := Vector3(0, 0, -signf(pitch) * SETTLE_HANDS * bounce_late)
+		hand_r += up_from_ground
+		hand_l += up_from_ground
 	_reach(B.UPPER_ARM_R, B.FOREARM_R, hand_r, Vector3(0.5, -1.0, 0.4))
 	_reach(B.UPPER_ARM_L, B.FOREARM_L, hand_l, Vector3(-0.6, -1.0, 0.2))
 	if not death_contact and t >= clip.contact:
@@ -747,19 +777,61 @@ func _rifle_rest_place() -> Transform3D:
 
 ## HR3: he has hit the ground – the thud, and a blood stain spreading under his chest.
 func _on_ground(spine_xf: Transform3D) -> void:
-	if _is_near_camera() and not _step_sounds.is_empty():
+	var near: bool = _is_near_camera()
+	if near and not _step_sounds.is_empty():
 		_footsteps.stream = _step_sounds[0]
 		_footsteps.pitch_scale = 0.55
 		_footsteps.volume_db = -2.0
 		_footsteps.play()
-	if death_kind == Enemy.Death.SLUMP or not has_death_info:
-		pass # (sitting: no stain under him; no message: no cause either – no blood)
-	elif _death_cause_bleeds():
-		var effects := get_tree().get_first_node_in_group("impact_effects") as ImpactEffects
-		var chest: Vector3 = _skeleton.global_transform * (spine_xf * Vector3(0, 0.2, 0))
-		var hit: Dictionary = _ground_below(chest)
-		if effects and not hit.is_empty():
-			effects.spawn_stain(hit.position, hit.normal)
+	var stain: bool = death_kind != Enemy.Death.SLUMP and has_death_info and _death_cause_bleeds()
+	if not stain and not near:
+		return
+	var effects := get_tree().get_first_node_in_group("impact_effects") as ImpactEffects
+	var skel: Transform3D = _skeleton.global_transform
+	var chest: Vector3 = skel * (spine_xf * Vector3(0, 0.2, 0))
+	var hit: Dictionary = _ground_below(chest) # (one ray: the stain and the puffs use it)
+	if effects == null or hit.is_empty():
+		return
+	if stain:
+		effects.spawn_stain(hit.position, hit.normal)
+	if near:
+		# HR4: snow powder bursts up where he hits the ground (the bullet-hit snow spray): chest and
+		# hips; a hard landing (blast, running) also at the knees; sitting down only at the hips.
+		var ground_y: float = (hit.position as Vector3).y
+		var hips: Vector3 = skel * Vector3(0, _skeleton.get_bone_pose_position(B.HIPS).y, 0)
+		var points: Array[Vector3] = [hips]
+		if death_kind != Enemy.Death.SLUMP:
+			points.append(chest)
+		if death_kind == Enemy.Death.BLAST or death_kind == Enemy.Death.RUN:
+			points.append(skel * (_skeleton.get_bone_global_pose(B.SHIN_L).origin))
+		for p in points:
+			effects.spawn_landing_puff(Vector3(p.x, ground_y, p.z), hit.normal)
+			landing_puffs += 1
+
+
+## HR4: the settle bounce `s` seconds after he landed: 0 → 1 → 0 within SETTLE_TIME (0 outside).
+static func settle_bounce(s: float) -> float:
+	if s <= 0.0 or s >= SETTLE_TIME:
+		return 0.0
+	return sin(PI * s / SETTLE_TIME) * (1.0 - s / SETTLE_TIME)
+
+
+## HR4: his last cry, if the owner has put "death…" recordings in assets/audio/recorded/ (a
+## random one, a slightly different pitch each time; silence without them). Only near the camera.
+func _play_death_voice() -> void:
+	var cry: AudioStream = RecordedSounds.pick("death")
+	if cry == null or not _is_near_camera() or is_body:
+		return
+	if _voice == null:
+		_voice = AudioStreamPlayer3D.new()
+		_voice.name = "DeathVoice"
+		_voice.bus = &"SFX"
+		_voice.unit_size = 4.0
+		add_child(_voice)
+	_voice.position = Vector3(0, 1.5, 0)
+	_voice.stream = cry
+	_voice.pitch_scale = _rng.randf_range(0.92, 1.08)
+	_voice.play()
 
 
 func _death_cause_bleeds() -> bool:

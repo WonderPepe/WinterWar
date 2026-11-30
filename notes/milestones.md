@@ -762,3 +762,11 @@ Owner approved the plan; blood stains are cleared at the day change (like the dr
   batches), SV1–SV2 (≈ +50 % triangles per soldier) and HR2/HR3 (2 blood MultiMeshes). Max draw calls
   315 is now 15 over the README's 300: win them back (forest, props) before adding much new art.
 
+
+## HR4 – polish of the falls (2026-11-30)
+Owner: add the death-sound hook now (he provides recordings later); puffs = the bullet-hit snow spray.
+- One small bounce after landing (~3 cm, head nods, hands lift, 0.3 s), the rifle hops once; snow puffs
+  where he lands (chest, hips; + knees for blast / running; near the camera only, no new nodes or draw
+  calls); `death…` recordings in `assets/audio/recorded/` play as his last cry (silent until added).
+  Details: `notes/soldiers-effects-sound.md` "HR4". HR1–HR4 are all done.
+

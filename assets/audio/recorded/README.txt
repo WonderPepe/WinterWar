@@ -31,6 +31,12 @@ Real sound recordings for the game (used automatically, by file name):
   grenade_land...   GR1: the grenade landing - a dull metal thud / clink on frozen ground
                     (silent until added)
 
+  death...          HR4: a Soviet soldier's last cry / groan when he is killed near you - put
+                    several (death_1.ogg, death_2.ogg, ...), the game picks one at random and
+                    changes its pitch a little. Short (under 1 s), no silence at the start.
+                    Freesound: "male grunt pain", "man death groan", "pain scream short".
+                    (silent until added)
+
 .ogg is best (small). Keep each file short and trimmed (no silence at the start).
 Good free sources:
   - Freesound.org: search e.g. "mosin reload", "rifle stripper clip", "magazine change",
