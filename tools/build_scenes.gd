@@ -1148,10 +1148,11 @@ func _build_puukko_view(mats: Dictionary) -> Node:
 	var model: Node3D = r[1]
 	var mesh: Node3D = load("res://assets/models/weapons/puukko/model.gltf").instantiate()
 	_add(model, mesh, "Mesh")
-	mesh.rotation = Vector3(deg_to_rad(12.0), deg_to_rad(8.0), 0.0) # blade forward, a little up and in
-	r[0].set("hip_offset", Vector3(-0.01, 0.02, 0.0))
-	# Right hand round the grip (a fist: fingers wrap round the handle, palm on its right side).
-	_grip(model, "GripR", mesh.transform * Vector3(0.018, -0.004, 0.005), mesh.basis * Vector3(-0.55, -0.83, 0.0),
+	mesh.rotation = Vector3(deg_to_rad(30.0), deg_to_rad(15.0), 0.0) # blade forward, up and in (owner: blade seen, handle hidden)
+	r[0].set("hip_offset", Vector3(0.03, -0.05, 0.0))
+	# Right hand round the grip: the handle runs through the middle of the mitten's pouch (2.2 cm in
+	# from the palm), so only the brass ends show beside the fist (owner: the hand hides the handle).
+	_grip(model, "GripR", mesh.transform * Vector3(-0.022, 0.012, -0.008), mesh.basis * Vector3(0.0, -1.0, 0.0),
 			mesh.basis * Vector3(-1, 0, 0), true)
 	# The left hand hangs down out of view (FirstPersonArms needs a place for it).
 	_grip(model, "GripL", Vector3(-0.34, -0.5, 0.25), Vector3(0, -1, 0), Vector3(1, 0, 0), false)

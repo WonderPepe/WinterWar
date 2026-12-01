@@ -272,8 +272,11 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   bayonet CHARGE / WINDUP.
 - View model `scenes/weapons/puukko_viewmodel.tscn` (written by `_build_puukko_view` in the builder, then
   tuned by hand in the .tscn – see gotchas: the builder can't be run as a whole any more): `_view_root`
-  (unused Muzzle/flash), Mesh turned 12° up / 8° in, `hip_offset` (−0.01, 0.02, 0), GripR = a fist round the
-  grip (fingers (−0.55, −0.83, 0), palm −x), GripL hanging down out of view (−0.34, −0.5, 0.25); the stab =
+  (unused Muzzle/flash), Mesh turned 30° up / 15° in, `hip_offset` (0.03, −0.05, 0), GripR = the Mesh's own
+  turn (fingers −y, palm −x of the knife) at knife-space (−0.022, 0.012, −0.008): the handle runs through the
+  middle of the mitten's pouch, 2.2 cm in from the palm, so only the brass ends show (owner 2026-12-01: "the
+  hand hides the handle"; before, the palm only touched the handle's side and the whole handle showed).
+  GripL hanging down out of view (−0.34, −0.5, 0.25); the stab =
   `play_melee` with its own `melee_windup_*` / `melee_strike_*` (drawn back, then forward to the middle).
 - PlayerBody `Hands.KNIFE` (after BANDAGE, before GUN): rifle on the back (on_back), `_update_knife()` puts
   the glTF on a BoneAttachment at the right forearm's end (rotation −90° x = blade along the forearm, out of

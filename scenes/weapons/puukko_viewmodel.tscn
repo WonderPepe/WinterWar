@@ -13,7 +13,7 @@ size = Vector2(0.06, 0.2)
 script = ExtResource("1_krae7")
 bolt_part_names = PackedStringArray()
 hidden_part_names = PackedStringArray()
-hip_offset = Vector3(-0.01, 0.02, 0.0)
+hip_offset = Vector3(0.03, -0.05, 0.0)
 melee_windup_offset = Vector3(0.03, -0.02, 0.09)
 melee_windup_rotation_deg = Vector3(-8, -6, 0)
 melee_strike_offset = Vector3(-0.1, 0.07, -0.33)
@@ -43,10 +43,10 @@ light_energy = 2.5
 omni_range = 6.0
 
 [node name="Mesh" type="Node3D" parent="Model" unique_id=2078409782 instance=ExtResource("2_4upod")]
-transform = Transform3D(0.99026805, 0.028935717, 0.13613184, 0, 0.9781476, -0.2079117, -0.1391731, 0.20588832, 0.96862835, 0, 0, 0)
+transform = Transform3D(0.96592583, 0.12940952, 0.22414387, 0, 0.8660254, -0.5, -0.25881905, 0.48296291, 0.8365163, 0, 0, 0)
 
 [node name="GripR" type="Marker3D" parent="Model" unique_id=1345090217]
-transform = Transform3D(0.80949616, 0.5711252, 0.13613185, -0.54030955, 0.8153762, -0.20791169, -0.22974227, 0.09475039, 0.9686283, 0.018389741, -0.0049521495, 0.0015144725)
+transform = Transform3D(0.96592583, 0.12940952, 0.22414387, 0, 0.8660254, -0.5, -0.25881905, 0.48296291, 0.8365163, -0.021490605, 0.014392305, 0.0047974435)
 gizmo_extents = 0.03
 
 [node name="GripL" type="Marker3D" parent="Model" unique_id=266561980]
