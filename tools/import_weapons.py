@@ -3,6 +3,8 @@ assets/models/weapons/<name>/ (vehicles: assets/models/vehicles/<name>/) and shr
 Not part of the game. Run from the project folder:  python3 tools/import_weapons.py
 Needs Pillow. The F-1 grenade (GR1) also needs numpy + meshoptimizer (pip install meshoptimizer):
     python3 tools/import_weapons.py --f1
+MC3: the Finnish puukko (unzipped folder assets_source/finnish_sami_knife/, needs numpy + meshoptimizer):
+    python3 tools/import_weapons.py --puukko
 T6: the T-26 also gets its wheel data (which vertex turns around which axle – see
 bake_t26_wheels). To write only that into the model that is already unpacked (no zip needed):
     python3 tools/import_weapons.py --t26-wheels
@@ -361,9 +363,147 @@ def import_f1() -> None:
     print(f"{F1_ZIP} -> {os.path.relpath(out_dir, ROOT)}/  ({total} triangles, {size / 1e3:.0f} kB)")
 
 
+# --- MC3: the puukko -----------------------------------------------------------------------------
+# Sketchfab "Finnish Sami Knife" (cyberreno, CC-BY 4.0), downloaded unzipped into
+# assets_source/finnish_sami_knife/. 39,000 triangles and sixteen 2048 px textures – far too heavy for a
+# knife in the hand, so it is rebuilt like the F-1:
+#   - baked into metres and scaled to a 23 cm knife (`PUUKKO_LENGTH_M`); origin = the middle of the
+#     grip, the blade points along -z, its edge down (-y), the flat sides face ±x;
+#   - one mesh, four parts (wood, brass, blade edge, blade rest) simplified with meshoptimizer;
+#   - four materials: colour + normal at 256 px, fixed metal / roughness (no metal/roughness maps).
+PUUKKO_DIR = "finnish_sami_knife"
+PUUKKO_LENGTH_M = 0.23
+# source mesh name -> (triangles to keep, metallic, roughness)
+PUUKKO_PARTS = {"Shaft_Wood": (260, 0.0, 0.75), "Brass": (180, 0.8, 0.45),
+                "Blade_Edge": (70, 0.9, 0.3), "Blade_Rest": (110, 0.85, 0.4)}
+
+
+def import_puukko() -> None:
+    import numpy as np
+    import meshoptimizer as mo
+    src_dir = os.path.join(SRC, PUUKKO_DIR)
+    if not os.path.exists(os.path.join(src_dir, "scene.gltf")):
+        print("missing", PUUKKO_DIR, "- skipped")
+        return
+    src = json.load(open(os.path.join(src_dir, "scene.gltf")))
+    blob = open(os.path.join(src_dir, src["buffers"][0]["uri"]), "rb").read()
+
+    def read(index):
+        a = src["accessors"][index]
+        v = src["bufferViews"][a["bufferView"]]
+        n = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+        dt = {5126: np.float32, 5125: np.uint32, 5123: np.uint16}[a["componentType"]]
+        size = n * np.dtype(dt).itemsize
+        stride = v.get("byteStride", 0) or size
+        off = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+        raw = np.frombuffer(blob, np.uint8, (a["count"] - 1) * stride + size, off)
+        rows = np.lib.stride_tricks.as_strided(raw, (a["count"], size), (stride, 1))
+        return np.ascontiguousarray(rows).view(dt).reshape(a["count"], n)
+
+    world = {}
+
+    def walk(i, parent):
+        node = src["nodes"][i]
+        m = np.array(node.get("matrix", np.eye(4).flatten()), dtype=np.float64).reshape(4, 4).T
+        world[i] = parent @ m
+        for c in node.get("children", []):
+            walk(c, world[i])
+    walk(src["scenes"][0]["nodes"][0], np.eye(4))
+    # (x, y, z) of the source (knife along x, blade at -x) -> (-z, y, x): blade along -z.
+    turn = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], dtype=np.float64)
+    parts = {}
+    for i, node in enumerate(src["nodes"]):
+        if "mesh" not in node:
+            continue
+        prim = src["meshes"][node["mesh"]]["primitives"][0]
+        name = src["materials"][prim["material"]]["name"]
+        m = world[i]
+        pos = read(prim["attributes"]["POSITION"]).astype(np.float64)
+        nrm = read(prim["attributes"]["NORMAL"]).astype(np.float64)
+        pos = (m @ np.c_[pos, np.ones(len(pos))].T).T[:, :3]
+        nrm = (np.linalg.inv(m[:3, :3]).T @ nrm.T).T
+        parts[name] = (pos, nrm, read(prim["attributes"]["TEXCOORD_0"]).astype(np.float32),
+                       read(prim["indices"]).astype(np.uint32).flatten(), prim["material"])
+    every = np.concatenate([p[0] for p in parts.values()])
+    length = every[:, 0].max() - every[:, 0].min()
+    scale = PUUKKO_LENGTH_M / length
+    wood = parts["Shaft_Wood"][0]
+    centre = np.array([(wood[:, 0].max() + wood[:, 0].min()) / 2.0, (wood[:, 1].max() + wood[:, 1].min()) / 2.0, 0.0])
+    out_dir = os.path.join(DST, "puukko")
+    os.makedirs(out_dir, exist_ok=True)
+    gltf = {"asset": {"version": "2.0", "generator": "tools/import_weapons.py --puukko"}, "scene": 0,
+            "scenes": [{"nodes": [0]}], "nodes": [{"name": "Puukko", "mesh": 0}], "meshes": [],
+            "accessors": [], "bufferViews": [], "materials": [], "images": [], "textures": []}
+    binary = bytearray()
+
+    def add_view(arr, target):
+        while len(binary) % 4:
+            binary.append(0)
+        gltf["bufferViews"].append({"buffer": 0, "byteOffset": len(binary), "byteLength": arr.nbytes, "target": target})
+        binary.extend(arr.tobytes())
+        return len(gltf["bufferViews"]) - 1
+
+    def add_acc(arr, kind, target, minmax=False):
+        a = {"bufferView": add_view(arr, target), "componentType": 5125 if arr.dtype == np.uint32 else 5126,
+             "count": len(arr), "type": kind}
+        if minmax:
+            a["min"] = arr.min(0).tolist()
+            a["max"] = arr.max(0).tolist()
+        gltf["accessors"].append(a)
+        return len(gltf["accessors"]) - 1
+
+    def texture(uri: str) -> int:
+        data, new_uri = shrink(open(os.path.join(src_dir, uri), "rb").read(), os.path.basename(uri), 256)
+        with open(os.path.join(out_dir, new_uri), "wb") as f:
+            f.write(data)
+        gltf["images"].append({"uri": new_uri})
+        gltf["textures"].append({"source": len(gltf["images"]) - 1, "sampler": 0})
+        return len(gltf["textures"]) - 1
+
+    gltf["samplers"] = [{"magFilter": 9729, "minFilter": 9987}]
+    prims = []
+    total = 0
+    for name, (tris, metal, rough) in PUUKKO_PARTS.items():
+        pos, nrm, uv, idx, mat = parts[name]
+        pos_m = (((pos - centre) * scale) @ turn.T).astype(np.float32)
+        nrm_m = nrm @ turn.T
+        nrm_m = (nrm_m / np.linalg.norm(nrm_m, axis=1, keepdims=True)).astype(np.float32)
+        dest = np.zeros(len(idx), dtype=np.uint32)
+        count = mo.simplify(dest, idx, pos_m, target_index_count=tris * 3, target_error=0.01)
+        used = np.unique(dest[:count])
+        remap = np.full(len(pos_m), -1, dtype=np.int64)
+        remap[used] = np.arange(len(used))
+        I = remap[dest[:count]].astype(np.uint32)
+        total += len(I) // 3
+        smat = src["materials"][mat]
+        colour = texture(src["images"][src["textures"][smat["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]]["uri"])
+        normal = texture(src["images"][src["textures"][smat["normalTexture"]["index"]]["source"]]["uri"])
+        gltf["materials"].append({"name": "puukko_" + name.lower(), "normalTexture": {"index": normal},
+                                  "pbrMetallicRoughness": {"baseColorTexture": {"index": colour},
+                                                           "metallicFactor": metal, "roughnessFactor": rough}})
+        prims.append({"attributes": {"POSITION": add_acc(pos_m[used], "VEC3", 34962, True),
+                                     "NORMAL": add_acc(nrm_m[used], "VEC3", 34962),
+                                     "TEXCOORD_0": add_acc(uv[used], "VEC2", 34962)},
+                      "indices": add_acc(I, "SCALAR", 34963), "material": len(gltf["materials"]) - 1})
+    gltf["meshes"].append({"name": "Puukko", "primitives": prims})
+    with open(os.path.join(out_dir, "scene.bin"), "wb") as f:
+        f.write(binary)
+    gltf["buffers"] = [{"uri": "scene.bin", "byteLength": len(binary)}]
+    with open(os.path.join(out_dir, "model.gltf"), "w") as f:
+        json.dump(gltf, f, indent=1)
+    if os.path.exists(os.path.join(src_dir, "license.txt")):
+        with open(os.path.join(out_dir, "license.txt"), "wb") as f:
+            f.write(open(os.path.join(src_dir, "license.txt"), "rb").read())
+    size = sum(os.path.getsize(os.path.join(dp, fn)) for dp, _, fns in os.walk(out_dir) for fn in fns)
+    print(f"{PUUKKO_DIR} -> {os.path.relpath(out_dir, ROOT)}/  ({total} triangles, {size / 1e3:.0f} kB)")
+
+
 def main() -> None:
     if "--f1" in sys.argv:
         import_f1()
+        return
+    if "--puukko" in sys.argv:
+        import_puukko()
         return
     if "--t26-wheels" in sys.argv:
         bake_t26_wheels(os.path.join(VEHICLES, "t26"))
@@ -405,6 +545,7 @@ def main() -> None:
         size = sum(os.path.getsize(os.path.join(dp, fn)) for dp, _, fns in os.walk(out_dir) for fn in fns)
         print(f"{zip_name} -> {os.path.relpath(out_dir, ROOT)}/  ({size / 1e6:.1f} MB)")
     import_f1()
+    import_puukko()
 
 
 if __name__ == "__main__":

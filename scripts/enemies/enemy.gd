@@ -625,7 +625,7 @@ func bullet_passed(where: Vector3) -> void:
 enum HitZone { BODY, HEAD, LEGS }
 
 ## HR1: what hurt him. (Add new values at the END: the number is sent over the network.)
-enum DamageCause { BULLET, FIRE, BLAST, MELEE } ## MC1: MELEE = a rifle-butt blow
+enum DamageCause { BULLET, FIRE, BLAST, MELEE, KNIFE } ## MC1: MELEE = a rifle-butt blow; MC3: KNIFE = the puukko
 
 ## HR2: how a wounded soldier reacts (the clips are in SoldierClips). Sent in one byte with
 ## show_hit: the kind in the low 4 bits, bit 4 = mirrored (the other side), bit 5 = variant.
@@ -741,6 +741,8 @@ func _start_reaction(zone: int, from_yaw: float, cause: int, hit_position: Vecto
 		return Reaction.NONE # MC2: the bayonet is in a Finn – he only flinches, the Finn is lost
 	if bayonet_phase == BayonetPhase.CHARGE or bayonet_phase == BayonetPhase.WINDUP:
 		_end_bayonet() # MC2: hit (shot or a rifle-butt blow) while charging / pulling back: no thrust
+	if cause == DamageCause.KNIFE:
+		return Reaction.NONE # MC3: a stab – he only flinches (no stagger: the stock keeps him away, the knife kills)
 	var now: float = _now()
 	if now < _reel_immune_until:
 		return Reaction.NONE
@@ -834,7 +836,7 @@ func take_damage(amount: float, attacker_id: int, hit_position: Vector3, _hit_no
 	# HR1: where he was hit and where it came from. A bullet comes from the shooter (if we know
 	# him, else from where it hit); fire and blasts push away from the fire / burst itself.
 	var zone: int = hit_zone_at(hit_position) if cause == DamageCause.BULLET else HitZone.BODY
-	var from_attacker: bool = cause == DamageCause.BULLET or cause == DamageCause.MELEE
+	var from_attacker: bool = cause == DamageCause.BULLET or cause == DamageCause.MELEE or cause == DamageCause.KNIFE
 	var source: Vector3 = attacker.global_position if (attacker and from_attacker) else hit_position
 	var yaw_byte: int = pack_yaw(yaw_from(source))
 	health -= amount

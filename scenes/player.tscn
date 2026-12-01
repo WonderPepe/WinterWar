@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="5_f1ej7"]
 [ext_resource type="Resource" path="res://resources/weapons/mosin_m28_30.tres" id="6_oprun"]
 [ext_resource type="Resource" path="res://resources/weapons/suomi_kp31.tres" id="7_a8ls1"]
+[ext_resource type="Resource" path="res://resources/weapons/puukko.tres" id="7_puukko"]
 [ext_resource type="Script" path="res://scripts/player/molotov_handler.gd" id="8_d2wvv"]
 [ext_resource type="Script" path="res://scripts/player/player_fx.gd" id="8_qfm1y"]
 [ext_resource type="Material" path="res://resources/materials/snowflake.tres" id="9_fulsm"]
@@ -160,7 +161,7 @@ attenuation_filter_db = -30.0
 
 [node name="WeaponController" type="Node" parent="." unique_id=1599424405]
 script = ExtResource("4_jej6c")
-loadout = Array[ExtResource("5_f1ej7")]([ExtResource("6_oprun"), ExtResource("7_a8ls1")])
+loadout = Array[ExtResource("5_f1ej7")]([ExtResource("6_oprun"), ExtResource("7_a8ls1"), ExtResource("7_puukko")])
 
 [node name="ShotAudio" type="AudioStreamPlayer" parent="WeaponController" unique_id=663684767]
 volume_db = -4.0

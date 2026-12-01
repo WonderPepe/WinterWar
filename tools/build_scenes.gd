@@ -14,6 +14,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute("res://resources/weapons")
 	_save(_build_mosin_view(mats), "res://scenes/weapons/mosin_viewmodel.tscn")
 	_save(_build_suomi_view(mats), "res://scenes/weapons/suomi_viewmodel.tscn")
+	_save(_build_puukko_view(mats), "res://scenes/weapons/puukko_viewmodel.tscn")
 	_make_weapon_data()
 	_save(_build_target_dummy(mats), "res://scenes/props/target_dummy.tscn")
 	_make_enemy_data()
@@ -234,7 +235,9 @@ func _build_player(mats: Dictionary) -> Node:
 
 	var wc: Node = _add(p, Node.new(), "WeaponController")
 	wc.set_script(load("res://scripts/weapons/weapon_controller.gd"))
-	var loadout: Array[WeaponData] = [load("res://resources/weapons/mosin_m28_30.tres"), load("res://resources/weapons/suomi_kp31.tres")]
+	# (MC3: slot 2 = the puukko – on key 1; the Mosin (slot 0) is key 2, the Suomi (slot 1) key 3.)
+	var loadout: Array[WeaponData] = [load("res://resources/weapons/mosin_m28_30.tres"), load("res://resources/weapons/suomi_kp31.tres"),
+			load("res://resources/weapons/puukko.tres")]
 	wc.set("loadout", loadout)
 	var shot_audio: AudioStreamPlayer = _add(wc, AudioStreamPlayer.new(), "ShotAudio")
 	shot_audio.max_polyphony = 4
@@ -1137,6 +1140,29 @@ func _build_suomi_view(mats: Dictionary) -> Node:
 	return r[0]
 
 
+## MC3: the puukko in the right mitten ("Finnish Sami Knife", cyberreno, CC-BY 4.0; made small by
+## `tools/import_weapons.py --puukko`: origin = the middle of the grip, blade along -z, edge down).
+## Held low on the right, blade forward and a little up; the left hand stays down out of view.
+func _build_puukko_view(mats: Dictionary) -> Node:
+	var r := _view_root("PuukkoViewModel", mats, Vector3(0, 0, -0.2), Vector3(0, 0.0, -0.1))
+	var model: Node3D = r[1]
+	var mesh: Node3D = load("res://assets/models/weapons/puukko/model.gltf").instantiate()
+	_add(model, mesh, "Mesh")
+	mesh.rotation = Vector3(deg_to_rad(12.0), deg_to_rad(8.0), 0.0) # blade forward, a little up and in
+	r[0].set("hip_offset", Vector3(-0.01, 0.02, 0.0))
+	# Right hand round the grip (a fist: fingers wrap round the handle, palm on its right side).
+	_grip(model, "GripR", mesh.transform * Vector3(0.018, -0.004, 0.005), mesh.basis * Vector3(-0.55, -0.83, 0.0),
+			mesh.basis * Vector3(-1, 0, 0), true)
+	# The left hand hangs down out of view (FirstPersonArms needs a place for it).
+	_grip(model, "GripL", Vector3(-0.34, -0.5, 0.25), Vector3(0, -1, 0), Vector3(1, 0, 0), false)
+	# The stab: drawn back a little, then driven forward towards the middle of the view.
+	r[0].set("melee_windup_offset", Vector3(0.03, -0.02, 0.09))
+	r[0].set("melee_windup_rotation_deg", Vector3(-8.0, -6.0, 0.0))
+	r[0].set("melee_strike_offset", Vector3(-0.1, 0.07, -0.33))
+	r[0].set("melee_strike_rotation_deg", Vector3(8.0, 10.0, -10.0))
+	return r[0]
+
+
 func _make_weapon_data() -> void:
 	var a := "res://assets/audio/"
 	var mosin := WeaponData.new()
@@ -1208,6 +1234,23 @@ func _make_weapon_data() -> void:
 	suomi.recording_name = "suomi"
 	suomi.empty_sound = load(a + "empty_click.wav")
 	ResourceSaver.save(suomi, "res://resources/weapons/suomi_kp31.tres")
+
+	# MC3: the puukko – a close-combat weapon (no ammo; the fire button stabs). Owner: key 1.
+	var puukko := WeaponData.new()
+	puukko.display_name = "Puukko"
+	puukko.view_model = load("res://scenes/weapons/puukko_viewmodel.tscn")
+	puukko.is_melee = true
+	puukko.magazine_size = 0
+	puukko.starting_reserve = 0
+	puukko.damage = 0.0
+	puukko.melee_reach_m = 1.3
+	puukko.melee_damage = 70.0
+	puukko.melee_damage_behind = 100.0
+	puukko.melee_swing_time = 0.45
+	puukko.melee_hit_at = 0.15
+	puukko.melee_recover_time = 0.15
+	puukko.noise_radius_m = 6.0
+	ResourceSaver.save(puukko, "res://resources/weapons/puukko.tres")
 
 	var maxim := WeaponData.new()
 	maxim.display_name = "Maxim M/09-21"

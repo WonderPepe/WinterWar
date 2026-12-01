@@ -8,6 +8,10 @@ extends Node
 ## keyboard itself - it only reads these variables. That is what lets remote
 ## players work later: their input simply arrives over the network.
 
+## MC3 (owner): key 1 = the puukko (loadout slot 2), 2 = the Mosin (slot 0), 3 = the Suomi (slot 1).
+const WEAPON_KEYS: Dictionary = {"weapon_1": WeaponController.KNIFE_SLOT, "weapon_2": 0, "weapon_3": 1}
+
+
 @export var mouse_sensitivity: float = 0.0025 ## Radians per pixel of mouse movement.
 @export var max_pitch_degrees: float = 85.0 ## How far you can look up/down.
 
@@ -69,10 +73,9 @@ func _process(_delta: float) -> void:
 		request_jump.rpc_id(1)
 	if Input.is_action_just_pressed("reload"):
 		request_reload.rpc_id(1)
-	if Input.is_action_just_pressed("weapon_1"):
-		request_switch.rpc_id(1, 0)
-	if Input.is_action_just_pressed("weapon_2"):
-		request_switch.rpc_id(1, 1)
+	for action in WEAPON_KEYS:
+		if Input.is_action_just_pressed(action):
+			request_switch.rpc_id(1, WEAPON_KEYS[action])
 	if Input.is_action_just_pressed("interact"):
 		request_interact.rpc_id(1)
 	if Input.is_action_just_pressed("bandage"):

@@ -29,6 +29,7 @@ func run() -> void:
 		[suomi.get_node_or_null("Model/CockingHandle/BoltGrip") != null and suomi.get_node_or_null("Model/EjectionPort") != null, "W3: Suomi cocking handle + ejection port in the export"],
 		[(suomi.get("_cases") as Array).size() == 12, "W3: Suomi case pool in the export"],
 		[ResourceLoader.exists("res://assets/audio/recorded/cock_suomi.ogg"), "W3: Suomi cocking sound in the export"],
+		[(load("res://resources/weapons/puukko.tres") as WeaponData).is_melee and load("res://assets/models/weapons/puukko/model.gltf") != null, "MC3: the puukko (data + model) in the export"],
 		[(load("res://resources/difficulty/normal.tres") as DifficultyData).waves.size() == 10, "G2: wave list kept in the export"],
 		[(load("res://resources/difficulty/hard.tres") as DifficultyData).waves[9].riflemen == 24, "G2: wave list values kept in the export"],
 		[(load("res://resources/enemies/soviet_officer.tres") as EnemyData).kind == EnemyData.Kind.OFFICER, "G2: officer data in the export"],

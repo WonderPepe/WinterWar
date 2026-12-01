@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_f3bxs"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/puukko_viewmodel.tscn" id="2_bu5eh"]
+
+[resource]
+script = ExtResource("1_f3bxs")
+display_name = "Puukko"
+view_model = ExtResource("2_bu5eh")
+is_melee = true
+damage = 0.0
+noise_radius_m = 6.0
+magazine_size = 0
+starting_reserve = 0

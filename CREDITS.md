@@ -19,6 +19,9 @@ the game; the models are otherwise unchanged.
 - "Grenade F-1 /Ф-1 Лимонка" (the Soviet F-1 hand grenade) by chyzhykov.roman
   https://sketchfab.com/3d-models/grenade-f-1-1-020f6d6322e44b84a360299a1ee712ec
   (also changed: simplified to fewer triangles, the pin left out, scaled to metres)
+- "Finnish Sami Knife" (the puukko) by cyberreno
+  https://skfb.ly/oAyLC
+  (also changed: simplified to fewer triangles, scaled to a 23 cm knife)
 
 ## Sounds (Creative Commons Attribution 4.0)
 - "Lentokone, potkurikone, syöksy, ylilento / An old aeroplane, old propeller aircraft, Viima,

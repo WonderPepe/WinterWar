@@ -1,0 +1,11 @@
+Model Information:
+* title:	Finnish Sami Knife
+* source:	https://sketchfab.com/3d-models/finnish-sami-knife-93ba84d91515408d9266cefb3010b8cc
+* author:	cyberreno (https://sketchfab.com/cyberreno)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Finnish Sami Knife" (https://sketchfab.com/3d-models/finnish-sami-knife-93ba84d91515408d9266cefb3010b8cc) by cyberreno (https://sketchfab.com/cyberreno) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

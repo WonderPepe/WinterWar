@@ -133,3 +133,8 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - `test_m3` "enemy fire damages the player" failed once in run_all (27 Nov 2026, SV2 – a picture-only
   change) and passed on 3 reruns: one kneeling soldier sometimes misses for the whole 60 s. Rerun
   before hunting a bug; if it repeats, look at enemy accuracy / the test's time limit.
+- (MC3, 2026-12-01) `build_scenes.gd` no longer runs as a whole: it now fails on scripts that use the
+  `Settings` autoload (not loaded under `--script`) and stops part-way, after rewriting many scenes, levels,
+  materials and ui files with noise. Don't run it: write / edit the .tscn and .tres files by hand (MC2 and
+  MC3 did), keep the builder functions in step for documentation. MC3 ran it once to write
+  `puukko_viewmodel.tscn` + `puukko.tres`, then `git checkout` everything else it touched.

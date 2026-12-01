@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/view_model.gd" id="1_krae7"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/puukko/model.gltf" id="2_4upod"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_c51jg"]
+size = Vector2(0.24, 0.24)
+
+[sub_resource type="QuadMesh" id="QuadMesh_qh1nw"]
+size = Vector2(0.06, 0.2)
+
+[node name="PuukkoViewModel" type="Node3D" unique_id=1981940643]
+script = ExtResource("1_krae7")
+bolt_part_names = PackedStringArray()
+hidden_part_names = PackedStringArray()
+hip_offset = Vector3(-0.01, 0.02, 0.0)
+melee_windup_offset = Vector3(0.03, -0.02, 0.09)
+melee_windup_rotation_deg = Vector3(-8, -6, 0)
+melee_strike_offset = Vector3(-0.1, 0.07, -0.33)
+melee_strike_rotation_deg = Vector3(8, 10, -10)
+
+[node name="Model" type="Node3D" parent="." unique_id=2021315479]
+
+[node name="AimPoint" type="Marker3D" parent="Model" unique_id=573864610]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
+
+[node name="Muzzle" type="Marker3D" parent="Model" unique_id=457231394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.2)
+
+[node name="MuzzleFlash" type="MeshInstance3D" parent="Model/Muzzle" unique_id=387930377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.06)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_c51jg")
+
+[node name="SideFlash" type="MeshInstance3D" parent="Model/Muzzle/MuzzleFlash" unique_id=148625554]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, -0.04)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_qh1nw")
+
+[node name="FlashLight" type="OmniLight3D" parent="Model/Muzzle" unique_id=17733809]
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 2.5
+omni_range = 6.0
+
+[node name="Mesh" type="Node3D" parent="Model" unique_id=2078409782 instance=ExtResource("2_4upod")]
+transform = Transform3D(0.99026805, 0.028935717, 0.13613184, 0, 0.9781476, -0.2079117, -0.1391731, 0.20588832, 0.96862835, 0, 0, 0)
+
+[node name="GripR" type="Marker3D" parent="Model" unique_id=1345090217]
+transform = Transform3D(0.80949616, 0.5711252, 0.13613185, -0.54030955, 0.8153762, -0.20791169, -0.22974227, 0.09475039, 0.9686283, 0.018389741, -0.0049521495, 0.0015144725)
+gizmo_extents = 0.03
+
+[node name="GripL" type="Marker3D" parent="Model" unique_id=266561980]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, -0.5, 0.25)
+gizmo_extents = 0.03

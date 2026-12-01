@@ -135,7 +135,11 @@ you work on. Update this file and the right note at the end of every milestone.
   in, 0.4 s wind-up (the warning), thrust (2 m, same height, no wall); a hit = `Player.is_bayoneted`
   (pinned, dies over 3 s, no escape – killing the Soviet doesn't help). A shot / rifle-butt blow stops a
   charge. Synced `Enemy.bayonet_phase` (`BayonetPhase`) + `Player.is_bayoneted`. Details `notes/battle.md`.
-  Next: MC3 (puukko on key 1, Mosin 2, Suomi 3). Other choices – online co-op ON0–ON5 (plan in Claude Docs, project doc
+  MC3: the puukko – key 1 (loadout slot 2, `WeaponController.KNIFE_SLOT`; Mosin key 2 = slot 0, Suomi
+  key 3 = slot 1, `PlayerInput.WEAPON_KEYS`); fire / V stabs: 1.3 m, 70 front, 100 from behind or into a
+  reeling soldier (`DamageCause.KNIFE`, blood, no stagger). Model from `assets_source/finnish_sami_knife/`
+  via `tools/import_weapons.py --puukko`. `build_scenes.gd` can't be run as a whole any more (gotchas).
+  Next: MC4 (dramatic bayonet death) when wanted. Other choices – online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0
   review's list (project doc `claude/review-2026-11-12.md`: U3, U4, D6, P2, V5, …) or wreck cover /
   field cover (idea 0). See `notes/milestones.md`.
@@ -206,7 +210,7 @@ you work on. Update this file and the right note at the end of every milestone.
 - `coop-issues.md` – co-op: what works, what breaks, status (NET2)
 - `architecture.md` – multiplayer architecture, co-op connection + load gate (NET1) + retry / day-screen hold (NET2), conventions, groups, physics layers, map coordinates
 - `graphics-and-web.md` – web export limits, quality presets, P1 graphics (sky, snow, forest LOD), weather per battle (B3), motion: spruce sway + cloud drift (V10a), ground tiles (TR1)
-- `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1)
+- `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1), puukko (MC3)
 - `soldiers-effects-sound.md` – soldier mesh/poses, impact effects, audio buses, background sounds, bodies that stay (V10b) + baked body batches (V10c), Finnish soldier body for the other players (NET2b), hit information (HR1), wound reactions + blood (HR2), death falls (HR3) + settle / puffs / last cry (HR4)
 - `battle.md` – MatchDirector, assault, ammo/bandages, dusk, waves, suppression, officers, MGs, artillery, air raid (A1), saved run / retry / continue (D1), hand grenades (GR1) + throwing them back (GR2) + round a corner in the trench (GR3), trench countdown (TC1), bayonet charge (MC2)
 - `day-screen.md` – battle briefings (B1), photos, day screen

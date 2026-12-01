@@ -177,6 +177,8 @@ func _update_weapon() -> void:
 		weapon_name.text = w.display_name
 		var reserve: int = weapons.get_reserve_ammo()
 		ammo_label.text = "%d / %s" % [weapons.get_mag_ammo(), "∞" if reserve < 0 else str(reserve)]
+		if w.is_melee:
+			ammo_label.text = "" # MC3: the puukko has no ammo
 	reload_label.visible = weapons.is_reloading_now()
 	reload_label.text = "NEW BELT" if weapons.get_mounted_gun() else "RELOADING"
 	reload_label.modulate = Color.WHITE

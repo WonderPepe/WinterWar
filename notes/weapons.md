@@ -248,3 +248,36 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - Tests: `tools/test_melee.gd` (reach, behind / beside / wall, nearest only, 3 blows kill, melee kills,
   can't-swing cases, no fire / aim, reload restart, saved run, end screen); `test_coop.gd` (a guest's
   blow reaches the host and lands). Screenshots: `tools/shots_melee.gd [prefix] [side]`.
+
+## Puukko (MC3)
+- Model: `tools/import_weapons.py --puukko` reads the UNZIPPED Sketchfab download in
+  `assets_source/finnish_sami_knife/` (39 k triangles, sixteen 2048 px maps) and writes
+  `assets/models/weapons/puukko/` (617 triangles, 4 materials = colour + normal at 256 px, fixed
+  metal/roughness; 189 kB): metres, 23 cm long, origin = the middle of the wooden grip, blade along −z,
+  edge down (−y). 4 surfaces = 4 draw calls while it is in the hand.
+- Loadout slot **2** (`WeaponController.KNIFE_SLOT`) – the Mosin stays slot 0, the Suomi slot 1, so the
+  ammo arrays, saved runs and the old tests are unchanged; only the KEYS moved:
+  `PlayerInput.WEAPON_KEYS` {weapon_1 → 2, weapon_2 → 0, weapon_3 → 1}; new action `weapon_3` (key 3;
+  project.godot + `setup_project.gd`). Controls screen rows updated.
+- `WeaponData.is_melee` + group "Close combat (is_melee)" (`melee_reach_m` 1.3, `melee_damage` 70,
+  `melee_damage_behind` 100, `melee_swing_time` 0.45, `melee_hit_at` 0.15, `melee_recover_time` 0.15);
+  `resources/weapons/puukko.tres` (magazine 0 → never reloads). WeaponController: the fire button calls
+  `player.melee.press()` (once per click), no aiming (`is_aiming` false), `is_knife_out()`; HUD hides the
+  ammo text.
+- MeleeHandler: the swing's numbers come from the weapon in the hand when it starts (`_knife()`):
+  `shown_time` / `shown_hit_at` (every computer, also PlayerBody) and `_host_time` / `_host_hit_at` /
+  `_host_knife` (host). `_strike` with the knife: `find_target(knife reach)`, `DamageCause.KNIFE`
+  (appended), 100 if `is_behind(e)` (> 100° from his facing) or `e.is_reeling()`, else 70; `last_damage`.
+- Enemy: `KNIFE` = from the attacker, bleeds, `_start_reaction` → NONE (flinch only) – after ending a
+  bayonet CHARGE / WINDUP.
+- View model `scenes/weapons/puukko_viewmodel.tscn` (written by `_build_puukko_view` in the builder, then
+  tuned by hand in the .tscn – see gotchas: the builder can't be run as a whole any more): `_view_root`
+  (unused Muzzle/flash), Mesh turned 12° up / 8° in, `hip_offset` (−0.01, 0.02, 0), GripR = a fist round the
+  grip (fingers (−0.55, −0.83, 0), palm −x), GripL hanging down out of view (−0.34, −0.5, 0.25); the stab =
+  `play_melee` with its own `melee_windup_*` / `melee_strike_*` (drawn back, then forward to the middle).
+- PlayerBody `Hands.KNIFE` (after BANDAGE, before GUN): rifle on the back (on_back), `_update_knife()` puts
+  the glTF on a BoneAttachment at the right forearm's end (rotation −90° x = blade along the forearm, out of
+  the fist); right hand (0.18, 0.18, −0.3) → (0.06, 0.38, −0.56) by `_blow_amount()`, left hand on guard.
+- Tests: `test_melee.gd` (keys, no ammo text, no aiming, fire stabs, 70 front, no stagger, blood, 1.65 m
+  out of reach, one stab from behind kills); `test_bayonet.gd` (a stab stops a charge); `check_web_pack.gd`.
+  Screenshots: `shots_melee.gd` now also slot 2.

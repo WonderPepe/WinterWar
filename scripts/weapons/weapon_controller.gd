@@ -14,6 +14,9 @@ extends Node
 signal weapon_changed(data: WeaponData)
 signal hit_confirmed(killed: bool, zone: int) ## zone = Enemy.HitZone (D9); BODY for anything that is not a soldier
 
+## MC3: the loadout slot of the puukko (key 1; the Mosin is slot 0 = key 2, the Suomi slot 1 = key 3).
+const KNIFE_SLOT: int = 2
+
 @export var loadout: Array[WeaponData] = [] ## Slot 1, slot 2, ...
 @export var hip_position: Vector3 = Vector3(0.13, -0.17, -0.3) ## Gun position (from the eye) when not aiming.
 @export var base_fov: float = 75.0
@@ -200,7 +203,7 @@ func _process(delta: float) -> void:
 	var cocking: bool = get_mounted_gun() == null and current_slot < _view_models.size() and _current_view_model().is_cocking
 	is_aiming = input.aim_held and not reloading_hand_weapon and not player.is_sprinting and not player.is_bandaging \
 			and not player.is_climbing and not player.melee.is_swinging() and not player.is_bayoneted \
-			and not bottle and not cocking
+			and not bottle and not cocking and not w.is_melee # (MC3: no sights on a knife)
 	_aim_t = move_toward(_aim_t, 1.0 if is_aiming else 0.0, delta / maxf(w.ads_time, 0.01))
 	holder.visible = player.is_local_player() and not player.is_dead and get_mounted_gun() == null and not bottle
 	if _had_bottle and not bottle and current_slot < _view_models.size():
@@ -244,6 +247,10 @@ func _owner_process(delta: float, w: WeaponData) -> void:
 		if _trigger_ready: # boiling: the trigger just clicks
 			_trigger_ready = false
 			_play(mech_audio, w.empty_sound)
+	elif w.is_melee:
+		if _trigger_ready: # MC3: the puukko – the fire button stabs (the Melee child does it)
+			_trigger_ready = false
+			player.melee.press()
 	elif _can_fire_now() and (w.fire_mode == WeaponData.FireMode.FULL_AUTO or _trigger_ready):
 		_trigger_ready = false
 		if get_mag_ammo() > 0:
@@ -595,6 +602,12 @@ func _on_cock_sound_cue(w: WeaponData) -> void:
 
 func _current_view_model() -> ViewModel:
 	return _view_models[current_slot]
+
+
+## MC3: true while the puukko is in the hand (not on the Maxim).
+func is_knife_out() -> bool:
+	var w := get_current_weapon()
+	return w != null and w.is_melee
 
 
 ## MC1: true while the gun is being raised (switched in) or cocked – no rifle-butt swing then.

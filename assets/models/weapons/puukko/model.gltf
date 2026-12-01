@@ -1,0 +1,425 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "tools/import_weapons.py --puukko"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "Puukko",
+   "mesh": 0
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Puukko",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    },
+    {
+     "attributes": {
+      "POSITION": 4,
+      "NORMAL": 5,
+      "TEXCOORD_0": 6
+     },
+     "indices": 7,
+     "material": 1
+    },
+    {
+     "attributes": {
+      "POSITION": 8,
+      "NORMAL": 9,
+      "TEXCOORD_0": 10
+     },
+     "indices": 11,
+     "material": 2
+    },
+    {
+     "attributes": {
+      "POSITION": 12,
+      "NORMAL": 13,
+      "TEXCOORD_0": 14
+     },
+     "indices": 15,
+     "material": 3
+    }
+   ]
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 156,
+   "type": "VEC3",
+   "min": [
+    -0.01141946017742157,
+    -0.015655698254704475,
+    -0.043887242674827576
+   ],
+   "max": [
+    0.011424721218645573,
+    0.01569204032421112,
+    0.043887242674827576
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 156,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 156,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5125,
+   "count": 777,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 110,
+   "type": "VEC3",
+   "min": [
+    -0.010308776050806046,
+    -0.013972450979053974,
+    -0.05039103701710701
+   ],
+   "max": [
+    0.010209497064352036,
+    0.014902257360517979,
+    0.04756161570549011
+   ]
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 110,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 110,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5125,
+   "count": 540,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 8,
+   "componentType": 5126,
+   "count": 75,
+   "type": "VEC3",
+   "min": [
+    -0.0011228921357542276,
+    -0.00805478822439909,
+    -0.18239018321037292
+   ],
+   "max": [
+    0.001122890505939722,
+    0.011836069636046886,
+    -0.05513303354382515
+   ]
+  },
+  {
+   "bufferView": 9,
+   "componentType": 5126,
+   "count": 75,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 10,
+   "componentType": 5126,
+   "count": 75,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 11,
+   "componentType": 5125,
+   "count": 207,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 12,
+   "componentType": 5126,
+   "count": 89,
+   "type": "VEC3",
+   "min": [
+    -0.0011228917865082622,
+    -0.00793148111552,
+    -0.1791839450597763
+   ],
+   "max": [
+    0.001122890505939722,
+    0.014214275404810905,
+    -0.046673767268657684
+   ]
+  },
+  {
+   "bufferView": 13,
+   "componentType": 5126,
+   "count": 89,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 14,
+   "componentType": 5126,
+   "count": 89,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 15,
+   "componentType": 5125,
+   "count": 327,
+   "type": "SCALAR"
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 1872,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 1872,
+   "byteLength": 1872,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 3744,
+   "byteLength": 1248,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 4992,
+   "byteLength": 3108,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 8100,
+   "byteLength": 1320,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 9420,
+   "byteLength": 1320,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 10740,
+   "byteLength": 880,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 11620,
+   "byteLength": 2160,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 13780,
+   "byteLength": 900,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 14680,
+   "byteLength": 900,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 15580,
+   "byteLength": 600,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 16180,
+   "byteLength": 828,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 17008,
+   "byteLength": 1068,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 18076,
+   "byteLength": 1068,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 19144,
+   "byteLength": 712,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 19856,
+   "byteLength": 1308,
+   "target": 34963
+  }
+ ],
+ "materials": [
+  {
+   "name": "puukko_shaft_wood",
+   "normalTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.75
+   }
+  },
+  {
+   "name": "puukko_brass",
+   "normalTexture": {
+    "index": 3
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 2
+    },
+    "metallicFactor": 0.8,
+    "roughnessFactor": 0.45
+   }
+  },
+  {
+   "name": "puukko_blade_edge",
+   "normalTexture": {
+    "index": 5
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 4
+    },
+    "metallicFactor": 0.9,
+    "roughnessFactor": 0.3
+   }
+  },
+  {
+   "name": "puukko_blade_rest",
+   "normalTexture": {
+    "index": 7
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 6
+    },
+    "metallicFactor": 0.85,
+    "roughnessFactor": 0.4
+   }
+  }
+ ],
+ "images": [
+  {
+   "uri": "Shaft_Wood_baseColor.jpg"
+  },
+  {
+   "uri": "Shaft_Wood_normal.png"
+  },
+  {
+   "uri": "Brass_baseColor.jpg"
+  },
+  {
+   "uri": "Brass_normal.png"
+  },
+  {
+   "uri": "Blade_Edge_baseColor.png"
+  },
+  {
+   "uri": "Blade_Edge_normal.png"
+  },
+  {
+   "uri": "Blade_Rest_baseColor.jpg"
+  },
+  {
+   "uri": "Blade_Rest_normal.png"
+  }
+ ],
+ "textures": [
+  {
+   "source": 0,
+   "sampler": 0
+  },
+  {
+   "source": 1,
+   "sampler": 0
+  },
+  {
+   "source": 2,
+   "sampler": 0
+  },
+  {
+   "source": 3,
+   "sampler": 0
+  },
+  {
+   "source": 4,
+   "sampler": 0
+  },
+  {
+   "source": 5,
+   "sampler": 0
+  },
+  {
+   "source": 6,
+   "sampler": 0
+  },
+  {
+   "source": 7,
+   "sampler": 0
+  }
+ ],
+ "samplers": [
+  {
+   "magFilter": 9729,
+   "minFilter": 9987
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "scene.bin",
+   "byteLength": 21164
+  }
+ ]
+}

@@ -70,6 +70,7 @@ func _init() -> void:
 	action("reload", [key(KEY_R)])
 	action("weapon_1", [key(KEY_1)])
 	action("weapon_2", [key(KEY_2)])
+	action("weapon_3", [key(KEY_3)]) # MC3: 1 = puukko, 2 = Mosin, 3 = Suomi
 	action("interact", [key(KEY_F)]) # use / leave the Maxim, take from an ammo crate
 	action("bandage", [key(KEY_B)])
 	action("pause", [key(KEY_ESCAPE)])

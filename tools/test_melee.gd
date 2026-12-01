@@ -214,6 +214,59 @@ func run() -> void:
 	await get_tree().create_timer(w.reload_time + 0.3).timeout
 	check(p.weapons.mag_ammo[1] == w.magazine_size, "…and fills the drum (%d)" % p.weapons.mag_ammo[1])
 
+	# --- MC3: the puukko on key 1 (Mosin 2, Suomi 3) ---
+	var k3: bool = false
+	for ev in (InputMap.action_get_events("weapon_3") if InputMap.has_action("weapon_3") else []):
+		if ev is InputEventKey and (ev as InputEventKey).physical_keycode == KEY_3:
+			k3 = true
+	check(k3, "a weapon_3 action on key 3")
+	for pair in [["weapon_1", WeaponController.KNIFE_SLOT], ["weapon_2", 0], ["weapon_3", 1], ["weapon_1", WeaponController.KNIFE_SLOT]]:
+		p.input.request_switch(PlayerInput.WEAPON_KEYS[pair[0]]) # (what the key does)
+		await frames(4)
+		check(p.weapons.current_slot == pair[1], "%s selects slot %d (%s)" % [pair[0], pair[1], p.weapons.get_current_weapon().display_name])
+	check(p.weapons.is_knife_out() and p.weapons.get_current_weapon().display_name == "Puukko", "the puukko is out")
+	var hud_k: HUD = game.get_node("HUD")
+	await get_tree().process_frame
+	check(hud_k.ammo_label.text == "", "no ammo counter with the knife out")
+	p.input.aim_held = true
+	await frames(3)
+	check(not p.weapons.is_aiming, "no aiming down the sights with a knife")
+	p.input.aim_held = false
+	await get_tree().create_timer(0.6).timeout # (raised)
+	var knife: WeaponData = p.weapons.get_current_weapon()
+	await clear_enemies()
+	e = spawn(SPOT + Vector3(0, 0, -1.2))
+	await frames(2)
+	hp = e.health
+	# The fire button stabs.
+	p.input.fire_held = true
+	await frames(2)
+	p.input.fire_held = false
+	check(p.melee.is_swinging(), "the fire button stabs")
+	await get_tree().create_timer(knife.melee_swing_time + knife.melee_recover_time + 0.1).timeout
+	check(p.melee.last_target == e and absf(hp - e.health - knife.melee_damage) < 0.01, "a stab from the front: %.0f damage (%.0f → %.0f)" % [knife.melee_damage, hp, e.health])
+	check(e.visual.clip_kind != Enemy.Reaction.BLOW and not e.is_reeling(), "a stab doesn't stagger him (flinch only)")
+	check(Enemy.causes_bleeding(Enemy.DamageCause.KNIFE), "a stab draws blood")
+	await clear_enemies()
+	e = spawn(SPOT + Vector3(0, 0, -1.65))
+	await frames(2)
+	hp = e.health
+	p.melee.press()
+	await get_tree().create_timer(knife.melee_swing_time + knife.melee_recover_time + 0.1).timeout
+	check(p.melee.last_target == null and e.health == hp, "the knife's reach is shorter: 1.65 m is a miss (the stock would reach)")
+	await clear_enemies()
+	e = spawn(SPOT + Vector3(0, 0, -1.2))
+	e.rotation.y = 0.0 # his back to the player (he faces -z, away)
+	await frames(2)
+	p.melee.press()
+	await get_tree().create_timer(knife.melee_swing_time + knife.melee_recover_time + 0.1).timeout
+	check(p.melee.last_damage == knife.melee_damage_behind and (not is_instance_valid(e) or e.state == Enemy.State.DEAD),
+			"from behind: one stab kills (%.0f)" % p.melee.last_damage)
+	await clear_enemies()
+	# Back to the Mosin for the rest.
+	p.weapons.current_slot = 0
+	await get_tree().create_timer(1.6).timeout
+
 	# --- Saved run + end screen ---
 	var saved: int = p.melee.kills
 	RunSave.totals = {}

@@ -219,6 +219,17 @@ func run() -> void:
 	await think(e, 0.6)
 	check(e.bayonet_phase == Enemy.BayonetPhase.NONE and not p.is_bayoneted, "a rifle-butt blow during the wind-up: no thrust")
 	await clear_enemies()
+	e = spawn(SPOT + Vector3(0, 0, -4.0))
+	await frames(2)
+	e.start_bayonet(p)
+	for i in 120:
+		await think(e, 1.0 / 60.0)
+		if e.bayonet_phase == Enemy.BayonetPhase.WINDUP:
+			break
+	e.take_damage(30.0, 1, e.global_position + Vector3.UP * 1.2, Vector3.BACK, Enemy.DamageCause.KNIFE)
+	await think(e, 0.6)
+	check(e.bayonet_phase == Enemy.BayonetPhase.NONE and not p.is_bayoneted, "MC3: a puukko stab during the wind-up: no thrust")
+	await clear_enemies()
 
 	# --- Where the bayonet can't reach ---
 	await place_player(SPOT)

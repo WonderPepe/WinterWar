@@ -800,3 +800,13 @@ slowly, **no escape** (killing the Soviet doesn't save you), same on every diffi
   steps over 3 s, then dead. The view sags and tilts, the screen goes dark with red edges, the outside
   sounds go dull. Co-op: the others see the Finn doubled over, the Soviet lunging into him.
   Details: `notes/battle.md` "Bayonet charge (MC2)". Next: MC3 (puukko on key 1).
+
+## MC3 – the puukko on key 1 (2026-12-01)
+Owner: **1 = puukko, 2 = Mosin, 3 = Suomi**; model "Finnish Sami Knife" (cyberreno, CC-BY 4.0) downloaded by
+the owner into `assets_source/finnish_sami_knife/` (credits: CREDITS.md + main menu – the main menu now also
+lists the F-1 grenade, which GR1 had left out there).
+- Key 1 takes out the puukko: left mouse (or V / middle mouse) stabs – reach 1.3 m (the stock 1.8 m), 0.45 s,
+  70 damage from the front, 100 from behind or into a reeling soldier (so: stock blow, then stab), no stagger,
+  blood. A stab during a bayonet charge / wind-up stops it. No sights, no ammo counter. Kills count as melee
+  kills. Co-op: the knife in the body's right fist, the rifle on his back, a stab drives the fist forward.
+  Details: `notes/weapons.md` "Puukko (MC3)". Next: MC4 (dramatic bayonet death) when the owner wants it.

@@ -59,7 +59,7 @@ func run() -> void:
 		hits += 1
 		if killed: kills += 1)
 	await seconds(1.0)
-	check(wc.loadout.size() == 2, "two weapons in loadout")
+	check(wc.loadout.size() == 3 and wc.loadout[WeaponController.KNIFE_SLOT].is_melee, "two guns + the puukko (MC3) in the loadout")
 	check(wc.get_current_weapon().display_name.begins_with("Mosin"), "starts with Mosin")
 	check(wc.get_mag_ammo() == 5 and wc.get_reserve_ammo() == 30, "Mosin ammo 5/30")
 	check(wc.holder.visible, "weapon holder visible for local player")

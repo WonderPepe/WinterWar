@@ -9,6 +9,17 @@ enum FireMode { BOLT_ACTION, SEMI_AUTO, FULL_AUTO }
 @export var display_name: String = "Weapon"
 @export var view_model: PackedScene ## The first-person model scene.
 
+## MC3: a close-combat weapon (the puukko): no ammo, no aiming – the fire button stabs.
+@export var is_melee: bool = false
+
+@export_group("Close combat (is_melee)")
+@export var melee_reach_m: float = 1.3 ## From your eyes to the soldier's body.
+@export var melee_damage: float = 70.0 ## A stab from the front...
+@export var melee_damage_behind: float = 100.0 ## ...from behind, or into a reeling soldier.
+@export var melee_swing_time: float = 0.45 ## Seconds from the click to the hand back at rest...
+@export var melee_hit_at: float = 0.15 ## ...the stab lands this far in...
+@export var melee_recover_time: float = 0.15 ## ...and this long after it before the next one.
+
 @export_group("Firing")
 @export var fire_mode: FireMode = FireMode.SEMI_AUTO
 @export var rounds_per_minute: float = 300.0 ## Fire rate for SEMI_AUTO and FULL_AUTO.

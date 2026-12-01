@@ -39,11 +39,11 @@ func _ready() -> void:
 	p.global_position = Vector3(-30, terrain.get_height(-30, 40) + 0.05, 40.0)
 	p.input.look_yaw = 0.0
 	p.input.look_pitch = deg_to_rad(1.0)
-	for slot in [0, 1]:
+	for slot in [0, 1, 2]: # (MC3: 2 = the puukko)
 		p.weapons.current_slot = slot
 		await _wait(1.8) # raised (and the Suomi cocked)
 		await _shot("slot%d_rest" % slot)
-		for t in [0.06, 0.13, 0.2, 0.3, 0.45]:
+		for t in ([0.06, 0.13, 0.2, 0.3, 0.45] if slot < 2 else [0.05, 0.1, 0.15, 0.25]):
 			p.melee.press()
 			await _wait(t)
 			get_tree().paused = true
@@ -110,7 +110,7 @@ func _body() -> void:
 	side_cam.current = true
 	side_cam.global_position = at + Vector3(-1.2, 1.4, 3.2)
 	side_cam.look_at(at + Vector3(-0.4, 1.1, 0))
-	for slot in [0, 1]:
+	for slot in [0, 1, 2]:
 		f.weapons.current_slot = slot
 		await _wait(1.0)
 		await _save("body_slot%d_rest" % slot)

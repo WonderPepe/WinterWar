@@ -29,6 +29,7 @@ var _skeleton: Skeleton3D
 var _mesh: MeshInstance3D
 var _attach: BoneAttachment3D
 var _bottle: MeshInstance3D # the Molotov in his right hand
+var _knife: Node3D # MC3: the puukko in his right hand
 var _last_pos: Vector3
 var _speed: float = 0.0
 var _phase: float = 0.0 # walk cycle, one step = PI
@@ -191,7 +192,7 @@ func _update_fall() -> void:
 
 
 ## What his hands are doing now.
-enum Hands { GUN, MAXIM, BOTTLE, GRENADE, CLIMB, BANDAGE, DEAD, BAYONETED }
+enum Hands { GUN, MAXIM, BOTTLE, GRENADE, CLIMB, BANDAGE, DEAD, BAYONETED, KNIFE }
 
 
 func _hands() -> Hands:
@@ -209,6 +210,8 @@ func _hands() -> Hands:
 		return Hands.BOTTLE
 	if _player.is_bandaging:
 		return Hands.BANDAGE
+	if _player.weapons and _player.weapons.is_knife_out():
+		return Hands.KNIFE # MC3: the puukko in his right hand, the rifle on his back
 	return Hands.GUN
 
 
@@ -357,6 +360,7 @@ func _pose(delta: float) -> void:
 	var pole_r := Vector3(0.5, -1.0, 0.4)
 	var pole_l := Vector3(-0.6, -1.0, 0.2)
 	var show_bottle: bool = false
+	var show_knife: bool = false
 	match hands:
 		Hands.DEAD:
 			right = SoldierMesh.BONE_REST[B.UPPER_ARM_R] + Vector3(0.05, -0.55, 0.0)
@@ -379,6 +383,14 @@ func _pose(delta: float) -> void:
 		Hands.BAYONETED:
 			right = Vector3(0.04, -0.05, -0.2) # both hands clutching the wound
 			left = Vector3(-0.06, -0.02, -0.2)
+		Hands.KNIFE:
+			# MC3: the knife low and forward on the right, the left hand up on guard; a stab drives
+			# the right hand forward at chest height (the same timing as the rifle-butt blow).
+			var stab: float = _blow_amount()
+			right = Vector3(0.18, 0.18, -0.3).lerp(Vector3(0.06, 0.38, -0.56), stab)
+			left = Vector3(-0.16, 0.3, -0.28)
+			pole_r = Vector3(0.7, -0.6, 0.4)
+			show_knife = true
 		Hands.BOTTLE:
 			show_bottle = _molotov_phase != MolotovHandler.Phase.THROWING or _molotov_t < 0.15
 			right = Vector3(0.16, 0.22, -0.32)
@@ -393,6 +405,7 @@ func _pose(delta: float) -> void:
 			left = Vector3(-0.2, 0.1, -0.25)
 			pole_r = Vector3(0.8, -0.3, 0.6)
 	_update_bottle(show_bottle)
+	_update_knife(show_knife)
 	SoldierMesh.reach(_skeleton, B.UPPER_ARM_R, B.FOREARM_R, right, pole_r)
 	SoldierMesh.reach(_skeleton, B.UPPER_ARM_L, B.FOREARM_L, left, pole_l)
 
@@ -405,7 +418,7 @@ func _blow_amount() -> float:
 	var s: float = _player.melee.swing_progress()
 	if s < 0.0:
 		return 0.0
-	var hit: float = _player.melee.hit_at / maxf(_player.melee.swing_time, 0.01)
+	var hit: float = _player.melee.shown_hit_at / maxf(_player.melee.shown_time, 0.01)
 	if s < hit:
 		return smoothstep(0.0, hit, s)
 	var hold: float = hit + 0.13
@@ -432,6 +445,23 @@ func _chest_global() -> Transform3D:
 	var hips := Transform3D(Basis(_rot[B.HIPS]), Vector3(0, _hips_y, 0))
 	var spine := Transform3D(Basis(_rot[B.SPINE]), SoldierMesh.BONE_REST[B.SPINE])
 	return _skeleton.global_transform * hips * spine
+
+
+## MC3: the puukko in his right fist (made the first time it is needed), blade forward.
+func _update_knife(show: bool) -> void:
+	if show and _knife == null:
+		var attach := BoneAttachment3D.new()
+		attach.name = "KnifeAttach"
+		_skeleton.add_child(attach)
+		attach.bone_name = SoldierMesh.BONE_NAMES[B.FOREARM_R]
+		_knife = load("res://assets/models/weapons/puukko/model.gltf").instantiate()
+		_knife.name = "Puukko"
+		# In the fist at the end of the forearm, the blade pointing forward along the hand.
+		_knife.position = Vector3(0.0, -SoldierMesh.ARM_LOWER + 0.01, -0.03)
+		_knife.rotation = Vector3(-PI / 2.0, 0.0, 0.0)
+		attach.add_child(_knife)
+	if _knife:
+		_knife.visible = show
 
 
 ## The Molotov bottle in his right hand (made the first time it is needed).
