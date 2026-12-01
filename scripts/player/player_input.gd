@@ -103,8 +103,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
 		var sens: float = mouse_sensitivity * look_sensitivity_scale * Settings.mouse_sensitivity
-		if (get_parent() as Player).is_bayoneted:
-			sens *= 0.12 # MC2: pinned on the bayonet – the head hardly turns
+		var me := get_parent() as Player
+		if me.is_bayoneted or (me.bayonet_death and me.bayonet_death.is_active()):
+			sens = 0.0 # MC4: the death scene has the camera – no mouse look
 		add_look(-motion.screen_relative.y * sens, -motion.screen_relative.x * sens)
 
 

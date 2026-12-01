@@ -180,7 +180,7 @@ func run() -> void:
 			break
 	var took: float = (Time.get_ticks_msec() - t0) / 1000.0 + 0.0
 	check(died and not p.is_bayoneted, "…and dies – no escape")
-	check(took > 1.2 and took < 3.6, "slowly: ~%.1f s after the kill (3 s from the stab)" % took)
+	check(took > 3.0 and took < 5.6, "slowly: ~%.1f s after the kill (MC4: 5 s from the stab)" % took)
 	await clear_enemies()
 
 	# --- Stepping back during the wind-up: a miss ---

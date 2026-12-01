@@ -160,7 +160,7 @@ func _run_host() -> void:
 			target.start_bayonet(cp)
 			var pinned: bool = await wait_for(func() -> bool: return cp.is_bayoneted, 5.0)
 			check(pinned, "MC2: a Soviet's bayonet goes into the client's soldier (host)")
-			var gone: bool = await wait_for(func() -> bool: return cp.is_dead, 6.0)
+			var gone: bool = await wait_for(func() -> bool: return cp.is_dead, 9.0)
 			check(gone, "MC2: …and he dies a few seconds later")
 	else:
 		check(false, "MC1: a living Soviet for the blow")
@@ -288,7 +288,7 @@ func _run_client() -> void:
 				if e is Enemy and (e as Enemy).bayonet_phase == Enemy.BayonetPhase.PIN:
 					pin_seen = true
 			ccheck(pin_seen, "MC2: the client sees the Soviet holding the bayonet (bayonet_phase synced)")
-			await wait_for(func() -> bool: return me.is_dead, 6.0)
+			await wait_for(func() -> bool: return me.is_dead, 9.0)
 			ccheck(me.is_dead, "MC2: the client's soldier dies on it")
 	_client_report.rpc_id(1, _lines)
 	await wait_for(func() -> bool: return _finish, 30.0)

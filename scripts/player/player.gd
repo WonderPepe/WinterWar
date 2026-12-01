@@ -44,7 +44,7 @@ signal hurt_from(source: Vector3) ## On the player's own computer: where a hit c
 @export_group("Bayonet (MC2)")
 ## Run through by a Soviet bayonet: the health runs out over this many seconds – no moving, no
 ## shooting, no bandage, and killing the Soviet doesn't save you (owner: no escape).
-@export var bayonet_death_time: float = 3.0
+@export var bayonet_death_time: float = 5.0 ## MC4: the dramatic death scene takes 5 s (owner).
 @export var bayonet_first_damage: int = 40 ## The stab itself; the rest runs out over the time above.
 
 @export_group("Bandages")
@@ -97,6 +97,7 @@ var _shake: float = 0.0 # camera shake (artillery), local
 var grab: GrenadeGrabHandler ## GR2: picking up a live grenade and throwing it back (made in _ready).
 var body: PlayerBody ## NET2b: the Finnish soldier the other players see (made in _ready).
 var melee: MeleeHandler ## MC1: the rifle-butt blow (made in _ready).
+var bayonet_death: BayonetDeathScene ## MC4: the dramatic bayonet death (made in _ready).
 
 
 func _enter_tree() -> void:
@@ -112,6 +113,9 @@ func _ready() -> void:
 	melee = MeleeHandler.new()
 	melee.name = "Melee"
 	add_child(melee)
+	bayonet_death = BayonetDeathScene.new()
+	bayonet_death.name = "BayonetDeath"
+	add_child(bayonet_death)
 	body = PlayerBody.new()
 	body.name = "Body"
 	add_child(body) # shows itself only on the other players' computers
@@ -383,6 +387,8 @@ func _update_crouch_shape(delta: float) -> void:
 
 ## Called on the host when this player is hit. Returns true if the hit was fatal.
 func take_damage(amount: float, _attacker_id: int, _hit_position: Vector3, _hit_normal: Vector3) -> bool:
+	if is_bayoneted:
+		return false # MC4: on the bayonet the death scene runs its 5 s – nothing else can cut it short
 	if not multiplayer.is_server() or is_dead or god_mode:
 		return false
 	health = maxi(health - roundi(amount), 0)

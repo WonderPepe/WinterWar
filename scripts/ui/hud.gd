@@ -65,6 +65,12 @@ var _tank_hint_left: float = 0.0
 var _tank_hint_wait: float = 0.0 # it waits for the BATTLE n banner to fade (same place on screen)
 var grenade_warning: GrenadeWarning ## GR1: icons over live grenades near you (made in code).
 var bayonet_dark: ColorRect ## MC2: the screen darkens while you die on a bayonet (made in code).
+## MC4: the parts of the HUD that fade away during the bayonet death scene.
+const SCENE_HIDES: PackedStringArray = ["Crosshair", "Vitals", "WeaponPanel", "WavePanel", "InteractPrompt",
+		"GrenadeWarning", "HitMarker", "DamageIndicator"]
+## ...and these (which fade themselves with `modulate`) are hidden at once with `self_modulate`.
+const SCENE_HIDES_NOW: PackedStringArray = ["WaveBanner", "WaveBannerSub", "ArtilleryWarning", "TankHint"]
+var _scene_hid: bool = false
 var _bayonet_sound_played: bool = false
 
 
@@ -110,8 +116,30 @@ func _process(delta: float) -> void:
 	if dying:
 		_flash = maxf(_flash, 0.7)
 	damage_flash.modulate.a = _flash
-	var dark_target: float = 0.6 if dying else 0.0
-	bayonet_dark.modulate.a = move_toward(bayonet_dark.modulate.a, dark_target, delta * (0.2 if dying else 2.0))
+	# MC4: the scene says how dark it is – it drains into black by the end (until the respawn).
+	var scene: BayonetDeathScene = _player.bayonet_death
+	# (The rest of the HUD fades away in the first second: only the scene is left.)
+	# (Only the parts with no fades of their own get `modulate`; the banners / warning fade themselves
+	# with `modulate`, so they are hidden with `self_modulate` instead and get it back after.)
+	var in_scene: bool = scene != null and scene.is_active()
+	if in_scene or _scene_hid:
+		var hud_a: float = 1.0 - smoothstep(0.0, 1.0, scene.t) if in_scene else 1.0
+		for n in SCENE_HIDES:
+			var c := get_node_or_null(n) as CanvasItem
+			if c:
+				c.modulate.a = hud_a
+		for n in SCENE_HIDES_NOW:
+			var c := get_node_or_null(n) as CanvasItem
+			if c:
+				c.self_modulate.a = 0.0 if in_scene else 1.0
+		_scene_hid = in_scene
+	if scene and scene.is_active():
+		bayonet_dark.modulate.a = scene.darkness()
+		if scene.t > BayonetDeathScene.PULL_OUT_AT:
+			_flash = 0.0 # (the red edges are gone: only black now)
+			damage_flash.modulate.a = 0.0
+	else:
+		bayonet_dark.modulate.a = move_toward(bayonet_dark.modulate.a, 0.0, delta * 2.0)
 	if not _player.is_bayoneted:
 		_bayonet_sound_played = false
 

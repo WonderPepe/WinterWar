@@ -125,6 +125,8 @@ func is_reloading_now() -> bool:
 ## Where the first-person hands go this frame: [right, left] as global transforms
 ## (on the hand weapon's grips, or on the Maxim's). Empty = no hands (dead).
 func get_hand_grips() -> Array[Transform3D]:
+	if player.bayonet_death and player.bayonet_death.is_active():
+		return player.bayonet_death.get_hand_grips() # MC4: hands on the Soviet's rifle, then the wound
 	if player.is_dead:
 		return []
 	var gun := get_mounted_gun()
@@ -135,6 +137,13 @@ func get_hand_grips() -> Array[Transform3D]:
 	if player.molotov.is_selected():
 		return player.molotov.get_hand_grips() # T2: a bottle in the hand
 	if current_slot >= _view_models.size():
+		return []
+	return _current_view_model().get_hand_grips()
+
+
+## MC4: where the hand weapon's grips are now (world), whatever else the hands are doing.
+func get_view_grips() -> Array[Transform3D]:
+	if get_mounted_gun() or current_slot >= _view_models.size():
 		return []
 	return _current_view_model().get_hand_grips()
 
@@ -205,7 +214,8 @@ func _process(delta: float) -> void:
 			and not player.is_climbing and not player.melee.is_swinging() and not player.is_bayoneted \
 			and not bottle and not cocking and not w.is_melee # (MC3: no sights on a knife)
 	_aim_t = move_toward(_aim_t, 1.0 if is_aiming else 0.0, delta / maxf(w.ads_time, 0.01))
-	holder.visible = player.is_local_player() and not player.is_dead and get_mounted_gun() == null and not bottle
+	holder.visible = player.is_local_player() and not player.is_dead and get_mounted_gun() == null and not bottle \
+			and not (player.bayonet_death and player.bayonet_death.is_active() and player.bayonet_death.t > 0.6) # MC4: the gun falls from his hands
 	if _had_bottle and not bottle and current_slot < _view_models.size():
 		_raise_current() # the gun comes back up
 	_had_bottle = bottle

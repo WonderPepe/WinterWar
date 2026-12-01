@@ -1830,12 +1830,13 @@ func _bayonet_step(delta: float) -> void:
 			if _bayonet_t >= data.bayonet_recover_time:
 				_end_bayonet()
 		BayonetPhase.PIN:
-			# He holds the bayonet in the Finn until he is dead, then pulls it out.
+			# He holds the bayonet in the Finn, then jerks it out (MC4: at the scene's pull-out moment;
+			# the Finn sinks to his knees and dies on his own).
 			_stop()
-			if not valid or not p.is_bayoneted:
+			if valid:
+				_face_towards(p.global_position, delta)
+			if not valid or not p.is_bayoneted or _bayonet_t >= BayonetDeathScene.PULL_OUT_AT:
 				_set_bayonet(BayonetPhase.RECOVER)
-			elif _bayonet_t > 6.0:
-				_set_bayonet(BayonetPhase.RECOVER) # (safety net)
 
 
 ## Host: would a thrust now run `p` through? Within reach in front of him, about the same height

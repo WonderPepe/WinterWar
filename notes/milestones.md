@@ -810,3 +810,13 @@ lists the F-1 grenade, which GR1 had left out there).
   blood. A stab during a bayonet charge / wind-up stops it. No sights, no ammo counter. Kills count as melee
   kills. Co-op: the knife in the body's right fist, the rifle on his back, a stab drives the fist forward.
   Details: `notes/weapons.md` "Puukko (MC3)". Next: MC4 (dramatic bayonet death) when the owner wants it.
+
+## MC4 – the dramatic bayonet death (2026-12-01)
+Plan + owner decisions: project doc `claude/plan-bayonet-death.md` (5 s, hands grab the rifle, look at
+his face, the picture drains to black, heartbeat + grunt recordings later, no skipping, no statistic).
+- A bayonet in you = a 5 s scene on your screen: the view snaps down to the rifle, both mittens grip his
+  barrel, the eyes climb to his face (breath steam), the battle fades and muffles, the HUD fades away; at
+  3.2 s he jerks it out, you sink to your knees, fall on your side, black – then the normal respawn.
+  No mouse look; nothing cuts it short (other damage is ignored, killing him changes nothing).
+  Co-op: the others see him sink onto his knees, then the death fall. Details: `notes/battle.md`
+  "Bayonet death scene (MC4)". Sounds: `bayonet_heartbeat.ogg` / `bayonet_grunt.ogg` – silent until added.

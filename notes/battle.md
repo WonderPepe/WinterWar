@@ -338,3 +338,31 @@ in as others die. Battle 2 briefing text rewritten by the owner. Edited in `reso
 - Sounds: the "Urraa!" shout and the stab are silent until the owner adds recordings.
 - Tests: `tools/test_bayonet.gd`; `tools/test_coop.gd` (a guest run through: synced both ways).
   Screenshots: `tools/shots_bayonet.gd [prefix]`.
+
+## Bayonet death scene (MC4, owner 2026-12-01)
+- Plan: project doc `claude/plan-bayonet-death.md`. `BayonetDeathScene` (`scripts/player/bayonet_death_scene.gd`,
+  Player child "BayonetDeath", made in `Player._ready`) runs on EVERY computer from the moment
+  `is_bayoneted` turns true (`t` = seconds since; −1 = none) until the respawn – nothing new is synced.
+  Times are constants: JOLT_END 0.3, LOOK_UP_START 1.5, `PULL_OUT_AT` 3.2 (Enemy's PIN → RECOVER uses it),
+  KNEES_END 4.2, LENGTH 5.0 (= `Player.bayonet_death_time`).
+- Own computer (`drives_camera()`): sets `head.rotation` (pitch, yaw offset from the body, roll) and
+  `head.position.y` every frame after Player._process (child runs later): down at `_belly_point()`
+  (0.65 m in front of him, 0.85 m up – not straight down, else the near sleeve end showed), up to
+  `_face_point()` (Soviet + 1.42 m), kneel (eye 0.9 m, sway), fall (eye 0.25, roll 1.25). `_end()` on the
+  respawn puts the head back (yaw 0). PlayerInput: mouse sensitivity 0 while active.
+- Hands: `WeaponController.get_hand_grips()` asks the scene first: from the gun's grips (captured with
+  the new `get_view_grips()`) to `_rifle_grips()` on the Soviet's barrel (`visual.muzzle` transform; palm
+  down, fingers wrapping) by 1.0 s; after the pull-out down to the wound, hidden from 3.55 s. The view
+  model is hidden from 0.6 s.
+- HUD: `bayonet_dark` alpha = `scene.darkness()` (0.3 → 0.65 → 1.0, black from 5 s until the respawn);
+  red edges off after the pull-out; `SCENE_HIDES` (crosshair, vitals, weapon / wave panels, prompts,
+  banners, warnings, hit marker, damage indicator) fade out in the first second, back after.
+- Sound: buses SFX + Ambience fade by −24 dB from 1.5 s to 5 s (restored on the respawn); heartbeat at the
+  start and grunt at the pull-out on Master from `assets/audio/recorded/bayonet_heartbeat.ogg` /
+  `bayonet_grunt.ogg` when they exist (owner's recordings later). Breath steam: `ImpactEffects.spawn_breath`
+  (smoke pool, slow and thin) from both mouths every 1.1 s until the pull-out.
+- `Player.take_damage` returns false while `is_bayoneted` (the scene can't be cut short).
+- Co-op body (`PlayerBody` BAYONETED): doubled over, hands on the wound (not on the rifle – kept simple),
+  sinks onto his knees between PULL_OUT_AT and KNEES_END, then the normal death fall.
+- Tests: `tools/test_bayonet_death.gd`; `test_bayonet.gd` / `test_coop.gd` now wait for the 5 s.
+  Screenshots: `tools/shots_bayonet_death.gd [prefix]`.

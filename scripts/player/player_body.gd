@@ -261,12 +261,16 @@ func _pose(delta: float) -> void:
 		lean = 0.05 + _speed * 0.04
 	if hands == Hands.BAYONETED:
 		# MC2: on the bayonet – knees giving way, doubled over the wound, head down.
-		hips_y = 0.8
-		lean = 0.5
-		t[B.THIGH_L] = _x(0.45)
-		t[B.SHIN_L] = _x(-0.7)
-		t[B.THIGH_R] = _x(0.25)
-		t[B.SHIN_R] = _x(-0.5)
+		# MC4: when the Soviet pulls the bayonet out he sinks onto his knees (then the death fall).
+		var kneel: float = 0.0
+		if _player.bayonet_death:
+			kneel = smoothstep(BayonetDeathScene.PULL_OUT_AT, BayonetDeathScene.KNEES_END, _player.bayonet_death.stage_time())
+		hips_y = lerpf(0.8, 0.5, kneel)
+		lean = lerpf(0.5, 0.35, kneel)
+		t[B.THIGH_L] = _x(lerpf(0.45, 1.45, kneel))
+		t[B.SHIN_L] = _x(lerpf(-0.7, -2.2, kneel))
+		t[B.THIGH_R] = _x(lerpf(0.25, 1.45, kneel))
+		t[B.SHIN_R] = _x(lerpf(-0.5, -2.2, kneel))
 	if hands == Hands.CLIMB:
 		# Hauling himself over the edge: chest forward on the parapet, one knee up.
 		lean = 0.55

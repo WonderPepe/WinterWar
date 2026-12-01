@@ -434,6 +434,22 @@ func spawn_smoke(pos: Vector3, direction: Vector3, big: bool = false, faint: boo
 	s.restart()
 
 
+## MC4: a puff of breath steam in the cold (a slow, thin, small cloud from the smoke pool).
+func spawn_breath(pos: Vector3, direction: Vector3) -> void:
+	var s := _smoke[_next_smoke]
+	_next_smoke = (_next_smoke + 1) % _smoke.size()
+	s.global_position = pos
+	s.direction = direction.normalized()
+	s.amount = 3
+	s.color = Color(1, 1, 1, 0.3)
+	var m := (s.mesh as PrimitiveMesh).material as StandardMaterial3D
+	m.albedo_color.a = 0.12
+	s.visible = true
+	s.initial_velocity_min = 0.25
+	s.initial_velocity_max = 0.5
+	s.restart()
+
+
 ## The sharp crack of a bullet passing close to this computer's player.
 func play_crack(pos: Vector3) -> void:
 	var a := _cracks[_next_crack]
