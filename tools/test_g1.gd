@@ -222,7 +222,8 @@ func run() -> void:
 	check(director.test_wave == 7 and director.waves_cleared == 6 and spawner.wave_number == 6,
 			"test mode: waves 1–6 count as held (cleared %d, spawner at %d)" % [director.waves_cleared, spawner.wave_number])
 	check(dusk7.battle == 7 and dusk7.look.title == "Dense fog", "test mode: the weather starts at battle 7's (%s)" % dusk7.look.title)
-	check(not hud.day_screen.is_open and hud.wave_banner.modulate.a < 0.01, "test mode: no day screen or banner for the skipped waves")
+	check(not hud.day_screen.is_open and (hud.wave_banner.modulate.a < 0.01 or hud.wave_banner.text == "BATTLE 7"),
+			"test mode: no day screen, no banner for the skipped waves (UX7: only 'BATTLE 7')")
 	check(hud.test_tag.visible, "test mode: HUD shows TEST MODE")
 	spawner.set_process(true)
 	await seconds(director.test_first_wave_delay + 0.5)

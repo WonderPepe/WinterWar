@@ -85,8 +85,8 @@ the game; the models are otherwise unchanged.
 
 ## Photographs (Creative Commons Attribution 4.0)
 - Wartime photographs from the Finnish Wartime Photograph Archive: **SA-kuva**
-  (https://sa-kuva.fi/), used under CC BY 4.0. Shown on the day screen between waves; made
-  smaller and greyscale for the game. Photos: 117623, 144607, 144612, a_4, a_8, a_123,
+  (https://sa-kuva.fi/), used under CC BY 4.0. Shown on the loading screen and the day screen
+  between battles; cropped a little at the edges, made smaller (1920 px) and greyscale for the game. Photos: 117623, 144607, 144612, a_4, a_8, a_123,
   a_125, a_126, a_129, a_511.
 - Main menu background: SA-kuva 144608 (same licence), cropped a little at the edges,
   greyscale, slightly more contrast and darker.

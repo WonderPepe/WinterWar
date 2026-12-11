@@ -76,7 +76,7 @@ func run() -> void:
 	await wait_for(func() -> bool: return waves.wave_number == 5, 3.0)
 	await seconds(0.3)
 	check(waves.wave_tanks == 1, "battle 5 brings 1 tank (synced wave_tanks)")
-	check(hud.banner_sub.text.contains("1 tank"), "HUD banner: '%s'" % hud.banner_sub.text.replace("\n", " / "))
+	check(not hud.banner_sub.text.contains("tank"), "banner without the enemy list (UX7): '%s'" % hud.banner_sub.text.replace("\n", " / "))
 	check(get_tree().get_nodes_in_group("tanks").is_empty(), "no tank yet right at the start of the battle")
 	var came: bool = await wait_for(func() -> bool: return get_tree().get_nodes_in_group("tanks").size() == 1, 6.0)
 	check(came, "the tank sets off after first_tank_delay")

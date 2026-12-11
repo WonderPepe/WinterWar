@@ -426,8 +426,9 @@ func run() -> void:
 	spawner._timer = 0.0
 	var hud: HUD = game.get_node("HUD")
 	await seconds(0.3)
-	check(hud.banner_sub.text.contains("1 officer") and hud.banner_sub.text.contains("2 machine-gun teams"),
-			"HUD tells what is coming: '%s'" % hud.banner_sub.text.replace("\n", " / "))
+	# UX7 (owner): the banner no longer lists the enemies.
+	check(not hud.banner_sub.text.contains("officer") and not hud.banner_sub.text.contains("machine-gun"),
+			"banner without the enemy list (UX7): '%s'" % hud.banner_sub.text.replace("\n", " / "))
 	t0 = Time.get_ticks_msec()
 	while spawner._left_to_spawn > 0 and Time.get_ticks_msec() - t0 < 10000:
 		await seconds(0.2)

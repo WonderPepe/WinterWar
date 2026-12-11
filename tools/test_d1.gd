@@ -101,7 +101,8 @@ func _ready() -> void:
 			"retry: totals back to the checkpoint – the lost try is dropped (kills %d, deaths %d)" % [p.kills, p.deaths])
 	check(director.match_time >= 300.0 and director.match_time < 310.0, "retry: the time goes on from the checkpoint (%.0f s)" % director.match_time)
 	check(not hud.test_tag.visible and director.get_difficulty_name() == "Easy", "retry: no TEST tag, still Easy")
-	check(not hud.day_screen.is_open and hud.wave_banner.modulate.a < 0.01, "retry: no day screen or banner for the battles already held")
+	check(not hud.day_screen.is_open and (hud.wave_banner.modulate.a < 0.01 or hud.wave_banner.text == "BATTLE 4"),
+			"retry: no day screen, no banner for the battles already held (UX7: only 'BATTLE 4')")
 	var dusk: DuskLight = game.get_node("Dusk")
 	check(dusk.battle == 4, "retry: the weather of battle 4")
 

@@ -839,3 +839,18 @@ a "Sound on/off" button (wind now; music or other sound later).
   quality (review UI4), dark panel (also in the pause menu). Buttons are opaque everywhere (review UI3).
 - Details: `notes/day-screen.md` "Main menu (UX5)". Next: owner's choice – UX1 (screen bugs), UX2 (battle
   won → briefing → next battle), … (plan doc).
+
+## UX7 – starting a new campaign or continuing (2026-12-11)
+Plan: project doc `claude/plan-ux7-into-battle.md`; owner-approved mockup (design canvas row "UX7").
+- Loading screen in the main menu's style: the battle's SA-kuva photo full screen (plain black and white,
+  still), on the left a gold line (NEW CAMPAIGN / CONTINUING YOUR RUN · BATTLE n OF 10), the date, the
+  weather, the owner's briefing, "Your run · n battles held · difficulty" when continuing; along the bottom
+  the owner's loading phrases above a thin bar, "ALARM! TO THE POSITIONS!" at the end. No marching
+  soldier, flag, percentage, falling snow or repeated title (owner). Replaces B1's small photo, B2's march
+  and P4's "briefing fades at the click".
+- START BATTLE n (styled like CONTINUE). Owner: single player waits for the click on the desktop too.
+  The start fades in from black; the "Battle n begins in" countdown now waits for it.
+- Battle banner at the top: "BATTLE n", the date, the special line; no enemy list (owner) – also for later
+  battles; shown when the player is in the trench for the battle, not when the attack begins. The top
+  block (battle n / 10, enemies, kills / deaths) waits while it is up (owner); the trench warning never waits.
+- The ten briefing photos are 1920 px now (owner; ~+1 MB web). Details: `notes/day-screen.md`.

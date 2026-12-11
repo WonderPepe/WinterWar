@@ -95,7 +95,12 @@ func _process(delta: float) -> void:
 		return
 	var others: bool = _others_reading()
 	waiting_for_readers = others and not hold and _phase == Phase.WAITING
-	if not ((hold or others) and _phase == Phase.WAITING):
+	# UX7: in single player the countdown before a battle waits while the loading screen is up (it
+	# waits there for the player's START; the briefing must not eat the "Battle n begins in" time).
+	# Co-op: as before (one player's loading screen never holds the battle for everyone).
+	var loading: bool = _phase == Phase.WAITING and NetworkManager.is_single_player() \
+			and get_tree().root.has_node("LoadingScreen")
+	if not ((hold or others or loading) and _phase == Phase.WAITING):
 		_timer -= delta
 	next_wave_seconds = ceili(maxf(_timer, 0.0)) if _phase == Phase.WAITING else 0
 	if _phase != Phase.WAITING:

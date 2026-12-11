@@ -7,6 +7,7 @@ extends CanvasLayer
 
 @export var damage_flash_time: float = 0.6
 @export var wave_banner_time: float = 2.5
+@export var start_banner_time: float = 5.0 ## UX7: "BATTLE n" + date at the start of a battle (the top block waits).
 @export var tank_hint_time: float = 14.0 ## Seconds the Molotov hint stays up in the first tank battle.
 @export var front_reports: FrontReports ## The day screen shows them one by one after each cleared wave.
 
@@ -18,6 +19,10 @@ var _banner_left: float = 0.0
 var _death_time: float = -1.0
 var _last_cleared: int = 0
 var _was_retaking: bool = false # L3: battle 6 – the players are retaking the trench
+var _announced: int = 0 ## UX7: the last battle whose "BATTLE n" banner was shown.
+var banner_date: Label ## UX7: the date under "BATTLE n" (FreeMono, made in code).
+## UX7: the top block's lines that wait while a banner is up (TrenchAlert never waits).
+const TOP_BLOCK: PackedStringArray = ["Wave", "Enemies", "NextWave", "Score", "TestTag"]
 
 @onready var crosshair: Crosshair = $Crosshair
 @onready var hit_marker: HitMarker = $HitMarker
@@ -69,7 +74,7 @@ var bayonet_dark: ColorRect ## MC2: the screen darkens while you die on a bayone
 const SCENE_HIDES: PackedStringArray = ["Crosshair", "Vitals", "WeaponPanel", "WavePanel", "InteractPrompt",
 		"GrenadeWarning", "HitMarker", "DamageIndicator"]
 ## ...and these (which fade themselves with `modulate`) are hidden at once with `self_modulate`.
-const SCENE_HIDES_NOW: PackedStringArray = ["WaveBanner", "WaveBannerSub", "ArtilleryWarning", "TankHint"]
+const SCENE_HIDES_NOW: PackedStringArray = ["WaveBanner", "WaveBannerSub", "WaveBannerDate", "ArtilleryWarning", "TankHint"]
 var _scene_hid: bool = false
 var _bayonet_sound_played: bool = false
 
@@ -91,6 +96,58 @@ func _ready() -> void:
 	wave_banner.modulate.a = 0.0
 	banner_sub.modulate.a = 0.0
 	death_screen.visible = false
+	_style_banner()
+
+
+## UX7: the banner sits at the top of the screen (above the crosshair) with a soft shadow instead of
+## the thick outline: "BATTLE n", the date typed under it, then the special line (if any).
+func _style_banner() -> void:
+	banner_date = Label.new()
+	banner_date.name = "WaveBannerDate"
+	banner_date.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_date.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner_date.add_theme_font_override("font", load("res://assets/fonts/FreeMonoBold.ttf"))
+	banner_date.add_theme_font_size_override("font_size", 18)
+	banner_date.add_theme_color_override("font_color", Color.WHITE)
+	banner_date.modulate.a = 0.0
+	add_child(banner_date)
+	move_child(banner_date, banner_sub.get_index())
+	var rows := [[wave_banner, 36.0, 108.0, 60], [banner_date, 108.0, 134.0, 18], [banner_sub, 142.0, 172.0, 20]]
+	for row: Array in rows:
+		var l := row[0] as Label
+		l.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		l.offset_left = -480.0
+		l.offset_right = 480.0
+		l.offset_top = row[1]
+		l.offset_bottom = row[2]
+		l.add_theme_font_size_override("font_size", row[3])
+		l.add_theme_constant_override("outline_size", 0)
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
+		l.add_theme_constant_override("shadow_offset_x", 0)
+		l.add_theme_constant_override("shadow_offset_y", 2)
+		l.add_theme_constant_override("shadow_outline_size", 10)
+	banner_sub.add_theme_color_override("font_color", Color("f1e6c8"))
+
+
+## The date of battle n ("" if there is none).
+func _battle_date(n: int) -> String:
+	var r: PackedStringArray = front_reports.get_report(n) if front_reports else PackedStringArray()
+	return r[0] if r.size() == 2 else ""
+
+
+## UX7: "BATTLE n" + date + the special line, when the player is (back) in the trench for battle n.
+func _announce(n: int, waves: WaveSpawner, total: int) -> void:
+	_announced = n
+	wave_banner.text = "BATTLE %d" % n
+	banner_date.text = _battle_date(n)
+	banner_sub.text = ""
+	if waves.retaking or waves.next_wave_is_retake():
+		banner_sub.text = "Retake the trench!"
+	elif n == 1 and total > 0:
+		banner_sub.text = "Hold the line through %d battles" % total
+	elif total > 0 and n == total:
+		banner_sub.text = "The last battle – hold on!"
+	_banner_left = start_banner_time
 
 
 func _process(delta: float) -> void:
@@ -323,25 +380,24 @@ func _update_waves(delta: float) -> void:
 	if waves.wave_number > _last_wave:
 		_last_wave = waves.wave_number
 		day_screen.close() # the day screen makes way for the new wave
-		wave_banner.text = "BATTLE %d" % _last_wave
-		banner_sub.text = ""
-		if waves.retaking:
-			banner_sub.text = "Retake the trench!"
-		elif _last_wave == 1 and total > 0:
-			banner_sub.text = "Hold the line through %d battles" % total
-		elif total > 0 and _last_wave == total:
-			banner_sub.text = "The last battle – hold on!"
-		# G2/T3: what is coming (only worth saying once officers, machine guns or tanks join in).
-		if waves.wave_officers > 0 or waves.wave_mg_teams > 0 or waves.wave_tanks > 0:
-			var comp: String = WaveData.describe(waves.wave_riflemen, waves.wave_officers, waves.wave_mg_teams, waves.wave_tanks)
-			banner_sub.text = comp if banner_sub.text == "" else banner_sub.text + "\n" + comp
-		_banner_left = wave_banner_time + (1.5 if banner_sub.text != "" else 0.0)
+		# (UX7, owner: the banner no longer lists the enemies; it was shown when the battle began.)
+		if _announced < _last_wave and not (_director and _director.is_over()):
+			_announce(_last_wave, waves, total) # (no countdown before it, e.g. a test that starts it at once)
 		if waves.wave_tanks > 0 and not _tank_hint_shown:
 			_show_tank_hint()
+	# UX7: announce battle n as soon as the player is in the trench for it (the start of the match
+	# after the loading screen, or when the between-battles briefing closes) – not when its attack begins.
+	var upcoming: int = waves.wave_number + (1 if waves.get_time_to_next_wave() > 0.0 else 0)
+	if upcoming > _announced and upcoming >= 1 and (total <= 0 or upcoming <= total) \
+			and not day_screen.is_open and not get_tree().root.has_node("LoadingScreen") \
+			and not (_director and (_director.is_over() or upcoming < _director.start_wave
+				or _director.waves_cleared < upcoming - 1)):
+		_announce(upcoming, waves, total)
 	# L3: the last Soviet in the trench is dead (owner's text, on two lines so it fits the banner).
 	if _was_retaking and not waves.retaking and waves.wave_number == _last_wave \
 			and not (_director and _director.is_over()):
 		wave_banner.text = "Trench Retaken!"
+		banner_date.text = ""
 		banner_sub.text = "Prepare for Counterattack!"
 		_banner_left = wave_banner_time + 1.5
 	_was_retaking = waves.retaking
@@ -354,6 +410,11 @@ func _update_waves(delta: float) -> void:
 	tank_hint.modulate.a = clampf(_tank_hint_left / 1.0, 0.0, 1.0) # fades out in the last second
 	wave_banner.modulate.a = clampf(_banner_left / 0.6, 0.0, 1.0) # fades out in the last 0.6 s
 	banner_sub.modulate.a = wave_banner.modulate.a
+	banner_date.modulate.a = wave_banner.modulate.a
+	# UX7 (owner): the top block (battle, enemies, kills / deaths) waits while a banner is up.
+	var top_a: float = 1.0 - wave_banner.modulate.a
+	for n in TOP_BLOCK:
+		($WavePanel.get_node(n) as CanvasItem).modulate.a = top_a
 
 
 ## Artillery: warning, then "stay in the trench" while it lasts (nothing shown when it ends).
@@ -404,6 +465,7 @@ func _update_day_screen() -> void:
 		if not _director.is_over() and cleared >= _director.start_wave:
 			# "BATTLE n COMPLETED" over the battlefield first; the day screen fades in after it.
 			wave_banner.text = "BATTLE %d COMPLETED" % cleared
+			banner_date.text = _battle_date(cleared)
 			banner_sub.text = ""
 			_banner_left = day_screen.intro_delay
 			day_screen.open(cleared, front_reports)

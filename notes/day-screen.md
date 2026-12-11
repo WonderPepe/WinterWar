@@ -1,3 +1,34 @@
+# Starting a battle (UX7, 2026-12-11)
+
+Plan: project doc `claude/plan-ux7-into-battle.md`; owner-approved mockup (design canvas, row "UX7").
+Owner decisions: the march (soldier, flag, percentage) goes – the owner's phrases stay above a thin bar;
+START BATTLE n styled like the menu's CONTINUE; plain black-and-white photo like the menu; desktop waits
+for the click too; the ten briefing photos at 1920 px; at the battle start no enemy list in the banner and
+the top block (battle n / 10, enemies, kills / deaths) waits until the banner is gone.
+- `LoadingScreen._build_briefing_layout()` (code; the benchmark keeps the old plain title / status / bar):
+  `Background` = the battle's photo (`FrontReports.get_photo`, cover, self_modulate 0.74), `Fade` + `BottomFade`
+  gradients, `Left` (Kicker – `kicker_text()`: NEW CAMPAIGN / CONTINUING YOUR RUN / TEST MODE / CO-OP ·
+  BATTLE n OF 10 –, Date, Weather (FreeMono), Rule, Briefing (owner's text), RunLine "Your run · n battles
+  held · difficulty" when continuing, StartButton), `LoadRow` (Status = phrase, `Line/Fill` = `_shown`,
+  Tip), `PhotoCredit`, `FadeBlack`. `Center` / `Title` / `ClickToStart` stay in the scene, hidden.
+- Single player ALWAYS waits (`_waiting_for_click`, tree paused, mouse visible); click / Space / Enter →
+  `start_now()` → black, fade 0.9 s (`START_FADE`) → removed. Co-op with a locked mouse: starts by itself
+  after `ARRIVE_HOLD` (as before). The phrases still take `MIN_MARCH` 4 s to reach 100 %.
+- `WaveSpawner`: in single player the WAITING countdown does not tick while a `LoadingScreen` is in the
+  tree (else the player arrived with ~1 s of "Battle 1 begins in" left). Co-op: not held (one player's
+  loading screen must never hold the battle for everyone – test_coop / test_net3_coop).
+- HUD: the banner sits at the top (WaveBanner 60 px, `WaveBannerDate` FreeMono 18 px made in code,
+  WaveBannerSub 20 px), soft shadow, no outline (`_style_banner()`). `_announce(n)` shows "BATTLE n" + date
+  + the special line ("Hold the line through 10 battles" / "Retake the trench!" / "The last battle – hold
+  on!") for `start_banner_time` 5 s as soon as the player is in the trench for battle n (match start after
+  the loading screen, or when the between-battles briefing closes) – not when the attack begins. No enemy
+  list any more (`WaveData.describe` is no longer used by the HUD). While any banner is up, the top block's
+  Wave / Enemies / NextWave / Score / TestTag have modulate 0; TrenchAlert never waits.
+- Photos `assets/photos/sa_kuva_*.jpg`: 1920 px (portrait a_8: 1920 tall), 1.5 % cropped at the edges,
+  greyscale, lossy WebP **0.75** on import (0.85 put the web build at 60.9 MB, over the README's 60 MB;
+  0.75: 59.6 MB); the day screen uses the same files (still with its old-print shader until UX2).
+- Tests `test_b1` (rewritten), `test_ux7`; screenshots `shots_ux7.gd`.
+
 # Main menu (UX5, 2026-12-11)
 
 Plan: project doc `claude/plan-ui-polish.md` (UX5); review `claude/review-ui-2026-12-11.md` (UI6–UI11);

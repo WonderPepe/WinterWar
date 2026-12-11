@@ -1,28 +1,27 @@
 class_name LoadingScreen
 extends CanvasLayer
-## Shown between the main menu and the battle, with a progress bar. Loading the battle takes a
-## moment (especially in a browser): the scene and its 3D models are read, the terrain and the
-## forest are built, and every effect is drawn once so the browser can prepare its shaders.
+## Shown between the main menu and the battle. Loading the battle takes a moment (especially in a
+## browser): the scene and its 3D models are read, the terrain and the forest are built, and every
+## effect is drawn once so the browser can prepare its shaders.
 ##
 ## Use: LoadingScreen.go(get_tree(), "res://scenes/game.tscn")
 ## This screen stays on top while the game starts underneath, and removes itself when ready.
-## In a browser the mouse can only be "locked" to the game after a click, so when loading is
-## done it asks for one click ("Click to start the battle") – that click locks the mouse and the
-## battle begins (no pause menu in between). On desktop the mouse is locked straight away.
 ##
-## B1: under the title it shows the briefing of the first battle (an old photo, the date, the
-## weather and the briefing text) from resources/front_reports.tres. Built in code, so the
-## scene file does not change. The benchmark (no click) shows no briefing.
-##
-## B2: the progress bar is replaced by a snowy marching path with a little soldier walking from
-## left to right (drawn by code, no image files), snow falling over the whole screen, and a
-## phrase for every stretch of the way ("Drafting recruits...", ...). At 100 % he stops and
-## the line turns red: "ALARM! TO THE POSITIONS!". The old ProgressBar still counts (hidden);
-## the path just reads it. The march lasts at least MIN_MARCH seconds so it can be seen.
+## UX7 (owner-approved mockup, 11 Dec 2026) – the battle's briefing in the main menu's style:
+## the battle's SA-kuva photo full screen (plain black and white, still), a dark fade on the left
+## and along the bottom; on the left a gold line ("NEW CAMPAIGN · BATTLE 1 OF 10" / "CONTINUING
+## YOUR RUN · …"), the date, the weather (typed), the owner's briefing text and, when continuing,
+## "Your run · n battles held · difficulty". Along the bottom the owner's loading phrases above a
+## thin bar that fills up; at the end "ALARM! TO THE POSITIONS!" and a cream START BATTLE n button.
+## Single player always waits for the player (click / Space / Enter – desktop too): he starts when
+## he has read the briefing; in a browser the same click locks the mouse. Co-op: as before (starts
+## by itself when the mouse is already locked). The start fades in from black. The benchmark (no
+## click) keeps the old plain layout: title, status line, bar, tip.
+## (Before UX7: B1 briefing beside a small photo, B2 marching soldier, P4 briefing faded at the click.)
 ##
 ## P4: in the web build (no threads) the battle's files are loaded one by one with a drawn frame
 ## in between (piecewise_loading()), instead of one long freeze that made browsers say "Page
-## unresponsive". When the battle is ready, the photo and briefing fade away.
+## unresponsive".
 
 const SCENE_PATH: String = "res://ui/loading_screen.tscn"
 const TIPS: Array[String] = [
@@ -35,13 +34,6 @@ const TIPS: Array[String] = [
 	"Soldiers kneel to fire, then rush forward. Shoot them while they kneel.",
 ]
 
-const PHOTO_BOX: Vector2 = Vector2(520, 300) ## Largest size of the briefing photo.
-const MIN_MARCH: float = 4.0 ## The march takes at least this many seconds (the real game only).
-const ARRIVE_HOLD: float = 0.7 ## He stands at the end this long before the battle starts (no click needed).
-const LOAD_SLICE: float = 0.04 ## P4: web build – seconds of loading work between two drawn frames.
-const BRIEFING_FADE: float = 0.6 ## P4: seconds for the photo and briefing to fade away.
-const MARCH_SIZE: Vector2 = Vector2(960, 96)
-const ALARM_TEXT: String = "ALARM! TO THE POSITIONS!"
 ## [from percent, text] – the owner's phrases; the last one that has been reached is shown.
 const PHRASES: Array = [
 	[0, "Drafting recruits..."],
@@ -63,30 +55,39 @@ const PHRASES: Array = [
 	[95, "Jamming enemy tanks with logs..."],
 	[98, "Cocking the Suomi submachine gun..."],
 ]
-const FLAKES: int = 40
+
+const MIN_MARCH: float = 4.0 ## The phrases take at least this many seconds to reach 100 % (the real game only).
+const ARRIVE_HOLD: float = 0.7 ## Co-op with the mouse locked: the bar stays full this long before the battle starts.
+const LOAD_SLICE: float = 0.04 ## P4: web build – seconds of loading work between two drawn frames.
+const START_FADE: float = 0.9 ## UX7: the battle fades in from black this long after START.
+const ALARM_TEXT: String = "ALARM! TO THE POSITIONS!"
+const ALARM_COLOR := Color(1.0, 0.29, 0.29)
+const GOLD := Color("e6c27a")
+const CREAM := Color("e8dcc0")
+const INK := Color("16130f")
+const MONO_FONT := "res://assets/fonts/FreeMonoBold.ttf"
 
 ## The scene to load next (set by go()).
 static var target_scene: String = "res://scenes/game.tscn"
-## Ask for a click at the end if the mouse isn't locked yet (not for the benchmark).
+## The battle's briefing + "START" at the end (not for the benchmark).
 static var click_to_start: bool = true
 
 var _target_value: float = 0.0
 var _waiting_for_click: bool = false
-var _march_on: bool = false ## The marching path is shown (the real game, not the benchmark).
+var _briefing_on: bool = false ## UX7: the briefing layout is shown (the real game, not the benchmark).
 var _elapsed: float = 0.0 ## Seconds since the screen opened.
-var _shown: float = 0.0 ## Progress 0..100 shown by the soldier (never ahead of the real loading).
-var march: Control
-var percent_label: Label
-var snow: Control
-var _flake_pos := PackedVector2Array()
-var _flake_size := PackedFloat32Array()
-var _flake_speed := PackedFloat32Array()
-var _flake_drift := PackedFloat32Array()
+var _shown: float = 0.0 ## Progress 0..100 shown (never ahead of the real loading nor of MIN_MARCH).
+var _starting: bool = false ## START was pressed: fading in to the battle.
+var line_fill: ColorRect ## UX7: the thin bar's filled part.
+var start_button: Button ## UX7: START BATTLE n (shown when ready, single player / click).
+var left_column: VBoxContainer ## UX7: kicker, date, weather, briefing, run line, START.
+var fade_black: ColorRect ## UX7: black over everything for the fade into the battle.
 
 @onready var bar: ProgressBar = $Root/Center/VBox/Bar
 @onready var status: Label = $Root/Center/VBox/Status
 @onready var tip: Label = $Root/Center/VBox/Tip
-@onready var background: Control = $Root/Background
+@onready var background: TextureRect = $Root/Background
+@onready var title: Label = $Root/Center/VBox/Title
 @onready var start_label: Label = $Root/Center/VBox/ClickToStart
 
 
@@ -103,8 +104,7 @@ func _ready() -> void:
 	layer = 60 # above the game's own screens (HUD, pause menu, shader warm-up)
 	tip.text = "Tip: " + TIPS.pick_random()
 	if click_to_start:
-		_add_briefing()
-		_add_march()
+		_build_briefing_layout()
 	bar.value = 0.0
 	start_label.visible = false
 	_run()
@@ -121,204 +121,224 @@ static func phrase_for(pct: float) -> String:
 	return text
 
 
-## Snow, the marching path and the percentage (all drawn by code).
-func _add_march() -> void:
-	_march_on = true
-	bar.visible = false # still counts, the soldier reads its value
-	var vbox: Control = tip.get_parent()
-	march = Control.new()
-	march.name = "MarchPath"
-	march.custom_minimum_size = MARCH_SIZE
-	march.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	march.draw.connect(_draw_march)
-	vbox.add_child(march)
-	vbox.move_child(march, bar.get_index())
-	percent_label = Label.new()
-	percent_label.name = "Percent"
-	percent_label.text = "0%"
-	percent_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	percent_label.add_theme_font_size_override("font_size", 24)
-	percent_label.add_theme_color_override("font_color", Color(0.64, 0.7, 0.74))
-	percent_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vbox.add_child(percent_label)
-	vbox.move_child(percent_label, bar.get_index())
-	# Falling snow over the whole screen, just above the background.
-	snow = Control.new()
-	snow.name = "Snow"
-	snow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	snow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	snow.draw.connect(_draw_snow)
-	background.get_parent().add_child(snow)
-	background.get_parent().move_child(snow, background.get_index() + 1)
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
-	for i in FLAKES:
-		_flake_pos.append(Vector2(rng.randf(), rng.randf())) # 0..1 of the screen
-		_flake_size.append(rng.randf_range(1.0, 3.0))
-		_flake_speed.append(rng.randf_range(0.06, 0.16)) # screen heights per second
-		_flake_drift.append(rng.randf_range(0.005, 0.02)) # screen widths per second
-	status.text = phrase_for(0.0)
-
-
-func _draw_snow() -> void:
-	var sz: Vector2 = snow.size
-	for i in _flake_pos.size():
-		snow.draw_circle(_flake_pos[i] * sz, _flake_size[i], Color(1, 1, 1, 0.6))
-
-
-## A rectangle of the soldier, moved by transform `t` (the soldier is drawn in a 50 × 100 box).
-func _soldier_rect(t: Transform2D, r: Rect2, col: Color) -> void:
-	var pts := PackedVector2Array([t * r.position, t * Vector2(r.end.x, r.position.y),
-			t * r.end, t * Vector2(r.position.x, r.end.y)])
-	march.draw_colored_polygon(pts, col)
-
-
-static func _turn_about(angle: float, pivot: Vector2) -> Transform2D:
-	return Transform2D(0.0, pivot) * Transform2D(angle, Vector2.ZERO) * Transform2D(0.0, -pivot)
-
-
-## The path with the soldier on it. Legs swing and the body bobs while he walks; at the end
-## he stands still.
-func _draw_march() -> void:
-	var w: float = march.size.x
-	var ground_y: float = march.size.y - 8.0
-	march.draw_rect(Rect2(0, ground_y, w, 4), Color(0.64, 0.7, 0.74))
-	# The goal: a post with a small pennant at the right end of the path.
-	march.draw_rect(Rect2(w - 22, ground_y - 46, 3, 46), Color(0.24, 0.2, 0.15))
-	march.draw_colored_polygon(PackedVector2Array([Vector2(w - 19, ground_y - 46),
-			Vector2(w - 5, ground_y - 41), Vector2(w - 19, ground_y - 34)]), Color(0.85, 0.9, 0.95))
-	var walking: bool = _shown < 99.9
-	var ph: float = _elapsed * TAU / 0.6 if walking else 0.0
-	var bob: float = -absf(sin(ph * 0.5)) * 3.0 if walking else 0.0
-	var lean: float = deg_to_rad(5.5 + 1.5 * sin(ph * 0.5)) if walking else 0.0
-	var x: float = 30.0 + (w - 90.0) * clampf(_shown, 0.0, 100.0) / 100.0
-	var k: float = 0.75
-	var base := Transform2D(Vector2(k, 0), Vector2(0, k), Vector2(x, ground_y + bob)) \
-			* Transform2D(0.0, Vector2(-25, -100))
-	var up: Transform2D = base * _turn_about(lean, Vector2(25, 58))
-	var leg_a: float = deg_to_rad(3.0 + 25.0 * cos(ph)) if walking else 0.0
-	var leg_col := Color("3a4146")
-	_soldier_rect(up, Rect2(-2, 22, 14, 30), Color("3e474d")) # backpack
-	_soldier_rect(base * _turn_about(leg_a, Vector2(16, 58)), Rect2(12, 58, 8, 42), leg_col)
-	_soldier_rect(base * _turn_about(-leg_a, Vector2(26, 58)), Rect2(22, 58, 8, 42), leg_col)
-	_soldier_rect(up, Rect2(10, 20, 28, 40), Color("5a656c")) # torso
-	var rifle: Transform2D = up * _turn_about(deg_to_rad(25.0), Vector2(23, 49))
-	_soldier_rect(rifle, Rect2(20, 25, 6, 48), Color("2e1d0c"))
-	_soldier_rect(rifle, Rect2(21, 13, 3, 15), Color("1c2124")) # barrel
-	var head := PackedVector2Array()
-	for i in 17:
-		var a: float = TAU * i / 16.0
-		head.append(up * (Vector2(25, 10) + Vector2(cos(a), sin(a)) * 10.0))
-	march.draw_colored_polygon(head, Color("d2b48c"))
-	var helmet := PackedVector2Array()
-	for i in 13: # a half circle on top of the head
-		var a: float = PI + PI * i / 12.0
-		helmet.append(up * (Vector2(25, 7) + Vector2(cos(a) * 12.0, sin(a) * 12.0)))
-	march.draw_colored_polygon(helmet, Color("4a5359"))
-
-
-## The briefing of the battle the match starts at (battle 1, the Test Mode battle, or D1 the
-## battle a retried / continued run goes on from).
-func _add_briefing() -> void:
-	var reports := load("res://resources/front_reports.tres") as FrontReports
-	if reports == null:
-		return
+## The battle the match starts at: battle 1, the Test Mode battle, or (D1) the battle a retried /
+## continued run goes on from.
+static func start_battle() -> int:
 	var start: int = MatchDirector.test_start_wave
 	if start <= 0 and RunSave.active:
 		start = RunSave.battle
-	var battle: int = clampi(start, 1, maxi(reports.dates.size(), 1))
-	var r: PackedStringArray = reports.get_report(battle)
-	if r.size() != 2:
-		return
-	var vbox: Control = tip.get_parent()
-	var row := HBoxContainer.new()
-	row.name = "Briefing"
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 28)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# The photo as an old print (same look as the day screen).
-	var tex: Texture2D = reports.get_photo(battle)
+	return maxi(start, 1)
+
+
+## The gold line above the date.
+static func kicker_text(battle: int, total: int) -> String:
+	var what: String = "NEW CAMPAIGN"
+	if NetworkManager.coop_battle:
+		what = "CO-OP"
+	elif MatchDirector.test_start_wave > 0:
+		what = "TEST MODE"
+	elif RunSave.active and battle > 1:
+		what = "CONTINUING YOUR RUN"
+	return "%s · BATTLE %d OF %d" % [what, battle, total]
+
+
+## UX7: photo, fades, the left column and the loading row along the bottom (all made in code; the
+## scene's Title / Center are not used, its Status / Bar / Tip move to the bottom row).
+func _build_briefing_layout() -> void:
+	_briefing_on = true
+	var root: Control = $Root
+	var reports := load("res://resources/front_reports.tres") as FrontReports
+	var total: int = reports.dates.size() if reports else 10
+	var battle: int = clampi(start_battle(), 1, maxi(total, 1))
+	var r: PackedStringArray = reports.get_report(battle) if reports else PackedStringArray()
+	# The battle's photo, full screen, still, plain black and white (a little darker, like the menu's).
+	var tex: Texture2D = reports.get_photo(battle) if reports else null
 	if tex:
-		var box := VBoxContainer.new()
-		box.add_theme_constant_override("separation", 4)
-		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var frame := PanelContainer.new()
-		var print_style := StyleBoxFlat.new()
-		print_style.bg_color = Color(0.88, 0.86, 0.8)
-		for side in ["left", "right", "top", "bottom"]:
-			print_style.set("content_margin_" + side, 8)
-		frame.add_theme_stylebox_override("panel", print_style)
-		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var pic := TextureRect.new()
-		pic.texture = tex
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_SCALE
-		var k: float = minf(PHOTO_BOX.x / tex.get_width(), PHOTO_BOX.y / tex.get_height())
-		pic.custom_minimum_size = (tex.get_size() * k).round()
-		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var mat := ShaderMaterial.new()
-		mat.shader = load("res://resources/shaders/old_photo.gdshader")
-		pic.material = mat
-		frame.add_child(pic)
-		box.add_child(frame)
-		var credit := Label.new()
-		credit.text = "Kuva: SA-kuva"
-		credit.add_theme_font_size_override("font_size", 13)
-		credit.add_theme_color_override("font_color", Color(0.7, 0.72, 0.76))
-		box.add_child(credit)
-		row.add_child(box)
-	# Date, weather, briefing.
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
-	col.custom_minimum_size = Vector2(430, 0)
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(_briefing_label(r[0], 32, Color(0.95, 0.92, 0.85)))
-	col.add_child(_briefing_label(reports.get_weather(battle), 18, Color(0.78, 0.84, 0.92)))
-	col.add_child(_briefing_label(r[1], 20, Color(0.92, 0.94, 0.97)))
-	row.add_child(col)
-	vbox.add_child(row)
-	vbox.move_child(row, 1) # right under the title
+		background.texture = tex
+		background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		background.self_modulate = Color(0.74, 0.74, 0.74)
+	var dark := Color(0.024, 0.031, 0.04)
+	_add_gradient(root, "Fade", [[0.0, Color(dark, 0.94)], [0.32, Color(dark, 0.82)], [0.6, Color(dark, 0.3)], [0.78, Color(dark, 0.05)]], Vector2(1, 0))
+	_add_gradient(root, "BottomFade", [[0.0, Color(dark, 0.0)], [0.58, Color(dark, 0.0)], [0.76, Color(dark, 0.6)], [1.0, Color(dark, 0.92)]], Vector2(0, 1))
+	($Root/Center as Control).visible = false
+	title.visible = false
+	# Left column (same place as the main menu's).
+	left_column = VBoxContainer.new()
+	left_column.name = "Left"
+	left_column.position = Vector2(72, 56)
+	left_column.custom_minimum_size = Vector2(470, 0)
+	left_column.add_theme_constant_override("separation", 0)
+	left_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(left_column)
+	if r.size() == 2:
+		_text(left_column, "Kicker", kicker_text(battle, total), 13, GOLD)
+		_gap(left_column, 8)
+		_text(left_column, "Date", r[0], 50)
+		_gap(left_column, 8)
+		var weather := _text(left_column, "Weather", reports.get_weather(battle), 15, Color(1, 1, 1, 0.9))
+		weather.add_theme_font_override("font", load(MONO_FONT))
+		_gap(left_column, 16)
+		var rule := ColorRect.new()
+		rule.name = "Rule"
+		rule.color = Color(CREAM, 0.35)
+		rule.custom_minimum_size = Vector2(470, 1)
+		rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		left_column.add_child(rule)
+		_gap(left_column, 14)
+		var text := _text(left_column, "Briefing", r[1], 18) # the owner's words, unchanged
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.custom_minimum_size = Vector2(470, 0)
+		text.add_theme_constant_override("line_spacing", 6)
+		if RunSave.active and battle > 1 and MatchDirector.test_start_wave <= 0 and not NetworkManager.coop_battle:
+			_gap(left_column, 14)
+			var held: int = battle - 1
+			var run := _text(left_column, "RunLine", "Your run · %d battle%s held · %s" % [held, "" if held == 1 else "s",
+					MainMenu.difficulty_name(RunSave.difficulty)], 14, Color(1, 1, 1, 0.8))
+			run.add_theme_font_override("font", load(MONO_FONT))
+	_gap(left_column, 26)
+	start_button = _start_button("START BATTLE %d" % battle)
+	start_button.visible = false
+	left_column.add_child(start_button)
+	# The loading row along the bottom: phrase, thin bar, tip.
+	var row := VBoxContainer.new()
+	row.name = "LoadRow"
+	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	row.offset_left = 72
+	row.offset_right = -72
+	row.offset_top = -96
+	row.offset_bottom = -26
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(row)
+	for n: Label in [status, tip]:
+		n.reparent(row, false)
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		n.add_theme_constant_override("outline_size", 0)
+		n.custom_minimum_size = Vector2.ZERO
+	status.add_theme_font_size_override("font_size", 16)
+	status.add_theme_color_override("font_color", Color.WHITE)
+	var track := ColorRect.new()
+	track.name = "Line"
+	track.color = Color(CREAM, 0.22)
+	track.custom_minimum_size = Vector2(0, 3)
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(track)
+	row.move_child(track, status.get_index() + 1)
+	line_fill = ColorRect.new()
+	line_fill.name = "Fill"
+	line_fill.color = CREAM
+	line_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line_fill.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	line_fill.anchor_right = 0.0
+	track.add_child(line_fill)
+	tip.add_theme_font_size_override("font_size", 13)
+	tip.add_theme_color_override("font_color", Color(1, 1, 1, 0.72))
+	bar.visible = false # still counts; the thin line shows `_shown`
+	var credit := _text(root, "PhotoCredit", "SA-Kuva", 12, Color(1, 1, 1, 0.8))
+	credit.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	credit.offset_left = -228
+	credit.offset_top = -40
+	credit.offset_right = -28
+	credit.offset_bottom = -20
+	status.text = phrase_for(0.0)
+	fade_black = ColorRect.new()
+	fade_black.name = "FadeBlack"
+	fade_black.color = Color.BLACK
+	fade_black.modulate.a = 0.0
+	fade_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade_black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(fade_black)
 
 
-func _briefing_label(text: String, size: int, color: Color) -> Label:
+func _add_gradient(parent: Control, n: String, stops: Array, dir: Vector2) -> void:
+	var g := Gradient.new()
+	var offs := PackedFloat32Array()
+	var cols := PackedColorArray()
+	for st: Array in stops:
+		offs.append(st[0])
+		cols.append(st[1])
+	g.offsets = offs
+	g.colors = cols
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill_from = Vector2.ZERO
+	t.fill_to = dir
+	t.width = 4 if dir.x == 0.0 else 256
+	t.height = 256 if dir.x == 0.0 else 4
+	var tr := TextureRect.new()
+	tr.name = n
+	tr.texture = t
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(tr)
+	parent.move_child(tr, background.get_index() + 1)
+
+
+func _text(parent: Node, n: String, text: String, size: int, color := Color.WHITE) -> Label:
 	var l := Label.new()
+	l.name = n
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_constant_override("outline_size", 0)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
 	return l
+
+
+func _gap(parent: Node, h: float) -> void:
+	var g := Control.new()
+	g.custom_minimum_size = Vector2(0, h)
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(g)
+
+
+## The cream button, like the main menu's CONTINUE: a name and a typed line under it.
+func _start_button(label: String) -> Button:
+	var b := Button.new()
+	b.name = "StartButton"
+	b.custom_minimum_size = Vector2(380, 78)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.focus_mode = Control.FOCUS_NONE # the whole screen takes the click / Space / Enter (_input)
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color("f4ead2") if st == "hover" else CREAM
+		box.set_corner_radius_all(2)
+		b.add_theme_stylebox_override(st, box)
+	var vb := VBoxContainer.new()
+	vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vb.offset_left = 24
+	vb.offset_right = -24
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb.add_theme_constant_override("separation", 0)
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(vb)
+	_text(vb, "Name", label, 26, INK)
+	var hint := _text(vb, "Line", "Click or press Space", 14, Color("4a4238"))
+	hint.add_theme_font_override("font", load(MONO_FONT))
+	return b
 
 
 func _process(delta: float) -> void:
 	# The bar glides towards the real progress instead of jumping.
 	bar.value = move_toward(bar.value, _target_value * 100.0, delta * 120.0)
 	_elapsed += delta
-	if _march_on:
+	if _briefing_on:
 		_update_march(delta)
-	if _waiting_for_click:
-		start_label.modulate.a = 0.65 + 0.35 * sin(Time.get_ticks_msec() / 250.0)
 
 
-## The soldier never gets ahead of the real loading, nor ahead of the minimum march time.
-func _update_march(delta: float) -> void:
+## The phrases and the line never get ahead of the real loading, nor of the minimum time.
+func _update_march(_delta: float) -> void:
 	_shown = minf(minf(bar.value, _elapsed / MIN_MARCH * 100.0), 100.0)
 	status.text = phrase_for(_shown)
-	status.add_theme_color_override("font_color", Color(1.0, 0.29, 0.29) if _shown >= 100.0 else Color(0.9, 0.93, 0.97))
-	percent_label.text = "%d%%" % int(_shown)
-	var sz: Vector2 = snow.size
-	for i in _flake_pos.size():
-		var p: Vector2 = _flake_pos[i]
-		p.y += _flake_speed[i] * delta
-		p.x += _flake_drift[i] * delta
-		if p.y > 1.02:
-			p = Vector2(randf(), -0.02)
-		if p.x > 1.0:
-			p.x -= 1.0
-		_flake_pos[i] = p
-	snow.queue_redraw()
-	march.queue_redraw()
+	status.add_theme_color_override("font_color", ALARM_COLOR if _shown >= 100.0 else Color.WHITE)
+	if line_fill:
+		line_fill.anchor_right = _shown / 100.0
+		line_fill.offset_right = 0.0
 
 
 ## The click (or Enter / Space) that starts the battle. Locking the mouse must happen inside
@@ -334,12 +354,26 @@ func _input(event: InputEvent) -> void:
 		start_now()
 
 
-## Leave the loading screen and start playing.
+## Leave the loading screen and start playing (UX7: the battle fades in from black).
 func start_now() -> void:
 	_waiting_for_click = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	get_tree().paused = false
-	queue_free()
+	_fade_into_battle()
+
+
+func _fade_into_battle() -> void:
+	if fade_black == null or _starting:
+		queue_free()
+		return
+	_starting = true
+	fade_black.modulate.a = 1.0
+	for c in ($Root as Control).get_children():
+		if c != fade_black:
+			(c as CanvasItem).visible = false
+	var tw := create_tween()
+	tw.tween_property(fade_black, "modulate:a", 0.0, START_FADE).set_ease(Tween.EASE_IN)
+	tw.tween_callback(queue_free)
 
 
 func _run() -> void:
@@ -390,27 +424,27 @@ func _run() -> void:
 	_step(1.0, "Ready")
 	bar.value = 100.0
 	await _frames(2)
-	if _march_on:
-		# Let the soldier arrive (at least MIN_MARCH s in all), then stand there a moment.
+	if _briefing_on:
+		# The phrases run to 100 % (at least MIN_MARCH s in all).
 		while _shown < 99.9:
 			await get_tree().process_frame
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or not click_to_start:
-			await get_tree().create_timer(ARRIVE_HOLD, true).timeout
-	if click_to_start and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		# Browser: one click is needed to lock the mouse. The battle waits (single player)
-		# and shows through the screen. Before B2 the status line and the full bar were hidden
-		# here (owner); now the soldier stands at the end with the red ALARM line above the prompt.
-		if not _march_on:
-			status.visible = false
-			bar.visible = false
-		start_label.visible = true
-		background.modulate.a = 0.55
-		_hide_briefing()
-		if NetworkManager.is_single_player():
+	var single: bool = NetworkManager.is_single_player()
+	if click_to_start and (single or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED):
+		# UX7: single player always waits for the player (he starts when he has read the briefing);
+		# a browser also needs this click to lock the mouse. The battle waits (paused) underneath.
+		if start_button:
+			start_button.visible = true
+		else:
+			start_label.visible = true
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		if single:
 			get_tree().paused = true
 		_waiting_for_click = true
 		return
-	queue_free()
+	if _briefing_on:
+		# Co-op with the mouse already locked: the full line a moment, then in.
+		await get_tree().create_timer(ARRIVE_HOLD, true).timeout
+	_fade_into_battle()
 
 
 ## P4: true in a browser build without threads (our web export). There "threaded" loading
@@ -457,19 +491,9 @@ func _load_in_pieces(path: String) -> void:
 			slice_start = Time.get_ticks_msec()
 
 
-## When the battle is ready, the photo and the briefing fade away (owner, P4): only the
-## march, the ALARM line and the click prompt stay over the battlefield.
-func _hide_briefing() -> void:
-	var row := tip.get_parent().get_node_or_null("Briefing") as Control
-	if row == null:
-		return
-	# Keep its place in the layout so nothing jumps: just make it invisible.
-	create_tween().tween_property(row, "modulate:a", 0.0, BRIEFING_FADE)
-
-
 func _step(value: float, text: String) -> void:
 	_target_value = maxf(_target_value, value)
-	if not _march_on: # (with the marching path the phrases are the status line)
+	if not _briefing_on: # (with the briefing layout the owner's phrases are the status line)
 		status.text = text
 
 

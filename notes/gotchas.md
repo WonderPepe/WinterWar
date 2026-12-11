@@ -148,3 +148,10 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - `test_airraid` "standing in the open where a bomb lands = dead" failed once in run_all (11 Dec 2026,
   UX5b – a menu-only change; the cloud machine was paused mid-run) and passed on 3 reruns. Rerun
   before hunting a bug.
+- (UX7) In the cloud's software GL (xvfb, 1080p) tweens and timers drift apart: a 0.9 s tween fade took
+  ~2 s of timer time. Screenshot scripts wait for the state (e.g. the LoadingScreen gone), not a fixed time.
+- `test_l3` "x = -40: a path along the trench floor from the rear spawn to the line (0 m, 0 points)" failed
+  once in run_all (11 Dec 2026, UX7 – no navigation change) and passed on 3 reruns: the navmesh map was
+  probably not synced yet. Rerun before hunting a bug.
+- (UX7) In single player `WaveSpawner` doesn't count down while a `LoadingScreen` exists – a test that starts the game
+  through `LoadingScreen.go()` must call `start_now()` (or set `_timer = 0`) before it expects a wave.

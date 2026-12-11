@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/sa_kuva_144612.jpg-c67944819d063f9e2ae9c88485
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
