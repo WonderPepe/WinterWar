@@ -359,6 +359,10 @@ func start_now() -> void:
 	_waiting_for_click = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	get_tree().paused = false
+	for p in get_tree().get_nodes_in_group("players"):
+		var pl := p as Player
+		if pl and pl.input and pl.input.is_multiplayer_authority():
+			pl.input.block_fire_until_release() # the START click must not fire the gun
 	_fade_into_battle()
 
 

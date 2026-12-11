@@ -49,6 +49,12 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## UX7: the click / key that started the battle on the loading screen must not shoot. (The game was
+## paused there, so _process never saw the mouse being freed and locked again.)
+func block_fire_until_release() -> void:
+	_block_fire_until_release = true
+
+
 func _process(_delta: float) -> void:
 	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if captured and not _was_captured:

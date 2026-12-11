@@ -42,6 +42,8 @@ func _ready() -> void:
 	Input.parse_input_event(space)
 	await seconds(0.1)
 	check(not get_tree().paused and ls._starting and ls.fade_black.modulate.a > 0.5, "Space starts: the picture fades in from black")
+	var me := get_tree().get_nodes_in_group("players")[0] as Player
+	check(me.input._block_fire_until_release, "the START click / key can't fire the gun (fire waits for the button to be let go)")
 	await seconds(LoadingScreen.START_FADE + 0.3)
 	check(get_tree().root.get_node_or_null("LoadingScreen") == null, "the loading screen is gone after the fade")
 	var game: Node = get_tree().current_scene

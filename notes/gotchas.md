@@ -153,5 +153,9 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - `test_l3` "x = -40: a path along the trench floor from the rear spawn to the line (0 m, 0 points)" failed
   once in run_all (11 Dec 2026, UX7 – no navigation change) and passed on 3 reruns: the navmesh map was
   probably not synced yet. Rerun before hunting a bug.
+- (UX7b) PlayerInput only notices "the mouse was locked again" in `_process`, which doesn't run while the
+  tree is paused. The loading screen pauses single player while it waits, so the START click went
+  straight into `fire`. Whatever unpauses with a click must call `PlayerInput.block_fire_until_release()`
+  (LoadingScreen.start_now() does).
 - (UX7) In single player `WaveSpawner` doesn't count down while a `LoadingScreen` exists – a test that starts the game
   through `LoadingScreen.go()` must call `start_now()` (or set `_timer = 0`) before it expects a wave.
