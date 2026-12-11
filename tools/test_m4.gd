@@ -26,11 +26,15 @@ func run() -> void:
 	get_tree().change_scene_to_file("res://ui/main_menu.tscn")
 	await seconds(0.3)
 	check(get_tree().current_scene.name == "MainMenu", "main menu is shown")
-	var vb := get_tree().current_scene.get_node("Center/VBox")
+	var menu: MainMenu = get_tree().current_scene
 	# NET1: on the desktop the co-op buttons work (in the browser they stay greyed out).
-	check(not vb.get_node("HostCoopButton").disabled and not vb.get_node("JoinCoopButton").disabled, "co-op buttons are on (desktop)")
+	check(not menu.host_button.disabled and not menu.join_button.disabled, "co-op buttons are on (desktop)")
 	check(get_tree().current_scene.get_node_or_null("CoopLobby") is CoopLobby, "the co-op lobby exists (hidden)")
-	vb.get_node("SinglePlayerButton").pressed.emit()
+	# UX5: New campaign → Start (a saved run on this computer: "Start anyway" – only replaced once battle 1 is held).
+	menu._open_new_campaign()
+	menu.new_start.pressed.emit()
+	if menu.confirm_panel.visible:
+		menu.confirm_start.pressed.emit()
 	await seconds(0.3)
 	var loading := get_tree().root.get_node_or_null("LoadingScreen")
 	check(loading != null and (loading.get_node("Root/Center/VBox/Bar") as ProgressBar) != null, "loading screen with a progress bar")

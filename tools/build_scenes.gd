@@ -1774,7 +1774,7 @@ func _flat(bg: Color, border := Color(0, 0, 0, 0), border_w := 0, radius := 3) -
 func _make_theme() -> Theme:
 	var t := Theme.new()
 	t.default_font_size = 20
-	t.set_stylebox("normal", "Button", _flat(Color(0.07, 0.09, 0.12, 0.78), Color(0.8, 0.86, 0.92, 0.45), 1))
+	t.set_stylebox("normal", "Button", _flat(Color(0.07, 0.09, 0.12, 1.0), Color(0.8, 0.86, 0.92, 0.45), 1))
 	t.set_stylebox("hover", "Button", _flat(Color(0.16, 0.2, 0.26, 0.92), Color(1, 1, 1, 0.9), 1))
 	t.set_stylebox("pressed", "Button", _flat(Color(0.25, 0.3, 0.37, 0.95), Color(1, 1, 1), 1))
 	t.set_stylebox("disabled", "Button", _flat(Color(0.07, 0.09, 0.12, 0.4), Color(0.6, 0.65, 0.7, 0.25), 1))
@@ -2233,161 +2233,9 @@ func _build_loading_screen(theme: Theme) -> Node:
 	return ls
 
 
+## UX5: the main menu has its own builder now (it can be run alone).
 func _build_main_menu(theme: Theme) -> Node:
-	var mm := Control.new()
-	mm.name = "MainMenu"
-	mm.set_script(load("res://scripts/ui/main_menu.gd"))
-	mm.theme = theme
-	_full_rect(mm)
-
-	var bg: TextureRect = _add(mm, TextureRect.new(), "Background")
-	_full_rect(bg)
-	var g := Gradient.new()
-	g.set_color(0, Color(0.13, 0.16, 0.21))
-	g.set_color(1, Color(0.6, 0.65, 0.72))
-	var gt := GradientTexture2D.new()
-	gt.gradient = g
-	gt.fill_from = Vector2(0, 0)
-	gt.fill_to = Vector2(0, 1)
-	gt.width = 4
-	gt.height = 128
-	bg.texture = gt
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_SCALE
-
-	# A dark forest edge on the horizon and snowy ground (simple 2D shapes).
-	var ground: ColorRect = _add(mm, ColorRect.new(), "Ground")
-	ground.color = Color(0.82, 0.86, 0.91)
-	ground.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	ground.offset_top = -150
-	var trees: Control = _add(mm, Control.new(), "TreeLine")
-	trees.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	trees.offset_top = -150
-	trees.offset_bottom = -150
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1939
-	var x := -20.0
-	while x < 2000.0:
-		var h := rng.randf_range(50, 130)
-		var w := h * rng.randf_range(0.32, 0.42)
-		var tree := Polygon2D.new()
-		tree.color = Color(0.1, 0.13, 0.16).lerp(Color(0.3, 0.35, 0.42), rng.randf() * 0.5)
-		tree.polygon = PackedVector2Array([Vector2(x - w, 4), Vector2(x, -h), Vector2(x + w, 4)])
-		_add(trees, tree, "Tree")
-		x += rng.randf_range(14, 40)
-
-	var snow: CPUParticles2D = _add(mm, CPUParticles2D.new(), "SnowFall")
-	snow.position = Vector2(960, -20)
-	snow.amount = 260
-	snow.lifetime = 14.0
-	snow.preprocess = 14.0
-	snow.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	snow.emission_rect_extents = Vector2(1100, 10)
-	snow.direction = Vector2(0.15, 1)
-	snow.spread = 12.0
-	snow.gravity = Vector2(4, 18)
-	snow.initial_velocity_min = 20.0
-	snow.initial_velocity_max = 45.0
-	snow.scale_amount_min = 1.5
-	snow.scale_amount_max = 3.5
-	snow.color = Color(1, 1, 1, 0.85)
-
-	var center: CenterContainer = _add(mm, CenterContainer.new(), "Center")
-	_full_rect(center)
-	center.offset_bottom = -120 # centre the menu in the sky, above the snowy ground
-	var vb: VBoxContainer = _add(center, VBoxContainer.new(), "VBox")
-	vb.add_theme_constant_override("separation", 9)
-	_label(vb, "Kicker", "TALVISOTA", 18, HORIZONTAL_ALIGNMENT_CENTER, Color(0.85, 0.9, 0.97))
-	_label(vb, "Title", "WINTER WAR: SUMMA", 64, HORIZONTAL_ALIGNMENT_CENTER)
-	_label(vb, "Subtitle", "Battle of Summa  ·  Mannerheim Line  ·  1939–40", 20, HORIZONTAL_ALIGNMENT_CENTER, Color(0.88, 0.91, 0.95))
-	var spacer: Control = _add(vb, Control.new(), "Spacer")
-	spacer.custom_minimum_size = Vector2(0, 14)
-	for b in [["ContinueButton", "Continue", "Go on with your saved run from the last battle you held"], # D1: hidden without a saved run
-			["SinglePlayerButton", "Single Player", ""],
-			["TestModeButton", "Test Mode", "Start at any battle (only shown in the Godot editor)"], ["HostCoopButton", "Host Co-op", "Open a co-op game on this computer for 2–4 soldiers"],
-			["JoinCoopButton", "Join Co-op", "Join a co-op game hosted on this or another computer"], ["SettingsButton", "Settings", ""],
-			["ControlsButton", "Controls", "Which key does what"], ["BenchmarkButton", "Benchmark", "A 60-second performance test"], ["CreditsButton", "Credits", ""],
-			["QuitButton", "Quit", ""]]:
-		var btn: Button = _add(vb, Button.new(), b[0])
-		btn.text = b[1]
-		btn.tooltip_text = b[2]
-		btn.custom_minimum_size = Vector2(340, 44)
-		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	# G1: difficulty for single player (saved in Settings).
-	var row: HBoxContainer = _add(vb, HBoxContainer.new(), "DifficultyRow")
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	_label(row, "Label", "Difficulty", 18, HORIZONTAL_ALIGNMENT_RIGHT, Color(0.92, 0.94, 0.97))
-	var opt: OptionButton = _add(row, OptionButton.new(), "DifficultyOption")
-	for n in ["Easy", "Normal", "Hard"]:
-		opt.add_item(n)
-	opt.select(1)
-	opt.custom_minimum_size = Vector2(200, 40)
-	opt.tooltip_text = "10 battles on every level.\nEasy: fewer riflemen, weaker enemy fire, the line breaks at 6 Soviets in the trench.\nNormal: 4 in the trench.\nHard: more soldiers, 3 in the trench, better enemy aim."
-	vb.move_child(row, vb.get_node("ContinueButton").get_index())
-	vb.get_node("ContinueButton").visible = false # D1: MainMenu shows it when a saved run exists
-	# NET1: off by default; MainMenu._setup_coop switches them on (not in the browser).
-	vb.get_node("HostCoopButton").disabled = true
-	vb.get_node("JoinCoopButton").disabled = true
-
-	var sm: Control = _add(mm, load("res://ui/settings_menu.tscn").instantiate(), "SettingsMenu")
-	sm.visible = false
-	var cp: Control = _add(mm, load("res://ui/controls_panel.tscn").instantiate(), "ControlsPanel")
-	cp.visible = false
-
-	# Credits: the text of CREDITS.md (the models' licence requires naming their authors).
-	var cc: CenterContainer = _add(mm, CenterContainer.new(), "Credits")
-	_full_rect(cc)
-	cc.visible = false
-	var panel: PanelContainer = _add(cc, PanelContainer.new(), "Panel")
-	var cvb: VBoxContainer = _add(panel, VBoxContainer.new(), "VBox")
-	cvb.add_theme_constant_override("separation", 14)
-	var credits_text: String = FileAccess.get_file_as_string("res://CREDITS.md").replace("# ", "").replace("#", "")
-	# The list is taller than the screen: it scrolls (mouse wheel / scroll bar), Back stays visible.
-	var scroll: ScrollContainer = _add(cvb, ScrollContainer.new(), "Scroll")
-	scroll.custom_minimum_size = Vector2(790, 540)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var cl := _label(scroll, "Text", credits_text.strip_edges(), 15, HORIZONTAL_ALIGNMENT_LEFT, Color(0.92, 0.94, 0.97))
-	cl.custom_minimum_size = Vector2(760, 0)
-	cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var back: Button = _add(cvb, Button.new(), "BackButton")
-	back.text = "Back"
-	back.custom_minimum_size = Vector2(200, 44)
-	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-
-	# Test mode panel: pick the wave the battle starts at (MatchDirector.test_start_wave).
-	var tc: CenterContainer = _add(mm, CenterContainer.new(), "TestMode")
-	_full_rect(tc)
-	tc.visible = false
-	var tpanel: PanelContainer = _add(tc, PanelContainer.new(), "Panel")
-	var tvb: VBoxContainer = _add(tpanel, VBoxContainer.new(), "VBox")
-	tvb.add_theme_constant_override("separation", 14)
-	_label(tvb, "Title", "TEST MODE", 32, HORIZONTAL_ALIGNMENT_CENTER)
-	var trow: HBoxContainer = _add(tvb, HBoxContainer.new(), "WaveRow")
-	trow.alignment = BoxContainer.ALIGNMENT_CENTER
-	trow.add_theme_constant_override("separation", 12)
-	_label(trow, "Label", "Start at battle", 18, HORIZONTAL_ALIGNMENT_RIGHT, Color(0.92, 0.94, 0.97))
-	var spin: SpinBox = _add(trow, SpinBox.new(), "WaveSpin")
-	spin.min_value = 1
-	spin.max_value = 10
-	spin.step = 1
-	spin.value = 1
-	spin.custom_minimum_size = Vector2(120, 40)
-	_label(tvb, "Info", "Difficulty: Normal", 15, HORIZONTAL_ALIGNMENT_CENTER, Color(0.8, 0.84, 0.9))
-	for tb in [["StartButton", "Start"], ["BackButton", "Back"]]:
-		var tbtn: Button = _add(tvb, Button.new(), tb[0])
-		tbtn.text = tb[1]
-		tbtn.custom_minimum_size = Vector2(240, 44)
-		tbtn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-
-	var ver := _label(mm, "Version", "Prototype", 14, HORIZONTAL_ALIGNMENT_RIGHT, Color(0.2, 0.24, 0.3))
-	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	ver.offset_left = -300
-	ver.offset_top = -34
-	ver.offset_right = -16
-	ver.offset_bottom = -10
-	ver.remove_theme_constant_override("outline_size")
-	return mm
+	return load("res://tools/build_main_menu.gd").build(theme)
 
 
 # ---------------------------------------------------------------- trench source (CSG) and baked version

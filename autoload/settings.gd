@@ -45,6 +45,7 @@ var show_breath: bool = true ## Breath vapour (yours and the soldiers').
 var show_blood: bool = true ## HR2: blood when a soldier is hit (spray + drops in the snow).
 var fullscreen: bool = false
 var difficulty: int = 1 ## 0 = Easy, 1 = Normal, 2 = Hard (resources/difficulty/).
+var menu_sound: bool = true ## UX5: the main menu's sound (wind, later music) – the Sound on/off button.
 
 
 func _ready() -> void:
@@ -150,6 +151,11 @@ func set_difficulty(value: int) -> void:
 	_save_and_apply()
 
 
+func set_menu_sound(value: bool) -> void:
+	menu_sound = value
+	_save_and_apply()
+
+
 func set_fullscreen(value: bool) -> void:
 	fullscreen = value
 	_save_and_apply()
@@ -166,6 +172,7 @@ func _save_and_apply() -> void:
 	cfg.set_value("graphics", "show_breath", show_breath)
 	cfg.set_value("graphics", "show_blood", show_blood)
 	cfg.set_value("game", "difficulty", difficulty)
+	cfg.set_value("audio", "menu_sound", menu_sound)
 	cfg.save(SAVE_PATH)
 	apply()
 
@@ -183,3 +190,4 @@ func _load() -> void:
 	show_breath = cfg.get_value("graphics", "show_breath", show_breath)
 	show_blood = cfg.get_value("graphics", "show_blood", show_blood)
 	difficulty = cfg.get_value("game", "difficulty", difficulty)
+	menu_sound = cfg.get_value("audio", "menu_sound", menu_sound)

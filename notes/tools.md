@@ -32,6 +32,8 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
 - `setup_project.gd` writes project settings + input map. `build_scenes.gd` generated the
   scenes/materials/weapon & enemy data. **It overwrites scenes** – once the owner edits scenes in the
   editor, edit the .tscn files (or the editor) instead of regenerating, unless he agrees.
+- `build_main_menu.gd` (UX5) builds only `ui/main_menu.tscn` and can be run alone (see
+  `notes/day-screen.md` "Main menu (UX5)"). `shots_ux5.gd`: screenshots of the menu and its panels.
 - `bake_csg.gd` bakes `levels/source/trench_csg.tscn` into `levels/baked/*.res`; then rebuild the
   level (`build_scenes.gd`) and run `bake_nav.gd`. `make_sounds.py` synthesizes placeholder sounds.
 - Run tests through `tools/run.gd` (see above): `test_m1.gd` … `test_m5.gd`,

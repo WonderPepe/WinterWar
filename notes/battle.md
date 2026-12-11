@@ -225,8 +225,8 @@ in as others die. Battle 2 briefing text rewritten by the owner. Edited in `reso
 - `EndScreen.prepare_again()` decides what the button starts (retry / new run / Test Mode stays
   Test Mode at the lost battle); `PlayAgainButton` keeps its node name, the text is set in `open()`.
 - Loading screen: the briefing of `RunSave.battle` when a run is active.
-- Main menu in the editor only: with Continue + Test Mode + Quit all visible the button list was
-  one row too tall for 720 p → the VBox separation drops to 3 in that case.
+- (Before UX5) Main menu in the editor only: with Continue + Test Mode + Quit all visible the button
+  list was one row too tall for 720 p. UX5's menu has 3 buttons + a row of links: no such problem.
 - Co-op later: totals are stored per peer id, but only "1" (the host) is stable between
   sessions, and `shots_fired` / `shots_hit` are what the HOST sees. Retry / New run buttons are
   single player only, as Play again was. Decide then how clients get their totals back.

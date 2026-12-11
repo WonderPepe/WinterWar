@@ -6,7 +6,10 @@ func _ready() -> void:
 	await get_tree().process_frame
 	get_tree().change_scene_to_file("res://ui/main_menu.tscn")
 	await get_tree().create_timer(0.5).timeout
-	get_tree().current_scene.get_node("Center/VBox/BenchmarkButton").pressed.emit()
+	# UX5: Benchmark is in Settings now.
+	var menu: MainMenu = get_tree().current_scene
+	menu.settings_button.pressed.emit()
+	menu.settings_menu.benchmark_button.pressed.emit()
 	for i in 100: # through the loading screen
 		await get_tree().create_timer(0.1).timeout
 		if get_tree().current_scene and get_tree().current_scene.name == "Benchmark":

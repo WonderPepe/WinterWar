@@ -143,7 +143,14 @@ you work on. Update this file and the right note at the end of every milestone.
   "BayonetDeath", runs on every computer from `is_bayoneted`): down to the rifle, hands on his barrel, up
   to his face, he pulls it out at 3.2 s, knees, fall, black; no mouse look, nothing cuts it short.
   Heartbeat / grunt recordings: owner later. Details `notes/battle.md`.
-  Next: owner's choice – online co-op ON0–ON5 (plan in Claude Docs, project doc
+  UX5 (plan `claude/plan-ui-polish.md`, review `claude/review-ui-2026-12-11.md`): new main menu – SA-kuva
+  144608 photo (baked grey/dark, slow zoom), menu on the left: big cream CONTINUE ("Battle n · date ·
+  difficulty") or NEW CAMPAIGN, Co-op panel (Host / Join), links; New campaign = 3 difficulty cards + "RUN
+  WILL BE LOST" question; Benchmark inside Settings (+ section headings, help follows the quality); Sound
+  on/off (wind, `Settings.menu_sound`). Built by `tools/build_main_menu.gd` (runs alone). Details
+  `notes/day-screen.md`.
+  Next: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
+  screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0
   review's list (project doc `claude/review-2026-11-12.md`: U3, U4, D6, P2, V5, …) or wreck cover /
   field cover (idea 0). See `notes/milestones.md`.
@@ -217,7 +224,7 @@ you work on. Update this file and the right note at the end of every milestone.
 - `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1), puukko (MC3)
 - `soldiers-effects-sound.md` – soldier mesh/poses, impact effects, audio buses, background sounds, bodies that stay (V10b) + baked body batches (V10c), Finnish soldier body for the other players (NET2b), hit information (HR1), wound reactions + blood (HR2), death falls (HR3) + settle / puffs / last cry (HR4)
 - `battle.md` – MatchDirector, assault, ammo/bandages, dusk, waves, suppression, officers, MGs, artillery, air raid (A1), saved run / retry / continue (D1), hand grenades (GR1) + throwing them back (GR2) + round a corner in the trench (GR3), trench countdown (TC1), bayonet charge (MC2) + death scene (MC4)
-- `day-screen.md` – battle briefings (B1), photos, day screen
+- `day-screen.md` – main menu (UX5), battle briefings (B1), photos, day screen
 - `tank-and-molotov.md` – T-26 tank (T1), Molotov cocktail (T2), tanks in the waves (T3), turret feel (T4), armour stops enemy fire (T5), climbing out of the trench (C1), tank tracks (V10b), running tracks + turning wheels (T6)
 - `gotchas.md` – full list of lessons learned
 - `tools.md` – helper tools and tests

@@ -44,7 +44,7 @@ func start_game() -> void:
 func menu_continue() -> Button:
 	var menu: Control = load("res://ui/main_menu.tscn").instantiate()
 	add_child(menu)
-	var b: Button = menu.get_node("Center/VBox/ContinueButton")
+	var b: Button = menu.get_node("Left/Buttons/ContinueButton")
 	remove_child(menu)
 	menu.queue_free()
 	return b
@@ -111,7 +111,8 @@ func _ready() -> void:
 	RunSave.totals = {}
 	RunSave.retries = 0
 	b = menu_continue()
-	check(b.visible and b.text == "Continue – Battle 4 (Easy)", "main menu: '%s'" % b.text)
+	var line: String = (b.get_node("VBox/Line") as Label).text # UX5: the typed line under CONTINUE
+	check(b.visible and line == "Battle 4 · 22 December 1939 · Easy", "main menu: Continue '%s'" % line)
 	check(RunSave.load_saved() and RunSave.battle == 4 and RunSave.retries == 1 and RunSave.difficulty == 0, "Continue reads the saved run")
 	await start_game()
 	await frames(3)

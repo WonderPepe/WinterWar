@@ -1,36 +1,64 @@
 class_name MainMenu
 extends Control
-## The first screen: start single player, or (later) host / join co-op.
+## The first screen (UX5): an SA-kuva photo with the menu on the left. One big cream button –
+## Continue (a saved run) or New campaign – then Co-op and the small links. New campaign opens a
+## panel with the difficulty cards; with a saved run it asks before the run is replaced.
+## Benchmark lives in Settings now. The scene is built by tools/build_main_menu.gd.
 
 const GAME_SCENE: String = "res://scenes/game.tscn"
 const BENCHMARK_SCENE: String = "res://scenes/benchmark.tscn"
+const DIFFICULTY_NAMES: PackedStringArray = ["Easy", "Normal", "Hard"]
+const ZOOM: float = 1.07 ## The photo slowly zooms to this size and back.
+const ZOOM_TIME: float = 40.0 ## Seconds for one way.
+const MENU_MUSIC: String = "menu_music" ## RecordedSounds name: if the owner adds one, it plays instead of the wind.
 
 ## Time the last "start" button was pressed (used by the benchmark to measure load time).
 static var start_pressed_msec: int = 0
 
-@onready var continue_button: Button = $Center/VBox/ContinueButton
-@onready var single_button: Button = $Center/VBox/SinglePlayerButton
-@onready var host_button: Button = $Center/VBox/HostCoopButton
-@onready var join_button: Button = $Center/VBox/JoinCoopButton
-@onready var quit_button: Button = $Center/VBox/QuitButton
-@onready var settings_button: Button = $Center/VBox/SettingsButton
-@onready var benchmark_button: Button = $Center/VBox/BenchmarkButton
-@onready var credits_button: Button = $Center/VBox/CreditsButton
-@onready var credits: Control = $Credits
-@onready var credits_back: Button = $Credits/Panel/VBox/BackButton
-@onready var credits_scroll: ScrollContainer = $Credits/Panel/VBox/Scroll
-@onready var menu_box: Control = $Center
-@onready var settings_menu: SettingsMenu = $SettingsMenu
-@onready var controls_button: Button = $Center/VBox/ControlsButton
-@onready var controls_panel: ControlsPanel = $ControlsPanel
-@onready var difficulty_option: OptionButton = $Center/VBox/DifficultyRow/DifficultyOption
+@onready var backdrop: TextureRect = $Backdrop
+@onready var continue_button: Button = $Left/Buttons/ContinueButton
+@onready var new_big_button: Button = $Left/Buttons/NewCampaignBig ## The big one (no saved run).
+@onready var new_button: Button = $Left/Buttons/NewCampaignButton ## The smaller one under Continue.
+@onready var coop_button: Button = $Left/Buttons/CoopButton
+@onready var settings_button: Button = $Left/Links/SettingsButton
+@onready var controls_button: Button = $Left/Links/ControlsButton
+@onready var credits_button: Button = $Left/Links/CreditsButton
+@onready var quit_button: Button = $Left/Links/QuitButton
+@onready var test_button: Button = $Left/Links/TestModeButton
+@onready var sound_button: Button = $SoundButton
 @onready var version_label: Label = $Version
-@onready var test_button: Button = $Center/VBox/TestModeButton
+@onready var menu_box: Control = $Left
+@onready var dim: ColorRect = $Dim
+@onready var new_panel: Control = $NewCampaign
+@onready var cards: Array[Button] = [$NewCampaign/Panel/VBox/Cards/EasyCard,
+		$NewCampaign/Panel/VBox/Cards/NormalCard, $NewCampaign/Panel/VBox/Cards/HardCard]
+@onready var new_start: Button = $NewCampaign/Panel/VBox/Buttons/StartButton
+@onready var new_back: Button = $NewCampaign/Panel/VBox/Buttons/BackButton
+@onready var confirm_panel: Control = $ConfirmNew
+@onready var confirm_message: Label = $ConfirmNew/Panel/VBox/Message
+@onready var confirm_keep: Button = $ConfirmNew/Panel/VBox/Buttons/KeepButton
+@onready var confirm_start: Button = $ConfirmNew/Panel/VBox/Buttons/StartAnywayButton
+@onready var coop_panel: Control = $CoopChoice
+@onready var host_button: Button = $CoopChoice/Panel/VBox/HostButton
+@onready var join_button: Button = $CoopChoice/Panel/VBox/JoinButton
+@onready var coop_info: Label = $CoopChoice/Panel/VBox/Info
+@onready var coop_back: Button = $CoopChoice/Panel/VBox/Buttons/BackButton
+@onready var settings_menu: SettingsMenu = $SettingsMenu
+@onready var controls_panel: ControlsPanel = $ControlsPanel
+@onready var credits: Control = $Credits
+@onready var credits_back: Button = $Credits/Panel/VBox/Buttons/BackButton
+@onready var credits_scroll: ScrollContainer = $Credits/Panel/VBox/Scroll
 @onready var test_panel: Control = $TestMode
 @onready var test_wave: SpinBox = $TestMode/Panel/VBox/WaveRow/WaveSpin
 @onready var test_info: Label = $TestMode/Panel/VBox/Info
-@onready var test_start: Button = $TestMode/Panel/VBox/StartButton
-@onready var test_back: Button = $TestMode/Panel/VBox/BackButton
+@onready var test_start: Button = $TestMode/Panel/VBox/Buttons/StartButton
+@onready var test_back: Button = $TestMode/Panel/VBox/Buttons/BackButton
+@onready var menu_sound: AudioStreamPlayer = $MenuSound
+
+var _saved: Dictionary = {} ## RunSave.peek(): the saved run, empty = none.
+var _open_panel: Control = null ## The panel that is open now (null = the menu itself).
+var _return_focus: Control = null ## Gets the focus back when the panel closes.
+var _zoom_tween: Tween
 
 
 func _ready() -> void:
@@ -39,93 +67,203 @@ func _ready() -> void:
 	quit_button.visible = not OS.has_feature("web") # a browser tab can't be "quit"
 	# The version number comes from Project Settings → Application → Config → Version.
 	version_label.text = "Prototype · v%s" % ProjectSettings.get_setting("application/config/version", "?")
-	single_button.pressed.connect(_on_single_player)
-	difficulty_option.select(clampi(Settings.difficulty, 0, difficulty_option.item_count - 1))
-	# D1: Continue is only there when a saved run exists; it names the battle and the run's difficulty.
-	var saved: Dictionary = RunSave.peek()
-	continue_button.visible = not saved.is_empty()
-	if continue_button.visible:
-		continue_button.text = "Continue – Battle %d (%s)" % [saved.battle,
-				difficulty_option.get_item_text(clampi(saved.difficulty, 0, difficulty_option.item_count - 1))]
+	_saved = RunSave.peek()
+	_show_saved_run()
 	continue_button.pressed.connect(_on_continue)
-	difficulty_option.item_selected.connect(Settings.set_difficulty)
-	benchmark_button.pressed.connect(_on_benchmark)
+	new_big_button.pressed.connect(_open_new_campaign)
+	new_button.pressed.connect(_open_new_campaign)
+	coop_button.pressed.connect(func() -> void: _open(coop_panel, coop_button, host_button))
 	settings_button.pressed.connect(func() -> void:
-		menu_box.visible = false
+		_open(settings_menu, settings_button, null)
 		settings_menu.open())
-	settings_menu.closed.connect(func() -> void:
-		menu_box.visible = true
-		settings_button.grab_focus())
-	settings_menu.visible = false
+	settings_menu.show_benchmark = true
+	settings_menu.benchmark_requested.connect(_on_benchmark)
+	settings_menu.closed.connect(_close_panel)
 	controls_button.pressed.connect(func() -> void:
-		menu_box.visible = false
+		_open(controls_panel, controls_button, null)
 		controls_panel.open())
-	controls_panel.closed.connect(func() -> void:
-		menu_box.visible = true
-		controls_button.grab_focus())
-	controls_panel.visible = false
+	controls_panel.closed.connect(_close_panel)
 	credits_button.pressed.connect(func() -> void:
-		menu_box.visible = false
-		credits.visible = true
-		credits_scroll.scroll_vertical = 0 # start at the top
-		credits_back.grab_focus())
-	credits_back.pressed.connect(_close_credits)
+		_open(credits, credits_button, credits_back)
+		credits_scroll.scroll_vertical = 0) # start at the top
+	credits_back.pressed.connect(_close_panel)
 	quit_button.pressed.connect(get_tree().quit)
+	# New campaign: the difficulty cards (saved in Settings, like the old dropdown), Start, Back.
+	for i in cards.size():
+		cards[i].pressed.connect(Settings.set_difficulty.bind(i))
+	new_start.pressed.connect(_on_new_start)
+	new_back.pressed.connect(_close_panel)
+	confirm_keep.pressed.connect(_open_new_campaign)
+	confirm_start.pressed.connect(_start_new_run)
+	coop_back.pressed.connect(_close_panel)
 	# Test mode: start the battle at any wave. Only when run from the Godot editor.
 	test_button.visible = OS.has_feature("editor")
-	test_panel.visible = false
 	test_wave.value = clampi(MatchDirector.test_start_wave, 1, int(test_wave.max_value))
 	test_button.pressed.connect(func() -> void:
-		menu_box.visible = false
-		test_info.text = "Difficulty: %s (change it in the main menu)" % difficulty_option.get_item_text(difficulty_option.selected)
-		test_panel.visible = true
-		test_start.grab_focus())
-	test_back.pressed.connect(func() -> void:
-		test_panel.visible = false
-		menu_box.visible = true
-		test_button.grab_focus())
+		test_info.text = "Difficulty: %s (New campaign → the cards)" % DIFFICULTY_NAMES[clampi(Settings.difficulty, 0, 2)]
+		_open(test_panel, test_button, test_start))
+	test_back.pressed.connect(_close_panel)
 	test_start.pressed.connect(_on_test_start)
-	if test_button.visible and continue_button.visible and quit_button.visible:
-		# Only in the editor: with both extra buttons the list is one row too tall for 720 p.
-		(single_button.get_parent() as VBoxContainer).add_theme_constant_override("separation", 3)
 	_setup_coop()
-	(continue_button if continue_button.visible else single_button).grab_focus()
+	_setup_sound()
+	_start_zoom()
+	(continue_button if continue_button.visible else new_big_button).grab_focus()
 	if NetworkManager.last_message != "":
 		# NET1: why the co-op game ended (e.g. the host left).
 		var note := Label.new()
+		note.name = "CoopEndNote"
 		note.text = NetworkManager.last_message
 		note.add_theme_color_override("font_color", Color(1.0, 0.8, 0.6))
-		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		(single_button.get_parent() as VBoxContainer).add_child(note)
+		note.add_theme_constant_override("outline_size", 0)
+		$Left.add_child(note)
 		NetworkManager.last_message = ""
 	_auto_coop.call_deferred()
 
 
-## NET1: Host / Join Co-op open the lobby. ENet needs real network sockets, which a web page
-## doesn't have, so in the browser both buttons stay off (co-op there needs WebRTC, later).
+## Continue + small New campaign with a saved run; otherwise only the big New campaign.
+func _show_saved_run() -> void:
+	var has_save: bool = not _saved.is_empty()
+	continue_button.visible = has_save
+	new_button.visible = has_save
+	new_big_button.visible = not has_save
+	if has_save:
+		var about := PackedStringArray() # date (if known) + difficulty
+		if battle_date(_saved.battle) != "":
+			about.append(battle_date(_saved.battle))
+		about.append(difficulty_name(_saved.difficulty))
+		(continue_button.get_node("VBox/Line") as Label).text = "Battle %d · %s" % [_saved.battle, " · ".join(about)]
+		confirm_message.text = "Start a new campaign? Your run at Battle %d (%s) will be lost." % [_saved.battle, ", ".join(about)]
+
+
+## The date of battle n from the briefings (resources/front_reports.tres), "" if there is none.
+static func battle_date(n: int) -> String:
+	var reports := load("res://resources/front_reports.tres") as FrontReports
+	var r: PackedStringArray = reports.get_report(n) if reports else PackedStringArray()
+	return r[0] if r.size() == 2 else ""
+
+
+static func difficulty_name(d: int) -> String:
+	return DIFFICULTY_NAMES[clampi(d, 0, DIFFICULTY_NAMES.size() - 1)]
+
+
+# ---------------------------------------------------------------- panels
+## Shows one panel over the dimmed menu; `back_to` gets the focus again when it closes.
+func _open(panel: Control, back_to: Control, focus: Control) -> void:
+	if _open_panel and _open_panel != panel:
+		_open_panel.visible = false
+	else:
+		_return_focus = back_to
+	_open_panel = panel
+	dim.visible = true
+	menu_box.visible = false
+	panel.visible = true
+	if focus:
+		focus.grab_focus()
+
+
+func _close_panel() -> void:
+	if _open_panel:
+		_open_panel.visible = false
+	_open_panel = null
+	dim.visible = false
+	menu_box.visible = true
+	if _return_focus and _return_focus.is_visible_in_tree():
+		_return_focus.grab_focus()
+
+
+func _open_new_campaign() -> void:
+	var d: int = clampi(Settings.difficulty, 0, cards.size() - 1)
+	cards[d].button_pressed = true
+	_open(new_panel, new_button if new_button.visible else new_big_button, new_start)
+
+
+## Start in the New campaign panel: ask first if a saved run would be replaced.
+func _on_new_start() -> void:
+	if not RunSave.peek().is_empty():
+		_open(confirm_panel, null, confirm_keep) # Keep my run = the safe choice has the focus
+		return
+	_start_new_run()
+
+
+## Esc (ui_cancel) closes the open panel (Settings and Controls close themselves).
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel") or _open_panel == null:
+		return
+	if _open_panel == settings_menu or _open_panel == controls_panel:
+		return
+	if _open_panel == confirm_panel:
+		_open_new_campaign()
+	else:
+		_close_panel()
+	get_viewport().set_input_as_handled()
+
+
+# ---------------------------------------------------------------- background and sound
+## The photo zooms in very slowly and back (a tween: Godot animates `scale` from code).
+func _start_zoom() -> void:
+	backdrop.pivot_offset = backdrop.size * 0.5
+	backdrop.resized.connect(func() -> void: backdrop.pivot_offset = backdrop.size * 0.5)
+	_zoom_tween = create_tween().set_loops()
+	_zoom_tween.tween_property(backdrop, "scale", Vector2.ONE * ZOOM, ZOOM_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_zoom_tween.tween_property(backdrop, "scale", Vector2.ONE, ZOOM_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## The menu sound: the owner's "menu_music" recording if there is one, else the game's wind.
+## A browser only lets sound start after the first click – it simply begins then.
+func _setup_sound() -> void:
+	var stream: AudioStream = RecordedSounds.pick(MENU_MUSIC)
+	if stream == null:
+		var wind: AudioStreamWAV = load("res://assets/audio/wind_loop.wav")
+		wind.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wind.loop_begin = 0
+		wind.loop_end = int(wind.get_length() * wind.mix_rate) # in samples
+		stream = wind
+	menu_sound.stream = stream
+	sound_button.pressed.connect(func() -> void:
+		Settings.set_menu_sound(not Settings.menu_sound)
+		_apply_sound())
+	_apply_sound()
+
+
+func _apply_sound() -> void:
+	sound_button.text = "Sound on" if Settings.menu_sound else "Sound off"
+	if Settings.menu_sound and not menu_sound.playing:
+		menu_sound.play()
+	elif not Settings.menu_sound:
+		menu_sound.stop()
+
+
+# ---------------------------------------------------------------- co-op
+## NET1: the co-op panel's Host / Join open the lobby. ENet needs real network sockets, which a
+## web page doesn't have, so in the browser both buttons stay off (co-op there needs WebRTC, later).
 func _setup_coop() -> void:
 	var lobby := CoopLobby.new()
 	lobby.name = "CoopLobby"
 	add_child(lobby)
 	lobby.closed.connect(func() -> void:
+		_open_panel = null
+		dim.visible = false
 		menu_box.visible = true
-		host_button.grab_focus())
+		coop_button.grab_focus())
 	if not NetworkManager.coop_available():
 		host_button.disabled = true
 		join_button.disabled = true
 		host_button.tooltip_text = "Co-op in the browser comes later. The desktop version can host."
 		join_button.tooltip_text = host_button.tooltip_text
 		return
-	host_button.disabled = false
-	join_button.disabled = false
-	host_button.tooltip_text = "Open a co-op game on this computer for 2–4 soldiers"
-	join_button.tooltip_text = "Join a co-op game hosted on this or another computer"
+	coop_info.text = "2–4 soldiers hold the line together, on this computer or over the local network."
 	host_button.pressed.connect(func() -> void:
-		menu_box.visible = false
+		_hide_for_lobby()
 		lobby.open_host())
 	join_button.pressed.connect(func() -> void:
-		menu_box.visible = false
+		_hide_for_lobby()
 		lobby.open_join())
+
+
+func _hide_for_lobby() -> void:
+	coop_panel.visible = false
+	menu_box.visible = false
+	dim.visible = true
 
 
 ## Launch options for testing two copies on one PC (Godot: Debug → Customize Run Instances):
@@ -156,14 +294,14 @@ func _auto_coop() -> void:
 			wave = int(a.get_slice("=", 1))
 	var lobby := get_node("CoopLobby") as CoopLobby
 	if host:
-		menu_box.visible = false
+		_hide_for_lobby()
 		lobby.open_host()
 		while is_inside_tree() and NetworkManager.is_coop() and NetworkManager.lobby_peers.size() < 2:
 			await get_tree().process_frame
 		if is_inside_tree() and NetworkManager.is_coop():
 			NetworkManager.begin_battle(wave)
 	elif join_address != "":
-		menu_box.visible = false
+		_hide_for_lobby()
 		lobby.open_join(join_address)
 		# The host's window may start a moment later: try again every second until connected.
 		while is_inside_tree() and lobby.visible:
@@ -175,10 +313,13 @@ func _auto_coop() -> void:
 				break
 
 
+# ---------------------------------------------------------------- starting
 ## D1: go on with the saved run, from the battle after the last one held.
 func _on_continue() -> void:
 	if not RunSave.load_saved():
-		continue_button.visible = false # the file has gone meanwhile
+		_saved = {} # the file has gone meanwhile
+		_show_saved_run()
+		new_big_button.grab_focus()
 		return
 	MatchDirector.test_start_wave = 0
 	start_pressed_msec = Time.get_ticks_msec()
@@ -186,13 +327,14 @@ func _on_continue() -> void:
 	LoadingScreen.go(get_tree(), GAME_SCENE)
 
 
-## A new run from battle 1 (an older saved run is only replaced once battle 1 is held).
-func _on_single_player() -> void:
+## A new run from battle 1 with the difficulty of the chosen card (an older saved run is only
+## replaced once battle 1 is held).
+func _start_new_run() -> void:
 	MatchDirector.test_start_wave = 0
 	RunSave.start_new(Settings.difficulty)
 	start_pressed_msec = Time.get_ticks_msec()
 	NetworkManager.start_single_player()
-	LoadingScreen.go(get_tree(), GAME_SCENE) # with a progress bar
+	LoadingScreen.go(get_tree(), GAME_SCENE) # with the briefing and the marching soldier
 
 
 func _on_test_start() -> void:
@@ -203,22 +345,10 @@ func _on_test_start() -> void:
 	LoadingScreen.go(get_tree(), GAME_SCENE)
 
 
+## Settings → Run benchmark.
 func _on_benchmark() -> void:
 	MatchDirector.test_start_wave = 0
 	RunSave.active = false
 	start_pressed_msec = Time.get_ticks_msec()
 	NetworkManager.start_single_player()
 	LoadingScreen.go(get_tree(), BENCHMARK_SCENE, false) # the benchmark runs on its own
-
-
-func _close_credits() -> void:
-	credits.visible = false
-	menu_box.visible = true
-	credits_button.grab_focus()
-
-
-## Esc (ui_cancel) closes the credits too.
-func _unhandled_input(event: InputEvent) -> void:
-	if credits.visible and event.is_action_pressed("ui_cancel"):
-		_close_credits()
-		get_viewport().set_input_as_handled()

@@ -138,3 +138,7 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   materials and ui files with noise. Don't run it: write / edit the .tscn and .tres files by hand (MC2 and
   MC3 did), keep the builder functions in step for documentation. MC3 ran it once to write
   `puukko_viewmodel.tscn` + `puukko.tres`, then `git checkout` everything else it touched.
+- (UX5) The main menu has its own builder, `tools/build_main_menu.gd`, which DOES run alone under
+  `--script` (it only writes `ui/main_menu.tscn`). The Credits panel text is copied from CREDITS.md at
+  build time. `RunSave.clear()` only removes a file the run itself wrote – tests that need "no saved
+  run" back up `user://run.cfg`, delete it, and put it back (test_d1, test_ux5, shots_ux5).

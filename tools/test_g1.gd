@@ -65,8 +65,8 @@ func spawn_enemy(pos: Vector3) -> Enemy:
 func run() -> void:
 	# --- Main menu: difficulty choice ---
 	var menu: Control = load("res://ui/main_menu.tscn").instantiate()
-	var opt := menu.get_node_or_null("Center/VBox/DifficultyRow/DifficultyOption") as OptionButton
-	check(opt != null and opt.item_count == 3, "main menu: Easy / Normal / Hard")
+	var cards := menu.get_node_or_null("NewCampaign/Panel/VBox/Cards")
+	check(cards != null and cards.get_child_count() == 3, "main menu: New campaign has Easy / Normal / Hard (UX5)")
 	menu.free()
 
 	Settings.difficulty = 1

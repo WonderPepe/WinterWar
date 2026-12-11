@@ -1,3 +1,37 @@
+# Main menu (UX5, 2026-12-11)
+
+Plan: project doc `claude/plan-ui-polish.md` (UX5); review `claude/review-ui-2026-12-11.md` (UI6–UI11);
+owner-approved mockup (Claude design canvas "Winter War: Summa – main menu (UX5)").
+- **Built by `tools/build_main_menu.gd`** (runs alone: `godot --headless --path . --script
+  tools/build_main_menu.gd`; `build_scenes.gd` calls its `build()`). Once the owner edits
+  `ui/main_menu.tscn` in the editor, edit the .tscn instead. The Credits text is copied from
+  CREDITS.md when the menu is built – rebuild after a CREDITS change.
+- Look: `assets/photos/menu_sa_kuva_144608.jpg` (SA-kuva 144608, cropped, greyscale, contrast 1.1 and
+  brightness 0.72 BAKED in – no shader; lossy WebP 0.85 on import), `Fade` (gradient, dark on the left)
+  and `Vignette` (radial gradient), a 40 s tween zoom to 1.07 and back. No sepia, grain, flicker or
+  snow (owner). White Open Sans SemiBold (Godot's default font), no outline; FreeMonoBold for the
+  typed line under the big button. Cream `#e8dcc0` = the one main button; panels `#101317` with a
+  thin cream border; gold `#e6c27a` focus ring / Settings headings.
+- Left column (`Left`): title "WINTER WAR" / "SUMMA", rule, subtitle, `Buttons`: `ContinueButton` (big,
+  only with a saved run: "Battle n · date · difficulty", date from `front_reports.tres`) +
+  `NewCampaignButton`, or `NewCampaignBig` alone without a save; `CoopButton`; `Links`: Settings ·
+  Controls · Credits · Quit (not on the web) · Test Mode (editor only). Corners: `Version`,
+  `PhotoCredit` "SA-Kuva", `SoundButton`.
+- Panels (one at a time over `Dim`, `MainMenu._open()` / `_close_panel()`, Esc closes, focus returns):
+  `NewCampaign` (3 toggle cards, ButtonGroup; a card sets `Settings.difficulty`; Start), `ConfirmNew`
+  ("RUN WILL BE LOST" – only when `RunSave.peek()` has a run; Keep my run = focus, back to the cards;
+  Start anyway), `CoopChoice` (Host / Join → `CoopLobby` as before; disabled in the browser), the
+  old `SettingsMenu`, `ControlsPanel`, `Credits`, `TestMode`.
+- Settings (also in the pause menu): gold section rows GRAPHICS / CONTROLS / SOUND / GAME (3 grid
+  cells each, made in code), `Note` = help of the CHOSEN quality (`QUALITY_HELP`), dark panel style,
+  `BottomRow`: **Run benchmark** (only when `show_benchmark`, the main menu sets it →
+  `benchmark_requested`) + Back.
+- Menu sound: `MenuSound` (Ambience bus, −10 dB) plays `RecordedSounds "menu_music"` if the owner adds
+  one, else `wind_loop.wav`; `Settings.menu_sound` (settings.cfg `[audio] menu_sound`) remembered by the
+  Sound on/off button. Browsers start it after the first click.
+- Theme: the normal Button style is opaque now (was 78 %; review UI3).
+- Test `test_ux5.gd`; screenshots `shots_ux5.gd` (both put a saved run of yours back).
+
 # Battle briefings (B1) and the day screen
 
 **B1 (2026-11-08, owner):** the ten battles have REAL DATES now (30 Nov, 17 Dec, 19 Dec, 22 Dec 1939,

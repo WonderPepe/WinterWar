@@ -4,6 +4,27 @@ extends Control
 ## Changes are applied and saved immediately (see the Settings autoload).
 
 signal closed
+## UX5: "Run benchmark" was pressed (only shown when `show_benchmark` is on – the main menu).
+signal benchmark_requested
+
+## UX5: what each quality level does (the line under the settings; Low / Medium / High).
+const QUALITY_HELP: PackedStringArray = [
+	"Low: no shadows, shorter view, less snow – best for older laptops and browsers.",
+	"Medium: shadows close by, a longer view and more snow.",
+	"High: shadows, the longest view and full snow – for a good graphics card.",
+]
+## UX5: gold section headings, put in front of these rows of the grid.
+const SECTIONS: Array = [["QualityLabel", "GRAPHICS"], ["SensitivityLabel", "CONTROLS"],
+		["VolumeLabel", "SOUND"], ["BreathLabel", "GAME"]]
+const HEADING_COLOR := Color(0.9, 0.76, 0.48)
+
+## UX5: the main menu shows "Run benchmark" here; the pause menu doesn't.
+var show_benchmark: bool = false:
+	set(value):
+		show_benchmark = value
+		if benchmark_button:
+			benchmark_button.visible = value
+var benchmark_button: Button
 
 @onready var quality: OptionButton = $Panel/VBox/Grid/Quality
 @onready var resolution: OptionButton = $Panel/VBox/Grid/Resolution
@@ -18,6 +39,8 @@ signal closed
 @onready var blood: CheckButton = $Panel/VBox/Grid/Blood
 @onready var fullscreen: CheckButton = $Panel/VBox/Grid/Fullscreen
 @onready var back: Button = $Panel/VBox/BackButton
+@onready var grid: GridContainer = $Panel/VBox/Grid
+@onready var note: Label = $Panel/VBox/Note
 
 
 func _ready() -> void:
@@ -43,6 +66,20 @@ func _ready() -> void:
 	blood.toggled.connect(Settings.set_show_blood)
 	fullscreen.toggled.connect(Settings.set_fullscreen)
 	back.pressed.connect(close)
+	_add_sections()
+	# UX5: the same dark panel as the main menu's (also in the pause menu).
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("101317")
+	box.border_color = Color(Color("e8dcc0"), 0.25)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(2)
+	box.content_margin_left = 36
+	box.content_margin_right = 36
+	box.content_margin_top = 22
+	box.content_margin_bottom = 22
+	($Panel as PanelContainer).add_theme_stylebox_override("panel", box)
+	_add_benchmark_button()
+	quality.item_selected.connect(func(_i: int) -> void: _refresh_labels())
 	visibility_changed.connect(_on_visibility_changed)
 	_on_visibility_changed()
 
@@ -85,3 +122,48 @@ func _refresh_labels() -> void:
 	sensitivity_value.text = "%.2f×" % sensitivity.value
 	volume_value.text = "%d %%" % int(volume.value)
 	ambience_value.text = "%d %%" % int(ambience.value)
+	note.text = QUALITY_HELP[clampi(quality.selected, 0, QUALITY_HELP.size() - 1)]
+
+
+## UX5: a gold heading row (heading + two empty cells, the grid has 3 columns) before each group.
+func _add_sections() -> void:
+	grid.add_theme_constant_override("v_separation", 8)
+	for sec: Array in SECTIONS:
+		var first: Node = grid.get_node_or_null(sec[0] as String)
+		if first == null:
+			continue
+		var at: int = first.get_index()
+		var head := Label.new()
+		head.name = "Section" + (sec[1] as String).capitalize()
+		head.text = sec[1]
+		head.add_theme_font_size_override("font_size", 13)
+		head.add_theme_color_override("font_color", HEADING_COLOR)
+		head.add_theme_constant_override("outline_size", 0)
+		head.custom_minimum_size = Vector2(0, 26)
+		head.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		var cells: Array[Control] = [head, Control.new(), Control.new()]
+		for i in cells.size():
+			grid.add_child(cells[i])
+			grid.move_child(cells[i], at + i)
+
+
+## UX5: Benchmark moved here from the main menu – a button left of Back.
+func _add_benchmark_button() -> void:
+	var vbox: VBoxContainer = back.get_parent()
+	var row := HBoxContainer.new()
+	row.name = "BottomRow"
+	row.add_theme_constant_override("separation", 16)
+	vbox.add_child(row)
+	vbox.move_child(row, back.get_index())
+	benchmark_button = Button.new()
+	benchmark_button.name = "BenchmarkButton"
+	benchmark_button.text = "Run benchmark"
+	benchmark_button.tooltip_text = "A 60-second performance test: how fast the game runs on this computer"
+	benchmark_button.custom_minimum_size = Vector2(220, 44)
+	benchmark_button.visible = show_benchmark
+	benchmark_button.pressed.connect(benchmark_requested.emit)
+	row.add_child(benchmark_button)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(gap)
+	back.reparent(row)

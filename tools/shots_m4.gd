@@ -18,7 +18,7 @@ func run() -> void:
 	get_tree().change_scene_to_file("res://ui/main_menu.tscn")
 	await wait(30)
 	await snap("m4_1_main_menu.png")
-	get_tree().current_scene.get_node("Center/VBox/SinglePlayerButton").pressed.emit()
+	get_tree().current_scene._start_new_run() # UX5: New campaign → Start
 	for i in 100: # through the loading screen
 		await get_tree().create_timer(0.1).timeout
 		if get_tree().current_scene and get_tree().current_scene.name == "Game" and get_tree().root.get_node_or_null("LoadingScreen") == null:

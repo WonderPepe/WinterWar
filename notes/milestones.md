@@ -820,3 +820,22 @@ his face, the picture drains to black, heartbeat + grunt recordings later, no sk
   No mouse look; nothing cuts it short (other damage is ignored, killing him changes nothing).
   Co-op: the others see him sink onto his knees, then the death fall. Details: `notes/battle.md`
   "Bayonet death scene (MC4)". Sounds: `bayonet_heartbeat.ogg` / `bayonet_grunt.ogg` – silent until added.
+
+## UX5 – the new main menu (2026-12-11)
+From the UI/UX review (project doc `claude/review-ui-2026-12-11.md`, items UI6–UI11) and the plan
+`claude/plan-ui-polish.md` (UX1–UX6; the owner chose UX5 first). Owner-approved mockup on a Claude design
+canvas. Owner decisions: open-field photo SA-kuva 144608, plain black and white (no sepia), no grain /
+flicker / falling snow, no "TALVISOTA" line (it means the same as Winter War), credit "SA-Kuva", white text
+in the game's own font (Open Sans SemiBold; FreeMonoBold for the typed date line), dark panels everywhere,
+a "Sound on/off" button (wind now; music or other sound later).
+- Menu on the left: CONTINUE (big, cream – "Battle 4 · 22 December 1939 · Normal") or, without a saved run,
+  a big NEW CAMPAIGN; then New campaign, Co-op, and Settings · Controls · Credits · Quit links.
+- New campaign: three difficulty cards (Easy: "Fewer riflemen in every attack. Officers, machine guns and
+  barrages stay the same." / Normal: "The standard attacks." / Hard: "More riflemen in every attack.") →
+  Start. With a saved run: "RUN WILL BE LOST" – Keep my run (focused) / Start anyway. The difficulty
+  dropdown is gone from the main menu.
+- Co-op: one button → Host a game / Join a game → the lobby as before.
+- Settings: Benchmark moved here (main menu only), gold section headings, the help line follows the chosen
+  quality (review UI4), dark panel (also in the pause menu). Buttons are opaque everywhere (review UI3).
+- Details: `notes/day-screen.md` "Main menu (UX5)". Next: owner's choice – UX1 (screen bugs), UX2 (battle
+  won → briefing → next battle), … (plan doc).
