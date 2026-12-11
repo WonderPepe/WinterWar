@@ -142,3 +142,9 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   `--script` (it only writes `ui/main_menu.tscn`). The Credits panel text is copied from CREDITS.md at
   build time. `RunSave.clear()` only removes a file the run itself wrote – tests that need "no saved
   run" back up `user://run.cfg`, delete it, and put it back (test_d1, test_ux5, shots_ux5).
+- (UX5b) Don't slowly zoom / pan a sharp photo in 2D: a move of less than a pixel per frame makes its
+  fine detail shimmer (sharpness measured jumping ±20 % frame to frame with linear filtering, no mipmaps).
+  The menu photo stays still.
+- `test_airraid` "standing in the open where a bomb lands = dead" failed once in run_all (11 Dec 2026,
+  UX5b – a menu-only change; the cloud machine was paused mid-run) and passed on 3 reruns. Rerun
+  before hunting a bug.

@@ -8,7 +8,8 @@ owner-approved mockup (Claude design canvas "Winter War: Summa – main menu (UX
   CREDITS.md when the menu is built – rebuild after a CREDITS change.
 - Look: `assets/photos/menu_sa_kuva_144608.jpg` (SA-kuva 144608, cropped, greyscale, contrast 1.1 and
   brightness 0.72 BAKED in – no shader; lossy WebP 0.85 on import), `Fade` (gradient, dark on the left)
-  and `Vignette` (radial gradient), a 40 s tween zoom to 1.07 and back. No sepia, grain, flicker or
+  and `Vignette` (radial gradient). The photo stays STILL (UX5b, owner: the slow zoom flickered – a
+  sub-pixel move makes the fine detail shimmer in Godot's 2D filtering; don't move it). No sepia, grain, flicker or
   snow (owner). White Open Sans SemiBold (Godot's default font), no outline; FreeMonoBold for the
   typed line under the big button. Cream `#e8dcc0` = the one main button; panels `#101317` with a
   thin cream border; gold `#e6c27a` focus ring / Settings headings.

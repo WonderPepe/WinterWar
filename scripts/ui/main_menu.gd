@@ -8,8 +8,6 @@ extends Control
 const GAME_SCENE: String = "res://scenes/game.tscn"
 const BENCHMARK_SCENE: String = "res://scenes/benchmark.tscn"
 const DIFFICULTY_NAMES: PackedStringArray = ["Easy", "Normal", "Hard"]
-const ZOOM: float = 1.07 ## The photo slowly zooms to this size and back.
-const ZOOM_TIME: float = 40.0 ## Seconds for one way.
 const MENU_MUSIC: String = "menu_music" ## RecordedSounds name: if the owner adds one, it plays instead of the wind.
 
 ## Time the last "start" button was pressed (used by the benchmark to measure load time).
@@ -58,7 +56,6 @@ static var start_pressed_msec: int = 0
 var _saved: Dictionary = {} ## RunSave.peek(): the saved run, empty = none.
 var _open_panel: Control = null ## The panel that is open now (null = the menu itself).
 var _return_focus: Control = null ## Gets the focus back when the panel closes.
-var _zoom_tween: Tween
 
 
 func _ready() -> void:
@@ -106,7 +103,6 @@ func _ready() -> void:
 	test_start.pressed.connect(_on_test_start)
 	_setup_coop()
 	_setup_sound()
-	_start_zoom()
 	(continue_button if continue_button.visible else new_big_button).grab_focus()
 	if NetworkManager.last_message != "":
 		# NET1: why the co-op game ended (e.g. the host left).
@@ -199,13 +195,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # ---------------------------------------------------------------- background and sound
-## The photo zooms in very slowly and back (a tween: Godot animates `scale` from code).
-func _start_zoom() -> void:
-	backdrop.pivot_offset = backdrop.size * 0.5
-	backdrop.resized.connect(func() -> void: backdrop.pivot_offset = backdrop.size * 0.5)
-	_zoom_tween = create_tween().set_loops()
-	_zoom_tween.tween_property(backdrop, "scale", Vector2.ONE * ZOOM, ZOOM_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_zoom_tween.tween_property(backdrop, "scale", Vector2.ONE, ZOOM_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+## (UX5b: the photo stays still. A slow zoom moved it less than a pixel per frame, and the photo's
+## fine detail shimmered – the owner saw it as flickering. Don't move the photo.)
 
 
 ## The menu sound: the owner's "menu_music" recording if there is one, else the game's wind.

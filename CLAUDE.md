@@ -144,7 +144,7 @@ you work on. Update this file and the right note at the end of every milestone.
   to his face, he pulls it out at 3.2 s, knees, fall, black; no mouse look, nothing cuts it short.
   Heartbeat / grunt recordings: owner later. Details `notes/battle.md`.
   UX5 (plan `claude/plan-ui-polish.md`, review `claude/review-ui-2026-12-11.md`): new main menu – SA-kuva
-  144608 photo (baked grey/dark, slow zoom), menu on the left: big cream CONTINUE ("Battle n · date ·
+  144608 photo (baked grey/dark, still – UX5b: a slow zoom shimmered), menu on the left: big cream CONTINUE ("Battle n · date ·
   difficulty") or NEW CAMPAIGN, Co-op panel (Host / Join), links; New campaign = 3 difficulty cards + "RUN
   WILL BE LOST" question; Benchmark inside Settings (+ section headings, help follows the quality); Sound
   on/off (wind, `Settings.menu_sound`). Built by `tools/build_main_menu.gd` (runs alone). Details
