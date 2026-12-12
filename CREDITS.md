@@ -88,8 +88,8 @@ the game; the models are otherwise unchanged.
   (https://sa-kuva.fi/), used under CC BY 4.0. Shown on the loading screen and the day screen
   between battles; cropped a little at the edges, made smaller (1920 px) and greyscale for the game. Photos: 117623, 144607, 144612, a_4, a_8, a_123,
   a_125, a_126, a_129, a_511.
-- Main menu background: SA-kuva 144608 (same licence), cropped a little at the edges,
-  greyscale, slightly more contrast and darker.
+- Main menu backgrounds: SA-kuva a_128, 144608 and 129503 (same licence), cropped (a_128 and
+  129503 to 16:9), greyscale, slightly more contrast and darker.
 
 ## Font
 - "FreeMono Bold" from GNU FreeFont (https://savannah.gnu.org/projects/freefont/), used for the

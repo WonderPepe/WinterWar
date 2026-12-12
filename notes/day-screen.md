@@ -25,8 +25,9 @@ the top block (battle n / 10, enemies, kills / deaths) waits until the banner is
   list any more (`WaveData.describe` is no longer used by the HUD). While any banner is up, the top block's
   Wave / Enemies / NextWave / Score / TestTag have modulate 0; TrenchAlert never waits.
 - Photos `assets/photos/sa_kuva_*.jpg`: 1920 px (portrait a_8: 1920 tall), 1.5 % cropped at the edges,
-  greyscale, lossy WebP **0.75** on import (0.85 put the web build at 60.9 MB, over the README's 60 MB;
-  0.75: 59.6 MB); the day screen uses the same files (still with its old-print shader until UX2).
+  greyscale, lossy WebP 0.85 on import (UX7 had 0.75 for the old 60 MB budget; the owner raised the
+  budget on 12 Dec 2026 – README); the day screen uses the same files (still with its old-print shader
+  until UX2).
 - Tests `test_b1` (rewritten), `test_ux7`; screenshots `shots_ux7.gd`.
 
 # Main menu (UX5, 2026-12-11)
@@ -37,7 +38,18 @@ owner-approved mockup (Claude design canvas "Winter War: Summa – main menu (UX
   tools/build_main_menu.gd`; `build_scenes.gd` calls its `build()`). Once the owner edits
   `ui/main_menu.tscn` in the editor, edit the .tscn instead. The Credits text is copied from
   CREDITS.md when the menu is built – rebuild after a CREDITS change.
-- Look: `assets/photos/menu_sa_kuva_144608.jpg` (SA-kuva 144608, cropped, greyscale, contrast 1.1 and
+- **UX5c (2026-12-12, owner-approved mockup "version B"):** three photos crossfade – `MainMenu.PHOTOS`:
+  dugout a_128 (first, owner), field 144608, bunker 129503 (a_128 / 129503 pre-cropped to 16:9 1920 ×
+  1080 around the mockup's focus, contrast/brightness baked like 144608; lossy WebP 0.85). Every
+  `PHOTO_INTERVAL` 30 s the next one fades in over `PHOTO_FADE` 5 s on `Backdrop2`, then swaps into
+  `Backdrop`; the count only runs while `Left` (the menu itself) is visible. Each menu visit in a session
+  starts with the next photo (`static _visits`); the first of the game is the dugout. The others load
+  1.5 s after the menu is up. Photos never move (UX5b).
+  Choices (Continue, both New campaign buttons, Co-op): no border, no fill; the selected one (mouse
+  hover = `grab_focus`, so one at a time) has a 1 px white focus border and `Sweep` (ColorRect,
+  `show_behind_parent`, `menu_sweep.gdshader`: white .34 → black .45 → white, 760 px pattern, 8 s per pass,
+  `width_px` = the button's width). CONTINUE is white text now (was the cream button).
+- (UX5) Look: `assets/photos/menu_sa_kuva_144608.jpg` (SA-kuva 144608, cropped, greyscale, contrast 1.1 and
   brightness 0.72 BAKED in – no shader; lossy WebP 0.85 on import), `Fade` (gradient, dark on the left)
   and `Vignette` (radial gradient). The photo stays STILL (UX5b, owner: the slow zoom flickered – a
   sub-pixel move makes the fine detail shimmer in Godot's 2D filtering; don't move it). No sepia, grain, flicker or

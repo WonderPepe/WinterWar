@@ -9,11 +9,24 @@ const GAME_SCENE: String = "res://scenes/game.tscn"
 const BENCHMARK_SCENE: String = "res://scenes/benchmark.tscn"
 const DIFFICULTY_NAMES: PackedStringArray = ["Easy", "Normal", "Hard"]
 const MENU_MUSIC: String = "menu_music" ## RecordedSounds name: if the owner adds one, it plays instead of the wind.
+## UX5c: the menu's photos, in turn (owner: the dugout first). They never move – they crossfade.
+const PHOTOS: PackedStringArray = [
+	"res://assets/photos/menu_sa_kuva_a_128.jpg", # the dugout
+	"res://assets/photos/menu_sa_kuva_144608.jpg", # the open field
+	"res://assets/photos/menu_sa_kuva_129503.jpg", # the bunker window
+]
+const PHOTO_INTERVAL: float = 30.0 ## Seconds of one photo before the next fades in (owner).
+const PHOTO_FADE: float = 5.0 ## Seconds of the crossfade (owner).
+const PHOTO_PRELOAD_AFTER: float = 1.5 ## The other photos load this long after the menu is up.
+
+## UX5c: how many times the menu has opened since the game started (each visit starts with the next photo).
+static var _visits: int = -1
 
 ## Time the last "start" button was pressed (used by the benchmark to measure load time).
 static var start_pressed_msec: int = 0
 
 @onready var backdrop: TextureRect = $Backdrop
+@onready var backdrop2: TextureRect = $Backdrop2 ## UX5c: the next photo fades in here, over Backdrop.
 @onready var continue_button: Button = $Left/Buttons/ContinueButton
 @onready var new_big_button: Button = $Left/Buttons/NewCampaignBig ## The big one (no saved run).
 @onready var new_button: Button = $Left/Buttons/NewCampaignButton ## The smaller one under Continue.
@@ -56,6 +69,10 @@ static var start_pressed_msec: int = 0
 var _saved: Dictionary = {} ## RunSave.peek(): the saved run, empty = none.
 var _open_panel: Control = null ## The panel that is open now (null = the menu itself).
 var _return_focus: Control = null ## Gets the focus back when the panel closes.
+var photo_index: int = 0 ## UX5c: PHOTOS[photo_index] is showing.
+var photo_left: float = PHOTO_INTERVAL ## Seconds until the next photo (counts only while the menu itself shows).
+var _photo_textures: Array[Texture2D] = [null, null, null]
+var _photo_fading: bool = false
 
 
 func _ready() -> void:
@@ -103,6 +120,8 @@ func _ready() -> void:
 	test_start.pressed.connect(_on_test_start)
 	_setup_coop()
 	_setup_sound()
+	_setup_photos()
+	_setup_choices()
 	(continue_button if continue_button.visible else new_big_button).grab_focus()
 	if NetworkManager.last_message != "":
 		# NET1: why the co-op game ended (e.g. the host left).
@@ -195,6 +214,62 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # ---------------------------------------------------------------- background and sound
+## UX5c: each visit starts with the next photo (the first one of the game: the dugout).
+func _setup_photos() -> void:
+	_visits += 1
+	photo_index = _visits % PHOTOS.size()
+	_photo_textures[photo_index] = load(PHOTOS[photo_index])
+	backdrop.texture = _photo_textures[photo_index]
+	backdrop2.modulate.a = 0.0
+	photo_left = PHOTO_INTERVAL
+	# The other photos load a moment after the menu is up (the menu itself opens as fast as before).
+	get_tree().create_timer(PHOTO_PRELOAD_AFTER).timeout.connect(func() -> void:
+		for i in PHOTOS.size():
+			if is_inside_tree() and _photo_textures[i] == null:
+				_photo_textures[i] = load(PHOTOS[i]))
+
+
+## Counts down only while the menu itself is showing (not under a panel or the co-op lobby).
+func _process(delta: float) -> void:
+	if not menu_box.visible or _photo_fading:
+		return
+	photo_left -= delta
+	if photo_left <= 0.0:
+		next_photo()
+
+
+## The next photo fades in over PHOTO_FADE s, then becomes the bottom layer.
+func next_photo() -> void:
+	var nxt: int = (photo_index + 1) % PHOTOS.size()
+	if _photo_textures[nxt] == null:
+		_photo_textures[nxt] = load(PHOTOS[nxt])
+	photo_index = nxt
+	photo_left = PHOTO_INTERVAL
+	_photo_fading = true
+	backdrop2.texture = _photo_textures[nxt]
+	backdrop2.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(backdrop2, "modulate:a", 1.0, PHOTO_FADE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void:
+		backdrop.texture = backdrop2.texture
+		backdrop2.modulate.a = 0.0
+		_photo_fading = false)
+
+
+## UX5c: the menu's choices (Continue, New campaign, Co-op): the selected one has the border and the
+## sliding shade. The mouse selects too (hover = focus), so only one is ever highlighted.
+func _setup_choices() -> void:
+	for b: Button in [continue_button, new_big_button, new_button, coop_button]:
+		var sweep := b.get_node("Sweep") as ColorRect
+		b.mouse_entered.connect(func() -> void:
+			if b.is_visible_in_tree():
+				b.grab_focus())
+		b.focus_entered.connect(func() -> void: sweep.visible = true)
+		b.focus_exited.connect(func() -> void: sweep.visible = false)
+		b.resized.connect(func() -> void: (sweep.material as ShaderMaterial).set_shader_parameter("width_px", b.size.x))
+		(sweep.material as ShaderMaterial).set_shader_parameter("width_px", b.size.x)
+		sweep.visible = b.has_focus()
+
 ## (UX5b: the photo stays still. A slow zoom moved it less than a pixel per frame, and the photo's
 ## fine detail shimmered – the owner saw it as flickering. Don't move the photo.)
 

@@ -8,13 +8,13 @@ extends SceneTree
 ## Logic: scripts/ui/main_menu.gd. If the owner edits main_menu.tscn in the editor, edit the
 ## .tscn from then on instead of running this again.
 
-const PHOTO := "res://assets/photos/menu_sa_kuva_144608.jpg"
+const PHOTO := "res://assets/photos/menu_sa_kuva_a_128.jpg" ## UX5c: the dugout comes first (owner); the others are in main_menu.gd
+const SWEEP_SHADER := "res://resources/shaders/menu_sweep.gdshader"
 const MONO_FONT := "res://assets/fonts/FreeMonoBold.ttf"
 const WHITE := Color(1, 1, 1)
 const CREAM := Color("e8dcc0")
 const CREAM_LIGHT := Color("f4ead2")
 const INK := Color("16130f")
-const INK_SOFT := Color("4a4238")
 const GOLD := Color("e6c27a")
 const RED := Color("e0705f")
 const PANEL_BG := Color("101317")
@@ -52,12 +52,16 @@ static func build(theme: Theme) -> Control:
 	mm.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	# --- The photo (contrast + darkening baked into the picture), the fade and the vignette ---
-	var bd: TextureRect = _add(mm, TextureRect.new(), "Backdrop")
-	bd.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bd.texture = load(PHOTO)
-	bd.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bd.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# UX5c: two photo layers – Backdrop2 fades the next photo in over Backdrop (main_menu.gd).
+	for n in ["Backdrop", "Backdrop2"]:
+		var bd: TextureRect = _add(mm, TextureRect.new(), n)
+		bd.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		bd.texture = load(PHOTO)
+		bd.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bd.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if n == "Backdrop2":
+			bd.modulate.a = 0.0
 	var fade: TextureRect = _add(mm, TextureRect.new(), "Fade")
 	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	fade.texture = _gradient([[0.0, Color(0.024, 0.031, 0.04, 0.92)], [0.30, Color(0.024, 0.031, 0.04, 0.78)],
@@ -94,8 +98,8 @@ static func build(theme: Theme) -> Control:
 	buttons.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN # 380 px wide, not the 440 of the title
 	_big_button(buttons, "ContinueButton", "CONTINUE", "Battle 4 · 22 December 1939 · Normal")
 	_big_button(buttons, "NewCampaignBig", "NEW CAMPAIGN", "10 battles · 30 November 1939 – 15 February 1940")
-	_menu_button(buttons, "NewCampaignButton", "NEW CAMPAIGN")
-	_menu_button(buttons, "CoopButton", "CO-OP")
+	_choice_style(_menu_button(buttons, "NewCampaignButton", "NEW CAMPAIGN"))
+	_choice_style(_menu_button(buttons, "CoopButton", "CO-OP"))
 	_gap(left, "LinksGap", 16)
 	var links: HBoxContainer = _add(left, HBoxContainer.new(), "Links")
 	links.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -355,11 +359,37 @@ static func _primary_button(parent: Node, n: String, text: String) -> Button:
 	return b
 
 
-## The big cream button with a typed line under its name (Continue / New campaign).
+## UX5c (owner's "version B"): the menu's choices have no border and no fill; the selected one (mouse
+## or keyboard – main_menu.gd gives the hovered button the focus) gets a thin white border and the
+## sliding white → black → white shade (`Sweep`, behind the text, shown only while selected).
+static func _choice_style(b: Button) -> void:
+	var empty := StyleBoxEmpty.new()
+	empty.content_margin_left = 24
+	empty.content_margin_right = 24
+	for s in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
+		b.add_theme_stylebox_override(s, empty)
+	var focus := _box(Color(0, 0, 0, 0), Color(1, 1, 1, 0.9), 1, 24, 0)
+	focus.draw_center = false
+	b.add_theme_stylebox_override("focus", focus)
+	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(c, WHITE)
+	var sweep: ColorRect = _add(b, ColorRect.new(), "Sweep")
+	sweep.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sweep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sweep.show_behind_parent = true # under the button's own text
+	sweep.visible = false
+	var mat := ShaderMaterial.new()
+	mat.shader = load(SWEEP_SHADER)
+	sweep.material = mat
+	b.move_child(sweep, 0)
+
+
+## The big button with a typed line under its name (Continue / New campaign) – white text, the
+## version-B choice style (UX5c; was cream).
 static func _big_button(parent: Node, n: String, title: String, line: String) -> Button:
 	var b: Button = _add(parent, Button.new(), n)
 	b.custom_minimum_size = Vector2(380, 78)
-	_style_button(b, _box(CREAM, CREAM, 0, 24, 0), _box(CREAM_LIGHT, CREAM_LIGHT, 0, 24, 0))
+	_choice_style(b)
 	var vb: VBoxContainer = _add(b, VBoxContainer.new(), "VBox")
 	vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vb.offset_left = 24
@@ -367,8 +397,8 @@ static func _big_button(parent: Node, n: String, title: String, line: String) ->
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
 	vb.add_theme_constant_override("separation", 0)
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_text(vb, "Name", title, 26, INK).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := _text(vb, "Line", line, 14, INK_SOFT)
+	_text(vb, "Name", title, 26, WHITE).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := _text(vb, "Line", line, 14, Color(1, 1, 1, 0.85))
 	l.add_theme_font_override("font", load(MONO_FONT))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return b

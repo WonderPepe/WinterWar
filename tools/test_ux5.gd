@@ -54,6 +54,30 @@ func _ready() -> void:
 	check(fits(menu), "every button fits in 1280 × 720 (no save)")
 	check(menu.quit_button.visible == not OS.has_feature("web"), "Quit only outside the browser")
 
+	# --- UX5c: the photos change (dugout first, every 30 s a 5 s crossfade, paused under a panel) ---
+	check(menu.photo_index == 0 and menu.backdrop.texture.resource_path == MainMenu.PHOTOS[0]
+			and MainMenu.PHOTOS[0].ends_with("a_128.jpg"), "UX5c: the first visit starts with the dugout photo")
+	check(menu.new_big_button.get_node("Sweep").visible and not menu.coop_button.get_node("Sweep").visible,
+			"UX5c: only the selected choice has the sliding shade")
+	menu.coop_button.mouse_entered.emit()
+	await frames(1)
+	check(menu.coop_button.has_focus() and menu.coop_button.get_node("Sweep").visible
+			and not menu.new_big_button.get_node("Sweep").visible, "UX5c: the mouse moves the selection (one highlighted)")
+	menu.new_big_button.grab_focus()
+	var shader_w: float = (menu.new_big_button.get_node("Sweep").material as ShaderMaterial).get_shader_parameter("width_px")
+	check(absf(shader_w - menu.new_big_button.size.x) < 1.0, "UX5c: the shade knows the button's width (%.0f px)" % shader_w)
+	menu.photo_left = 0.05
+	await get_tree().create_timer(0.2).timeout
+	check(menu._photo_fading and menu.backdrop2.modulate.a < 0.5 and menu.photo_index == 1, "UX5c: at 0 s the next photo starts to fade in (%s, %.2f, %d)" % [menu._photo_fading, menu.backdrop2.modulate.a, menu.photo_index])
+	await get_tree().create_timer(MainMenu.PHOTO_FADE + 0.4).timeout
+	check(not menu._photo_fading and menu.backdrop.texture.resource_path == MainMenu.PHOTOS[1] and menu.backdrop2.modulate.a < 0.01
+			and absf(menu.photo_left - MainMenu.PHOTO_INTERVAL) < 1.0, "UX5c: after the fade the field photo shows, the next change in ~30 s")
+	menu.new_big_button.pressed.emit()
+	var left_before: float = menu.photo_left
+	await get_tree().create_timer(0.5).timeout
+	check(is_equal_approx(menu.photo_left, left_before), "UX5c: the countdown waits while a panel is open")
+	menu.new_back.pressed.emit()
+
 	# --- New campaign: cards, Back ---
 	Settings.difficulty = 2
 	menu.new_big_button.pressed.emit()
@@ -123,6 +147,8 @@ func _ready() -> void:
 	check(menu.continue_button.visible and menu.new_button.visible and not menu.new_big_button.visible,
 		"saved run: Continue + New campaign")
 	check(line == "Battle 4 · 22 December 1939 · Normal", "Continue says '%s'" % line)
+	check(menu.photo_index == 1 and menu.backdrop.texture.resource_path == MainMenu.PHOTOS[1],
+			"UX5c: the next visit starts with the next photo (the field)")
 	check(menu.continue_button.has_focus(), "Continue has the focus")
 	check(fits(menu), "every button fits in 1280 × 720 (saved run)")
 	menu.new_button.pressed.emit()

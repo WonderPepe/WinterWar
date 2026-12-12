@@ -153,6 +153,10 @@ you work on. Update this file and the right note at the end of every milestone.
   screen, date / weather / briefing on the left, the owner's phrases above a thin bar (no march), START
   BATTLE n (single player waits on the desktop too), fade in from black; banner at the top with the date,
   no enemy list, top HUD block waits while it is up; countdown waits for START; briefing photos 1920 px.
+  UX5c: the menu's three photos crossfade (dugout a_128 first, field, bunker; 30 s + 5 s fade, paused
+  under a panel, next visit = next photo); version-B choices (no border until selected, white border +
+  sliding shade `menu_sweep.gdshader`). Web budget (README, owner 12 Dec): ≤ 100 MB / target ≤ 30 MB
+  compressed, loading time + runtime performance first.
   Next: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0
@@ -218,7 +222,9 @@ you work on. Update this file and the right note at the end of every milestone.
 - New `project.godot` settings, autoloads or `class_name`s: tell the owner **Project → Reload
   Current Project**.
 - Level geometry changed → re-bake the navmesh (`Navigation` in `levels/test_level.tscn`).
-- Keep new art within the README's performance budget; web limits: `notes/graphics-and-web.md`.
+- Keep new art within the README's performance budget (web: ≤ 100 MB / target ≤ 30 MB compressed; may be
+  exceeded for clear visual / gameplay gains – loading time and runtime performance first); web limits:
+  `notes/graphics-and-web.md`.
 
 ## Notes index (`notes/`, ignored by Godot)
 - `milestones.md` – milestone history, owner decisions per milestone, development ideas

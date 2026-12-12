@@ -854,3 +854,12 @@ Plan: project doc `claude/plan-ux7-into-battle.md`; owner-approved mockup (desig
   battles; shown when the player is in the trench for the battle, not when the attack begins. The top
   block (battle n / 10, enemies, kills / deaths) waits while it is up (owner); the trench warning never waits.
 - The ten briefing photos are 1920 px now (owner; ~+1 MB web). Details: `notes/day-screen.md`.
+
+## UX5c – the menu's photos change + version-B buttons (2026-12-12)
+Owner tried two mockups (photo crossfade on the main proposal and on "version B") and chose version B:
+the menu's choices have no border until selected; the selected one has a thin white border and a slow
+white → black → white shade sliding left to right; CONTINUE is no longer cream. Photos: dugout a_128
+first, then field 144608, bunker 129503; every 30 s a 5 s crossfade (owner's numbers); paused under a
+panel; each later menu visit starts with the next photo. Web budget raised by the owner (README):
+≤ 100 MB uncompressed, target ≤ 30 MB compressed; loading time and runtime performance first – the
+briefing photos went back to WebP 0.85. Details: `notes/day-screen.md`.
