@@ -158,7 +158,8 @@ you work on. Update this file and the right note at the end of every milestone.
   sliding shade `menu_sweep.gdshader`). Web budget (README, owner 12 Dec): ≤ 100 MB / target ≤ 30 MB
   compressed, loading time + runtime performance first.
   UX5d: white buttons everywhere in the menus (thin white border; START with the sliding shade; chosen
-  difficulty card = bright white border); link hover takes the highlight off the choices.
+  difficulty card = bright white border). UX5e: the highlight stays where the mouse last pointed (a
+  link: white underline; no flash in the gaps); all selection frames white.
   Next: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0

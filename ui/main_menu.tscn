@@ -150,117 +150,42 @@ shader_parameter/dark = null
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7mcg4"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_10sdn"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0, 0, 0, 0)
 draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-expand_margin_left = 3.0
-expand_margin_top = 3.0
-expand_margin_right = 3.0
-expand_margin_bottom = 3.0
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+expand_margin_bottom = -8.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yaf6j"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wj15g"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0, 0, 0, 0)
 draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-expand_margin_left = 3.0
-expand_margin_top = 3.0
-expand_margin_right = 3.0
-expand_margin_bottom = 3.0
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+expand_margin_bottom = -8.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_e8e8i"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cqdjn"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0, 0, 0, 0)
 draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-expand_margin_left = 3.0
-expand_margin_top = 3.0
-expand_margin_right = 3.0
-expand_margin_bottom = 3.0
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+expand_margin_bottom = -8.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xn8ny"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7uao1"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0, 0, 0, 0)
 draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-expand_margin_left = 3.0
-expand_margin_top = 3.0
-expand_margin_right = 3.0
-expand_margin_bottom = 3.0
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+expand_margin_bottom = -8.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wnksh"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aklg3"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0, 0, 0, 0)
 draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-expand_margin_left = 3.0
-expand_margin_top = 3.0
-expand_margin_right = 3.0
-expand_margin_bottom = 3.0
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+expand_margin_bottom = -8.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mvkdo"]
 content_margin_left = 14.0
@@ -295,25 +220,20 @@ corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fv4oi"]
-content_margin_left = 0.0
+content_margin_left = 14.0
 content_margin_top = 0.0
-content_margin_right = 0.0
+content_margin_right = 14.0
 content_margin_bottom = 0.0
 bg_color = Color(0, 0, 0, 0)
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
-expand_margin_left = 3.0
-expand_margin_top = 3.0
-expand_margin_right = 3.0
-expand_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ekvbc"]
 content_margin_left = 36.0
@@ -390,7 +310,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -461,7 +381,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -530,7 +450,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -583,7 +503,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -668,7 +588,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -753,7 +673,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -806,7 +726,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -875,7 +795,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -928,7 +848,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -981,7 +901,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -1050,7 +970,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -1119,7 +1039,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -1204,7 +1124,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9019608, 0.7607843, 0.47843137, 1)
+border_color = Color(1, 1, 1, 0.9)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -1222,7 +1142,7 @@ shader_parameter/seconds_per_pass = null
 shader_parameter/light = null
 shader_parameter/dark = null
 
-[node name="MainMenu" type="Control" unique_id=958231537]
+[node name="MainMenu" type="Control" unique_id=1918687651]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
@@ -1230,7 +1150,7 @@ anchor_bottom = 1.0
 theme = ExtResource("1_arv2f")
 script = ExtResource("2_5klac")
 
-[node name="Backdrop" type="TextureRect" parent="." unique_id=1800155696]
+[node name="Backdrop" type="TextureRect" parent="." unique_id=1518722658]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1239,7 +1159,7 @@ texture = ExtResource("3_lsdqh")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Backdrop2" type="TextureRect" parent="." unique_id=1069915113]
+[node name="Backdrop2" type="TextureRect" parent="." unique_id=1251371847]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 0
 anchor_right = 1.0
@@ -1249,7 +1169,7 @@ texture = ExtResource("3_lsdqh")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Fade" type="TextureRect" parent="." unique_id=1290320366]
+[node name="Fade" type="TextureRect" parent="." unique_id=2138053875]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1257,7 +1177,7 @@ mouse_filter = 2
 texture = SubResource("GradientTexture2D_0i0gl")
 expand_mode = 1
 
-[node name="Vignette" type="TextureRect" parent="." unique_id=559080422]
+[node name="Vignette" type="TextureRect" parent="." unique_id=971490916]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1265,7 +1185,7 @@ mouse_filter = 2
 texture = SubResource("GradientTexture2D_pbm0j")
 expand_mode = 1
 
-[node name="Left" type="VBoxContainer" parent="." unique_id=2016190233]
+[node name="Left" type="VBoxContainer" parent="." unique_id=323037743]
 custom_minimum_size = Vector2(440, 0)
 layout_mode = 0
 offset_left = 72.0
@@ -1274,57 +1194,57 @@ offset_right = 72.0
 offset_bottom = 54.0
 theme_override_constants/separation = 0
 
-[node name="Title" type="VBoxContainer" parent="Left" unique_id=1882879530]
+[node name="Title" type="VBoxContainer" parent="Left" unique_id=739597771]
 layout_mode = 2
 theme_override_constants/separation = -22
 
-[node name="Top" type="Label" parent="Left/Title" unique_id=437153521]
+[node name="Top" type="Label" parent="Left/Title" unique_id=110077462]
 layout_mode = 2
 theme_override_font_sizes/font_size = 56
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "WINTER WAR"
 
-[node name="Big" type="Label" parent="Left/Title" unique_id=603174285]
+[node name="Big" type="Label" parent="Left/Title" unique_id=573236062]
 layout_mode = 2
 theme_override_font_sizes/font_size = 104
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "SUMMA"
 
-[node name="RuleGap" type="Control" parent="Left" unique_id=1055281194]
+[node name="RuleGap" type="Control" parent="Left" unique_id=2087107613]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Rule" type="ColorRect" parent="Left" unique_id=276258562]
+[node name="Rule" type="ColorRect" parent="Left" unique_id=1110039536]
 custom_minimum_size = Vector2(440, 1)
 layout_mode = 2
 color = Color(0.9098039, 0.8627451, 0.7529412, 0.35)
 
-[node name="SubGap" type="Control" parent="Left" unique_id=1547019291]
+[node name="SubGap" type="Control" parent="Left" unique_id=976286753]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Subtitle" type="Label" parent="Left" unique_id=1226845818]
+[node name="Subtitle" type="Label" parent="Left" unique_id=1797850974]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "Battle of Summa · Mannerheim Line · 1939–40"
 
-[node name="ButtonsGap" type="Control" parent="Left" unique_id=1152590948]
+[node name="ButtonsGap" type="Control" parent="Left" unique_id=1241914145]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Buttons" type="VBoxContainer" parent="Left" unique_id=1801421228]
+[node name="Buttons" type="VBoxContainer" parent="Left" unique_id=120165819]
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_constants/separation = 12
 
-[node name="ContinueButton" type="Button" parent="Left/Buttons" unique_id=1684158754]
+[node name="ContinueButton" type="Button" parent="Left/Buttons" unique_id=599219315]
 custom_minimum_size = Vector2(380, 78)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_sb7pk")
@@ -1339,7 +1259,7 @@ theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 
-[node name="Sweep" type="ColorRect" parent="Left/Buttons/ContinueButton" unique_id=1611112201]
+[node name="Sweep" type="ColorRect" parent="Left/Buttons/ContinueButton" unique_id=725377112]
 visible = false
 show_behind_parent = true
 material = SubResource("ShaderMaterial_i5ydv")
@@ -1348,7 +1268,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="Left/Buttons/ContinueButton" unique_id=1392075158]
+[node name="VBox" type="VBoxContainer" parent="Left/Buttons/ContinueButton" unique_id=1235643771]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1358,14 +1278,14 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
 
-[node name="Name" type="Label" parent="Left/Buttons/ContinueButton/VBox" unique_id=461073341]
+[node name="Name" type="Label" parent="Left/Buttons/ContinueButton/VBox" unique_id=601845361]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "CONTINUE"
 
-[node name="Line" type="Label" parent="Left/Buttons/ContinueButton/VBox" unique_id=39789056]
+[node name="Line" type="Label" parent="Left/Buttons/ContinueButton/VBox" unique_id=1493772055]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_bgtsx")
 theme_override_font_sizes/font_size = 14
@@ -1373,7 +1293,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_constants/outline_size = 0
 text = "Battle 4 · 22 December 1939 · Normal"
 
-[node name="NewCampaignBig" type="Button" parent="Left/Buttons" unique_id=2119406273]
+[node name="NewCampaignBig" type="Button" parent="Left/Buttons" unique_id=1628213320]
 custom_minimum_size = Vector2(380, 78)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_racxt")
@@ -1388,7 +1308,7 @@ theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 
-[node name="Sweep" type="ColorRect" parent="Left/Buttons/NewCampaignBig" unique_id=2014618225]
+[node name="Sweep" type="ColorRect" parent="Left/Buttons/NewCampaignBig" unique_id=297096486]
 visible = false
 show_behind_parent = true
 material = SubResource("ShaderMaterial_rqnt3")
@@ -1397,7 +1317,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="Left/Buttons/NewCampaignBig" unique_id=113183665]
+[node name="VBox" type="VBoxContainer" parent="Left/Buttons/NewCampaignBig" unique_id=634294175]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1407,14 +1327,14 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
 
-[node name="Name" type="Label" parent="Left/Buttons/NewCampaignBig/VBox" unique_id=1852033152]
+[node name="Name" type="Label" parent="Left/Buttons/NewCampaignBig/VBox" unique_id=1665681657]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "NEW CAMPAIGN"
 
-[node name="Line" type="Label" parent="Left/Buttons/NewCampaignBig/VBox" unique_id=1362641911]
+[node name="Line" type="Label" parent="Left/Buttons/NewCampaignBig/VBox" unique_id=1919578390]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_bgtsx")
 theme_override_font_sizes/font_size = 14
@@ -1422,7 +1342,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_constants/outline_size = 0
 text = "10 battles · 30 November 1939 – 15 February 1940"
 
-[node name="NewCampaignButton" type="Button" parent="Left/Buttons" unique_id=406172691]
+[node name="NewCampaignButton" type="Button" parent="Left/Buttons" unique_id=669655412]
 custom_minimum_size = Vector2(380, 52)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_dbfs1")
@@ -1441,7 +1361,7 @@ theme_override_font_sizes/font_size = 19
 text = "NEW CAMPAIGN"
 alignment = 0
 
-[node name="Sweep" type="ColorRect" parent="Left/Buttons/NewCampaignButton" unique_id=1333450583]
+[node name="Sweep" type="ColorRect" parent="Left/Buttons/NewCampaignButton" unique_id=1186285127]
 visible = false
 show_behind_parent = true
 material = SubResource("ShaderMaterial_0c1wp")
@@ -1450,7 +1370,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="CoopButton" type="Button" parent="Left/Buttons" unique_id=560818939]
+[node name="CoopButton" type="Button" parent="Left/Buttons" unique_id=1734369138]
 custom_minimum_size = Vector2(380, 52)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_l4cq4")
@@ -1469,7 +1389,7 @@ theme_override_font_sizes/font_size = 19
 text = "CO-OP"
 alignment = 0
 
-[node name="Sweep" type="ColorRect" parent="Left/Buttons/CoopButton" unique_id=971865743]
+[node name="Sweep" type="ColorRect" parent="Left/Buttons/CoopButton" unique_id=1660119541]
 visible = false
 show_behind_parent = true
 material = SubResource("ShaderMaterial_nohsj")
@@ -1478,17 +1398,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="LinksGap" type="Control" parent="Left" unique_id=1480176879]
+[node name="LinksGap" type="Control" parent="Left" unique_id=1302028490]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Links" type="HBoxContainer" parent="Left" unique_id=284850668]
+[node name="Links" type="HBoxContainer" parent="Left" unique_id=237598717]
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_constants/separation = 26
 
-[node name="SettingsButton" type="Button" parent="Left/Links" unique_id=405485955]
+[node name="SettingsButton" type="Button" parent="Left/Links" unique_id=949957649]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_7mcg4")
@@ -1505,7 +1425,7 @@ theme_override_font_sizes/font_size = 15
 text = "Settings"
 flat = true
 
-[node name="ControlsButton" type="Button" parent="Left/Links" unique_id=1027024699]
+[node name="ControlsButton" type="Button" parent="Left/Links" unique_id=230564953]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_yaf6j")
@@ -1522,7 +1442,7 @@ theme_override_font_sizes/font_size = 15
 text = "Controls"
 flat = true
 
-[node name="CreditsButton" type="Button" parent="Left/Links" unique_id=2008780878]
+[node name="CreditsButton" type="Button" parent="Left/Links" unique_id=1011850934]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_e8e8i")
@@ -1539,7 +1459,7 @@ theme_override_font_sizes/font_size = 15
 text = "Credits"
 flat = true
 
-[node name="QuitButton" type="Button" parent="Left/Links" unique_id=275435794]
+[node name="QuitButton" type="Button" parent="Left/Links" unique_id=1603525252]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_xn8ny")
@@ -1556,7 +1476,7 @@ theme_override_font_sizes/font_size = 15
 text = "Quit"
 flat = true
 
-[node name="TestModeButton" type="Button" parent="Left/Links" unique_id=1304107282]
+[node name="TestModeButton" type="Button" parent="Left/Links" unique_id=1924470669]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 tooltip_text = "Start at any battle (only shown in the Godot editor)"
@@ -1574,7 +1494,7 @@ theme_override_font_sizes/font_size = 15
 text = "Test Mode"
 flat = true
 
-[node name="Version" type="Label" parent="." unique_id=653012214]
+[node name="Version" type="Label" parent="." unique_id=1032797967]
 layout_mode = 0
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -1587,7 +1507,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 0.8)
 theme_override_constants/outline_size = 0
 text = "Prototype"
 
-[node name="PhotoCredit" type="Label" parent="." unique_id=1783067920]
+[node name="PhotoCredit" type="Label" parent="." unique_id=1121160509]
 layout_mode = 0
 anchor_left = 1.0
 anchor_top = 1.0
@@ -1603,7 +1523,7 @@ theme_override_constants/outline_size = 0
 text = "SA-Kuva"
 horizontal_alignment = 2
 
-[node name="SoundButton" type="Button" parent="." unique_id=986431017]
+[node name="SoundButton" type="Button" parent="." unique_id=591818250]
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
@@ -1620,47 +1540,47 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_fv4oi")
 theme_override_font_sizes/font_size = 13
 text = "Sound on"
 
-[node name="Dim" type="ColorRect" parent="." unique_id=367969948]
+[node name="Dim" type="ColorRect" parent="." unique_id=557366965]
 visible = false
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.016, 0.02, 0.027, 0.62)
 
-[node name="NewCampaign" type="CenterContainer" parent="." unique_id=660987462]
+[node name="NewCampaign" type="CenterContainer" parent="." unique_id=1513345686]
 visible = false
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Panel" type="PanelContainer" parent="NewCampaign" unique_id=22434414]
+[node name="Panel" type="PanelContainer" parent="NewCampaign" unique_id=1604265940]
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ekvbc")
 
-[node name="VBox" type="VBoxContainer" parent="NewCampaign/Panel" unique_id=227345451]
+[node name="VBox" type="VBoxContainer" parent="NewCampaign/Panel" unique_id=483569547]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="NewCampaign/Panel/VBox" unique_id=1197853089]
+[node name="Title" type="Label" parent="NewCampaign/Panel/VBox" unique_id=1333497164]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "NEW CAMPAIGN"
 
-[node name="Info" type="Label" parent="NewCampaign/Panel/VBox" unique_id=465932148]
+[node name="Info" type="Label" parent="NewCampaign/Panel/VBox" unique_id=24013293]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "Choose the difficulty for this run. It stays the same for all 10 battles."
 
-[node name="Cards" type="HBoxContainer" parent="NewCampaign/Panel/VBox" unique_id=208053901]
+[node name="Cards" type="HBoxContainer" parent="NewCampaign/Panel/VBox" unique_id=107515368]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="EasyCard" type="Button" parent="NewCampaign/Panel/VBox/Cards" unique_id=27134872]
+[node name="EasyCard" type="Button" parent="NewCampaign/Panel/VBox/Cards" unique_id=1121980302]
 custom_minimum_size = Vector2(196, 136)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -1673,7 +1593,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_02cp7")
 toggle_mode = true
 button_group = SubResource("ButtonGroup_1o4u6")
 
-[node name="VBox" type="VBoxContainer" parent="NewCampaign/Panel/VBox/Cards/EasyCard" unique_id=1968929849]
+[node name="VBox" type="VBoxContainer" parent="NewCampaign/Panel/VBox/Cards/EasyCard" unique_id=1259427625]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1684,14 +1604,14 @@ offset_bottom = -14.0
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Name" type="Label" parent="NewCampaign/Panel/VBox/Cards/EasyCard/VBox" unique_id=1180338032]
+[node name="Name" type="Label" parent="NewCampaign/Panel/VBox/Cards/EasyCard/VBox" unique_id=1142178485]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "EASY"
 
-[node name="Line" type="Label" parent="NewCampaign/Panel/VBox/Cards/EasyCard/VBox" unique_id=186570524]
+[node name="Line" type="Label" parent="NewCampaign/Panel/VBox/Cards/EasyCard/VBox" unique_id=1780793226]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1699,7 +1619,7 @@ theme_override_constants/outline_size = 0
 text = "Fewer riflemen in every attack. Officers, machine guns and barrages stay the same."
 autowrap_mode = 3
 
-[node name="NormalCard" type="Button" parent="NewCampaign/Panel/VBox/Cards" unique_id=1937395322]
+[node name="NormalCard" type="Button" parent="NewCampaign/Panel/VBox/Cards" unique_id=822394521]
 custom_minimum_size = Vector2(196, 136)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -1712,7 +1632,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_gwstt")
 toggle_mode = true
 button_group = SubResource("ButtonGroup_1o4u6")
 
-[node name="VBox" type="VBoxContainer" parent="NewCampaign/Panel/VBox/Cards/NormalCard" unique_id=1951108405]
+[node name="VBox" type="VBoxContainer" parent="NewCampaign/Panel/VBox/Cards/NormalCard" unique_id=2001886795]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1723,14 +1643,14 @@ offset_bottom = -14.0
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Name" type="Label" parent="NewCampaign/Panel/VBox/Cards/NormalCard/VBox" unique_id=1599634128]
+[node name="Name" type="Label" parent="NewCampaign/Panel/VBox/Cards/NormalCard/VBox" unique_id=1484745645]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "NORMAL"
 
-[node name="Line" type="Label" parent="NewCampaign/Panel/VBox/Cards/NormalCard/VBox" unique_id=718652457]
+[node name="Line" type="Label" parent="NewCampaign/Panel/VBox/Cards/NormalCard/VBox" unique_id=1055921856]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1738,7 +1658,7 @@ theme_override_constants/outline_size = 0
 text = "The standard attacks."
 autowrap_mode = 3
 
-[node name="HardCard" type="Button" parent="NewCampaign/Panel/VBox/Cards" unique_id=202132886]
+[node name="HardCard" type="Button" parent="NewCampaign/Panel/VBox/Cards" unique_id=1411202229]
 custom_minimum_size = Vector2(196, 136)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -1751,7 +1671,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_alj5u")
 toggle_mode = true
 button_group = SubResource("ButtonGroup_1o4u6")
 
-[node name="VBox" type="VBoxContainer" parent="NewCampaign/Panel/VBox/Cards/HardCard" unique_id=1342015115]
+[node name="VBox" type="VBoxContainer" parent="NewCampaign/Panel/VBox/Cards/HardCard" unique_id=1280072309]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1762,14 +1682,14 @@ offset_bottom = -14.0
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Name" type="Label" parent="NewCampaign/Panel/VBox/Cards/HardCard/VBox" unique_id=75779269]
+[node name="Name" type="Label" parent="NewCampaign/Panel/VBox/Cards/HardCard/VBox" unique_id=1973598332]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "HARD"
 
-[node name="Line" type="Label" parent="NewCampaign/Panel/VBox/Cards/HardCard/VBox" unique_id=1322145789]
+[node name="Line" type="Label" parent="NewCampaign/Panel/VBox/Cards/HardCard/VBox" unique_id=10639206]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1777,17 +1697,17 @@ theme_override_constants/outline_size = 0
 text = "More riflemen in every attack."
 autowrap_mode = 3
 
-[node name="Gap" type="Control" parent="NewCampaign/Panel/VBox" unique_id=1042147280]
+[node name="Gap" type="Control" parent="NewCampaign/Panel/VBox" unique_id=1329372513]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Buttons" type="HBoxContainer" parent="NewCampaign/Panel/VBox" unique_id=379524894]
+[node name="Buttons" type="HBoxContainer" parent="NewCampaign/Panel/VBox" unique_id=899024886]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 2
 
-[node name="BackButton" type="Button" parent="NewCampaign/Panel/VBox/Buttons" unique_id=342454819]
+[node name="BackButton" type="Button" parent="NewCampaign/Panel/VBox/Buttons" unique_id=1324705480]
 custom_minimum_size = Vector2(110, 46)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_4s6de")
@@ -1804,7 +1724,7 @@ theme_override_colors/font_disabled_color = Color(1, 1, 1, 0.35)
 theme_override_font_sizes/font_size = 17
 text = "BACK"
 
-[node name="StartButton" type="Button" parent="NewCampaign/Panel/VBox/Buttons" unique_id=1295191239]
+[node name="StartButton" type="Button" parent="NewCampaign/Panel/VBox/Buttons" unique_id=303354521]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_k3fjj")
@@ -1821,7 +1741,7 @@ theme_override_colors/font_disabled_color = Color(1, 1, 1, 0.35)
 theme_override_font_sizes/font_size = 17
 text = "START · BATTLE 1"
 
-[node name="Sweep" type="ColorRect" parent="NewCampaign/Panel/VBox/Buttons/StartButton" unique_id=1072820444]
+[node name="Sweep" type="ColorRect" parent="NewCampaign/Panel/VBox/Buttons/StartButton" unique_id=957244304]
 show_behind_parent = true
 material = SubResource("ShaderMaterial_47tgq")
 layout_mode = 0
@@ -1829,40 +1749,40 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="ConfirmNew" type="CenterContainer" parent="." unique_id=442572550]
+[node name="ConfirmNew" type="CenterContainer" parent="." unique_id=1411578372]
 visible = false
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Panel" type="PanelContainer" parent="ConfirmNew" unique_id=124753375]
+[node name="Panel" type="PanelContainer" parent="ConfirmNew" unique_id=541957712]
 custom_minimum_size = Vector2(540, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_kqhjm")
 
-[node name="VBox" type="VBoxContainer" parent="ConfirmNew/Panel" unique_id=2147429873]
+[node name="VBox" type="VBoxContainer" parent="ConfirmNew/Panel" unique_id=266005922]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="StampHolder" type="Control" parent="ConfirmNew/Panel/VBox" unique_id=130063437]
+[node name="StampHolder" type="Control" parent="ConfirmNew/Panel/VBox" unique_id=753716947]
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 
-[node name="Stamp" type="PanelContainer" parent="ConfirmNew/Panel/VBox/StampHolder" unique_id=551909341]
+[node name="Stamp" type="PanelContainer" parent="ConfirmNew/Panel/VBox/StampHolder" unique_id=1634822002]
 layout_mode = 0
 offset_top = 6.0
 offset_bottom = 6.0
 rotation = -0.05235988
 theme_override_styles/panel = SubResource("StyleBoxFlat_g0slb")
 
-[node name="Label" type="Label" parent="ConfirmNew/Panel/VBox/StampHolder/Stamp" unique_id=2092106653]
+[node name="Label" type="Label" parent="ConfirmNew/Panel/VBox/StampHolder/Stamp" unique_id=1417011325]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.8784314, 0.4392157, 0.37254903, 1)
 theme_override_constants/outline_size = 0
 text = "RUN WILL BE LOST"
 
-[node name="Message" type="Label" parent="ConfirmNew/Panel/VBox" unique_id=294601362]
+[node name="Message" type="Label" parent="ConfirmNew/Panel/VBox" unique_id=1854455877]
 custom_minimum_size = Vector2(468, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
@@ -1871,17 +1791,17 @@ theme_override_constants/outline_size = 0
 text = "Start a new campaign? Your run at Battle 4 (22 December 1939, Normal) will be lost."
 autowrap_mode = 3
 
-[node name="Gap" type="Control" parent="ConfirmNew/Panel/VBox" unique_id=1969898947]
+[node name="Gap" type="Control" parent="ConfirmNew/Panel/VBox" unique_id=1881025418]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Buttons" type="HBoxContainer" parent="ConfirmNew/Panel/VBox" unique_id=230180647]
+[node name="Buttons" type="HBoxContainer" parent="ConfirmNew/Panel/VBox" unique_id=907440780]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 2
 
-[node name="KeepButton" type="Button" parent="ConfirmNew/Panel/VBox/Buttons" unique_id=1089316218]
+[node name="KeepButton" type="Button" parent="ConfirmNew/Panel/VBox/Buttons" unique_id=1334338160]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_8gloo")
@@ -1896,7 +1816,7 @@ theme_override_colors/font_hover_color = Color(0.08627451, 0.07450981, 0.0588235
 theme_override_font_sizes/font_size = 17
 text = "KEEP MY RUN"
 
-[node name="StartAnywayButton" type="Button" parent="ConfirmNew/Panel/VBox/Buttons" unique_id=1328292499]
+[node name="StartAnywayButton" type="Button" parent="ConfirmNew/Panel/VBox/Buttons" unique_id=1597085750]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_bpwxb")
@@ -1913,29 +1833,29 @@ theme_override_colors/font_disabled_color = Color(1, 1, 1, 0.35)
 theme_override_font_sizes/font_size = 17
 text = "START ANYWAY"
 
-[node name="CoopChoice" type="CenterContainer" parent="." unique_id=1714312022]
+[node name="CoopChoice" type="CenterContainer" parent="." unique_id=1111647895]
 visible = false
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Panel" type="PanelContainer" parent="CoopChoice" unique_id=826135051]
+[node name="Panel" type="PanelContainer" parent="CoopChoice" unique_id=761021349]
 custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_un0cu")
 
-[node name="VBox" type="VBoxContainer" parent="CoopChoice/Panel" unique_id=1147669843]
+[node name="VBox" type="VBoxContainer" parent="CoopChoice/Panel" unique_id=825873871]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="CoopChoice/Panel/VBox" unique_id=984139365]
+[node name="Title" type="Label" parent="CoopChoice/Panel/VBox" unique_id=1008005757]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "CO-OP"
 
-[node name="Info" type="Label" parent="CoopChoice/Panel/VBox" unique_id=1055802027]
+[node name="Info" type="Label" parent="CoopChoice/Panel/VBox" unique_id=453925627]
 custom_minimum_size = Vector2(448, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
@@ -1944,7 +1864,7 @@ theme_override_constants/outline_size = 0
 text = "2–4 soldiers hold the line together. Desktop version only – in the browser co-op comes later."
 autowrap_mode = 3
 
-[node name="HostButton" type="Button" parent="CoopChoice/Panel/VBox" unique_id=307286206]
+[node name="HostButton" type="Button" parent="CoopChoice/Panel/VBox" unique_id=818054308]
 custom_minimum_size = Vector2(380, 52)
 layout_mode = 2
 tooltip_text = "Open a co-op game on this computer for 2–4 soldiers"
@@ -1963,7 +1883,7 @@ theme_override_font_sizes/font_size = 19
 text = "HOST A GAME"
 alignment = 0
 
-[node name="JoinButton" type="Button" parent="CoopChoice/Panel/VBox" unique_id=1883993756]
+[node name="JoinButton" type="Button" parent="CoopChoice/Panel/VBox" unique_id=85148506]
 custom_minimum_size = Vector2(380, 52)
 layout_mode = 2
 tooltip_text = "Join a co-op game hosted on this or another computer"
@@ -1982,12 +1902,12 @@ theme_override_font_sizes/font_size = 19
 text = "JOIN A GAME"
 alignment = 0
 
-[node name="Buttons" type="HBoxContainer" parent="CoopChoice/Panel/VBox" unique_id=693277831]
+[node name="Buttons" type="HBoxContainer" parent="CoopChoice/Panel/VBox" unique_id=411252737]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 2
 
-[node name="BackButton" type="Button" parent="CoopChoice/Panel/VBox/Buttons" unique_id=1097380774]
+[node name="BackButton" type="Button" parent="CoopChoice/Panel/VBox/Buttons" unique_id=418685526]
 custom_minimum_size = Vector2(110, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_6nb1q")
@@ -2022,34 +1942,34 @@ anchor_bottom = 1.0
 theme = ExtResource("1_arv2f")
 script = ExtResource("9_8jgmr")
 
-[node name="Credits" type="CenterContainer" parent="." unique_id=281560217]
+[node name="Credits" type="CenterContainer" parent="." unique_id=1644196320]
 visible = false
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Panel" type="PanelContainer" parent="Credits" unique_id=504937055]
+[node name="Panel" type="PanelContainer" parent="Credits" unique_id=165940233]
 custom_minimum_size = Vector2(840, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_mmb8x")
 
-[node name="VBox" type="VBoxContainer" parent="Credits/Panel" unique_id=1137659689]
+[node name="VBox" type="VBoxContainer" parent="Credits/Panel" unique_id=1438414102]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Credits/Panel/VBox" unique_id=1579637638]
+[node name="Title" type="Label" parent="Credits/Panel/VBox" unique_id=2097459452]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "CREDITS"
 
-[node name="Scroll" type="ScrollContainer" parent="Credits/Panel/VBox" unique_id=1730776470]
+[node name="Scroll" type="ScrollContainer" parent="Credits/Panel/VBox" unique_id=1124156647]
 custom_minimum_size = Vector2(768, 500)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="Text" type="Label" parent="Credits/Panel/VBox/Scroll" unique_id=1828691405]
+[node name="Text" type="Label" parent="Credits/Panel/VBox/Scroll" unique_id=896158576]
 custom_minimum_size = Vector2(740, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
@@ -2157,12 +2077,12 @@ Everything else
 Terrain, trees, textures, sounds and soldiers are generated by the project's own scripts."
 autowrap_mode = 3
 
-[node name="Buttons" type="HBoxContainer" parent="Credits/Panel/VBox" unique_id=635098588]
+[node name="Buttons" type="HBoxContainer" parent="Credits/Panel/VBox" unique_id=672996851]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 2
 
-[node name="BackButton" type="Button" parent="Credits/Panel/VBox/Buttons" unique_id=1860423103]
+[node name="BackButton" type="Button" parent="Credits/Panel/VBox/Buttons" unique_id=1677844835]
 custom_minimum_size = Vector2(110, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_you5t")
@@ -2179,59 +2099,59 @@ theme_override_colors/font_disabled_color = Color(1, 1, 1, 0.35)
 theme_override_font_sizes/font_size = 17
 text = "BACK"
 
-[node name="TestMode" type="CenterContainer" parent="." unique_id=1769141245]
+[node name="TestMode" type="CenterContainer" parent="." unique_id=1730493949]
 visible = false
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Panel" type="PanelContainer" parent="TestMode" unique_id=2049046888]
+[node name="Panel" type="PanelContainer" parent="TestMode" unique_id=71398677]
 custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_l17vh")
 
-[node name="VBox" type="VBoxContainer" parent="TestMode/Panel" unique_id=315554265]
+[node name="VBox" type="VBoxContainer" parent="TestMode/Panel" unique_id=79971361]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="TestMode/Panel/VBox" unique_id=1997800213]
+[node name="Title" type="Label" parent="TestMode/Panel/VBox" unique_id=808262311]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "TEST MODE"
 
-[node name="WaveRow" type="HBoxContainer" parent="TestMode/Panel/VBox" unique_id=995780793]
+[node name="WaveRow" type="HBoxContainer" parent="TestMode/Panel/VBox" unique_id=1155832158]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="TestMode/Panel/VBox/WaveRow" unique_id=329544828]
+[node name="Label" type="Label" parent="TestMode/Panel/VBox/WaveRow" unique_id=783753703]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "Start at battle"
 
-[node name="WaveSpin" type="SpinBox" parent="TestMode/Panel/VBox/WaveRow" unique_id=170459492]
+[node name="WaveSpin" type="SpinBox" parent="TestMode/Panel/VBox/WaveRow" unique_id=1880349787]
 custom_minimum_size = Vector2(120, 40)
 layout_mode = 2
 min_value = 1.0
 max_value = 10.0
 value = 1.0
 
-[node name="Info" type="Label" parent="TestMode/Panel/VBox" unique_id=1378587236]
+[node name="Info" type="Label" parent="TestMode/Panel/VBox" unique_id=796560057]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 0
 text = "Difficulty: Normal"
 
-[node name="Buttons" type="HBoxContainer" parent="TestMode/Panel/VBox" unique_id=1215732416]
+[node name="Buttons" type="HBoxContainer" parent="TestMode/Panel/VBox" unique_id=777818103]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 2
 
-[node name="BackButton" type="Button" parent="TestMode/Panel/VBox/Buttons" unique_id=318966124]
+[node name="BackButton" type="Button" parent="TestMode/Panel/VBox/Buttons" unique_id=1790464306]
 custom_minimum_size = Vector2(110, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_y403r")
@@ -2248,7 +2168,7 @@ theme_override_colors/font_disabled_color = Color(1, 1, 1, 0.35)
 theme_override_font_sizes/font_size = 17
 text = "BACK"
 
-[node name="StartButton" type="Button" parent="TestMode/Panel/VBox/Buttons" unique_id=1139465776]
+[node name="StartButton" type="Button" parent="TestMode/Panel/VBox/Buttons" unique_id=1073596834]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_luvqj")
@@ -2265,7 +2185,7 @@ theme_override_colors/font_disabled_color = Color(1, 1, 1, 0.35)
 theme_override_font_sizes/font_size = 17
 text = "START"
 
-[node name="Sweep" type="ColorRect" parent="TestMode/Panel/VBox/Buttons/StartButton" unique_id=5293572]
+[node name="Sweep" type="ColorRect" parent="TestMode/Panel/VBox/Buttons/StartButton" unique_id=261638982]
 show_behind_parent = true
 material = SubResource("ShaderMaterial_w8dv8")
 layout_mode = 0
@@ -2273,6 +2193,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="MenuSound" type="AudioStreamPlayer" parent="." unique_id=1849603234]
+[node name="MenuSound" type="AudioStreamPlayer" parent="." unique_id=345332406]
 volume_db = -10.0
 bus = &"Ambience"

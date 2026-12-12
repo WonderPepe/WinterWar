@@ -870,3 +870,9 @@ Continue / New campaign / Co-op; difficulty cards with a bright white border for
 shade – white text reads better on a flat ground); START · BATTLE 1 with a white border and the sliding
 shade; Back / Host / Join and the Settings and Controls buttons with thin white borders (no cream). KEEP
 MY RUN stays cream. Details: `notes/day-screen.md`.
+
+## UX5e – the highlight stays where the mouse pointed; white selection frames (2026-12-12)
+Owner found two things: a sepia frame on "Settings" after coming back from it, and a choice (e.g. Co-op)
+flashing highlighted while the mouse moved from one link to the next. Fix tried in the mockup and approved:
+the last thing the mouse pointed at stays selected (a link: white underline); gaps and empty space change
+nothing; every selection frame is white.

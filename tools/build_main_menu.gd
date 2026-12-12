@@ -128,6 +128,7 @@ static func build(theme: Theme) -> Control:
 	snd.tooltip_text = "Menu sound on / off"
 	snd.add_theme_font_size_override("font_size", 13)
 	_style_button(snd, _box(Color(0.03, 0.04, 0.05, 0.45), Color(CREAM, 0.3), 1, 14, 0), _box(Color(CREAM, 0.16), Color(CREAM, 0.9), 1, 14, 0))
+	snd.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), Color(1, 1, 1, 0.9), 1, 14, 0)) # UX5e: selected = white frame
 	snd.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	snd.offset_left = -130
 	snd.offset_top = 18
@@ -315,7 +316,7 @@ static func _box(bg: Color, border: Color, bw: int, mx: float, my: float) -> Sty
 
 
 static func _focus_box() -> StyleBoxFlat:
-	var s := _box(Color(0, 0, 0, 0), GOLD, 2, 0, 0)
+	var s := _box(Color(0, 0, 0, 0), Color(1, 1, 1, 0.9), 2, 0, 0) # UX5e (owner): white, not gold
 	s.draw_center = false
 	s.expand_margin_left = 3
 	s.expand_margin_right = 3
@@ -434,7 +435,13 @@ static func _link(parent: Node, n: String, text: String) -> Button:
 	var empty := StyleBoxEmpty.new()
 	for s in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
 		b.add_theme_stylebox_override(s, empty)
-	b.add_theme_stylebox_override("focus", _focus_box())
+	# UX5e (owner): the selected link = white text + a thin white underline under the word.
+	var line := StyleBoxFlat.new()
+	line.draw_center = false
+	line.border_color = WHITE
+	line.border_width_bottom = 1
+	line.expand_margin_bottom = -8.0 # up from the bottom of the 44 px button, just under the text
+	b.add_theme_stylebox_override("focus", line)
 	b.add_theme_color_override("font_color", Color(1, 1, 1, 0.88))
 	for c in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
 		b.add_theme_color_override(c, WHITE)

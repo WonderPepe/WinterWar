@@ -57,6 +57,12 @@ owner-approved mockup (Claude design canvas "Winter War: Summa – main menu (UX
   + `Sweep` always on. Difficulty cards: no shade (white text reads better) – chosen = white .95 border on
   a flat dark ground, others white .18. Still cream: KEEP MY RUN (the safe choice) and Settings' sliders /
   toggles.
+- **UX5e (2026-12-12, owner-tested mockup fix):** the highlight stays where the mouse last pointed – every
+  menu item (choices, links, Sound) grabs the focus on `mouse_entered`; nothing on `mouse_exited` (the
+  UX5d "link hover hides the highlight" flashed the focused choice while the mouse crossed the gaps between
+  the links). Selected link = white text + a 1 px white underline (focus StyleBoxFlat, bottom border,
+  `expand_margin_bottom` −8); Sound = white frame. All selection frames are white (`_focus_box()` was gold –
+  the "sepia border" on Settings after Back).
 - (UX5) Look: `assets/photos/menu_sa_kuva_144608.jpg` (SA-kuva 144608, cropped, greyscale, contrast 1.1 and
   brightness 0.72 BAKED in – no shader; lossy WebP 0.85 on import), `Fade` (gradient, dark on the left)
   and `Vignette` (radial gradient). The photo stays STILL (UX5b, owner: the slow zoom flickered – a
