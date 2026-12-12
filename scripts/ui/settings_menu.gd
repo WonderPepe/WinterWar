@@ -125,6 +125,23 @@ func _refresh_labels() -> void:
 	note.text = QUALITY_HELP[clampi(quality.selected, 0, QUALITY_HELP.size() - 1)]
 
 
+## UX5d (owner, version B): the menus' secondary buttons – a thin white border, brighter with a light
+## tint on hover (Settings, Controls; the main menu's panels are built the same way).
+static func white_button(b: Button) -> void:
+	for st in ["normal", "hover", "pressed", "hover_pressed"]:
+		var box := StyleBoxFlat.new()
+		var hot: bool = st != "normal"
+		box.bg_color = Color(1, 1, 1, 0.1 if hot else 0.02)
+		box.border_color = Color(1, 1, 1, 0.9 if hot else 0.35)
+		box.set_border_width_all(1)
+		box.set_corner_radius_all(2)
+		box.content_margin_left = 22
+		box.content_margin_right = 22
+		b.add_theme_stylebox_override(st, box)
+	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(c, Color.WHITE)
+
+
 ## UX5: a gold heading row (heading + two empty cells, the grid has 3 columns) before each group.
 func _add_sections() -> void:
 	grid.add_theme_constant_override("v_separation", 8)
@@ -167,3 +184,5 @@ func _add_benchmark_button() -> void:
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(gap)
 	back.reparent(row)
+	white_button(back)
+	white_button(benchmark_button)

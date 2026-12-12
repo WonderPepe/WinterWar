@@ -863,3 +863,10 @@ first, then field 144608, bunker 129503; every 30 s a 5 s crossfade (owner's num
 panel; each later menu visit starts with the next photo. Web budget raised by the owner (README):
 ≤ 100 MB uncompressed, target ≤ 30 MB compressed; loading time and runtime performance first – the
 briefing photos went back to WebP 0.85. Details: `notes/day-screen.md`.
+
+## UX5d – white menu buttons everywhere (2026-12-12)
+Owner's edits on the version-B mockup, built: hovering the links (Settings…) takes the highlight off
+Continue / New campaign / Co-op; difficulty cards with a bright white border for the chosen one (no
+shade – white text reads better on a flat ground); START · BATTLE 1 with a white border and the sliding
+shade; Back / Host / Join and the Settings and Controls buttons with thin white borders (no cream). KEEP
+MY RUN stays cream. Details: `notes/day-screen.md`.

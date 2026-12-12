@@ -73,6 +73,8 @@ var photo_index: int = 0 ## UX5c: PHOTOS[photo_index] is showing.
 var photo_left: float = PHOTO_INTERVAL ## Seconds until the next photo (counts only while the menu itself shows).
 var _photo_textures: Array[Texture2D] = [null, null, null]
 var _photo_fading: bool = false
+var _choice_highlight: bool = true ## UX5d: false while the mouse is on a link (Settings, …).
+var _choice_focus_box: Dictionary = {} ## Button → its white focus border.
 
 
 func _ready() -> void:
@@ -259,16 +261,39 @@ func next_photo() -> void:
 ## UX5c: the menu's choices (Continue, New campaign, Co-op): the selected one has the border and the
 ## sliding shade. The mouse selects too (hover = focus), so only one is ever highlighted.
 func _setup_choices() -> void:
+	# UX5d (owner): while the mouse is on Settings · Controls · Credits · Quit · Test Mode or Sound, no
+	# choice is highlighted (the keyboard focus stays, so the arrows still work).
+	for l: Button in [settings_button, controls_button, credits_button, quit_button, test_button, sound_button]:
+		l.mouse_entered.connect(func() -> void: _set_choice_highlight(false))
+		l.mouse_exited.connect(func() -> void: _set_choice_highlight(true))
+	# The "go" buttons' shade knows their width.
+	for g: Button in [new_start, test_start]:
+		var gs := g.get_node_or_null("Sweep") as ColorRect
+		if gs:
+			g.resized.connect(func() -> void: (gs.material as ShaderMaterial).set_shader_parameter("width_px", g.size.x))
 	for b: Button in [continue_button, new_big_button, new_button, coop_button]:
+		_choice_focus_box[b] = b.get_theme_stylebox("focus")
 		var sweep := b.get_node("Sweep") as ColorRect
 		b.mouse_entered.connect(func() -> void:
+			_set_choice_highlight(true)
 			if b.is_visible_in_tree():
 				b.grab_focus())
-		b.focus_entered.connect(func() -> void: sweep.visible = true)
+		b.focus_entered.connect(func() -> void: sweep.visible = _choice_highlight)
 		b.focus_exited.connect(func() -> void: sweep.visible = false)
 		b.resized.connect(func() -> void: (sweep.material as ShaderMaterial).set_shader_parameter("width_px", b.size.x))
 		(sweep.material as ShaderMaterial).set_shader_parameter("width_px", b.size.x)
 		sweep.visible = b.has_focus()
+
+
+## Shows / hides the selected choice's border and shade without moving the keyboard focus.
+func _set_choice_highlight(on: bool) -> void:
+	_choice_highlight = on
+	for b: Button in _choice_focus_box:
+		(b.get_node("Sweep") as ColorRect).visible = on and b.has_focus()
+		if on:
+			b.add_theme_stylebox_override("focus", _choice_focus_box[b])
+		else:
+			b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 ## (UX5b: the photo stays still. A slow zoom moved it less than a pixel per frame, and the photo's
 ## fine detail shimmered – the owner saw it as flickering. Don't move the photo.)

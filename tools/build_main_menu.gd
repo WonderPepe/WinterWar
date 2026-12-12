@@ -183,10 +183,11 @@ static func _build_new_campaign(mm: Control) -> void:
 		b.button_group = group
 		b.custom_minimum_size = Vector2(196, 136)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var normal := _box(Color(CREAM, 0.04), Color(CREAM, 0.3), 2, 16, 16)
-		var hover := _box(Color(CREAM, 0.08), Color(CREAM, 0.9), 2, 16, 16)
-		var on := _box(Color(CREAM, 0.16), CREAM, 2, 16, 16)
-		on.border_width_bottom = 6
+		# UX5d (owner): no shade on the cards (white text reads better) – the chosen card has a bright
+		# white border on a flat dark ground, the others a faint outline.
+		var normal := _box(Color(1, 1, 1, 0.02), Color(1, 1, 1, 0.18), 2, 16, 16)
+		var hover := _box(Color(1, 1, 1, 0.04), Color(1, 1, 1, 0.6), 2, 16, 16)
+		var on := _box(Color(1, 1, 1, 0.08), Color(1, 1, 1, 0.95), 2, 16, 16)
 		_style_button(b, normal, hover, on)
 		b.add_theme_stylebox_override("hover_pressed", on)
 		var inner: VBoxContainer = _add(b, VBoxContainer.new(), "VBox")
@@ -204,7 +205,7 @@ static func _build_new_campaign(mm: Control) -> void:
 	_gap(vb, "Gap", 10)
 	var row := _button_row(vb)
 	_menu_button(row, "BackButton", "BACK", Vector2(110, 46), HORIZONTAL_ALIGNMENT_CENTER)
-	_primary_button(row, "StartButton", "START · BATTLE 1")
+	_go_button(row, "StartButton", "START · BATTLE 1")
 
 
 static func _build_confirm(mm: Control) -> void:
@@ -273,7 +274,7 @@ static func _build_test_mode(mm: Control) -> void:
 	_text(vb, "Info", "Difficulty: Normal", 15)
 	var row := _button_row(vb)
 	_menu_button(row, "BackButton", "BACK", Vector2(110, 44), HORIZONTAL_ALIGNMENT_CENTER)
-	_primary_button(row, "StartButton", "START")
+	_go_button(row, "StartButton", "START")
 
 
 # ---------------------------------------------------------------- pieces
@@ -339,15 +340,34 @@ static func _menu_button(parent: Node, n: String, text: String, size := Vector2(
 	b.alignment = align
 	b.custom_minimum_size = size
 	b.add_theme_font_size_override("font_size", 19 if size.y >= 52 else 17)
-	_style_button(b, _box(Color(0.03, 0.04, 0.05, 0.55), Color(CREAM, 0.45), 1, 24, 0),
-			_box(Color(CREAM, 0.16), Color(CREAM, 0.9), 1, 24, 0))
+	# UX5d (owner, version B): white thin border; brighter border + a light tint on hover.
+	_style_button(b, _box(Color(1, 1, 1, 0.02), Color(1, 1, 1, 0.35), 1, 24, 0),
+			_box(Color(1, 1, 1, 0.1), Color(1, 1, 1, 0.9), 1, 24, 0))
 	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(c, WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.35))
 	return b
 
 
-## The cream button: the one thing to do on the screen.
+## UX5d (owner, version B): the panel's "go" button (START · BATTLE 1): a white border and the sliding
+## white → black → white shade all the time (`Sweep` always on).
+static func _go_button(parent: Node, n: String, text: String) -> Button:
+	var b := _menu_button(parent, n, text, Vector2(0, 46), HORIZONTAL_ALIGNMENT_CENTER)
+	b.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0), Color(1, 1, 1, 0.9), 1, 28, 0))
+	b.add_theme_stylebox_override("hover", _box(Color(1, 1, 1, 0.06), Color(1, 1, 1, 1), 1, 28, 0))
+	b.add_theme_stylebox_override("pressed", _box(Color(1, 1, 1, 0.1), Color(1, 1, 1, 1), 1, 28, 0))
+	var sweep: ColorRect = _add(b, ColorRect.new(), "Sweep")
+	sweep.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sweep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sweep.show_behind_parent = true
+	var mat := ShaderMaterial.new()
+	mat.shader = load(SWEEP_SHADER)
+	sweep.material = mat
+	b.move_child(sweep, 0)
+	return b
+
+
+## The cream button: the one thing to do on the screen (now only KEEP MY RUN – the safe choice).
 static func _primary_button(parent: Node, n: String, text: String) -> Button:
 	var b: Button = _add(parent, Button.new(), n)
 	b.text = text

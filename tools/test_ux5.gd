@@ -63,6 +63,15 @@ func _ready() -> void:
 	await frames(1)
 	check(menu.coop_button.has_focus() and menu.coop_button.get_node("Sweep").visible
 			and not menu.new_big_button.get_node("Sweep").visible, "UX5c: the mouse moves the selection (one highlighted)")
+	# UX5d: the mouse on a link (Settings…) takes the highlight away; back on a choice it returns.
+	menu.settings_button.mouse_entered.emit()
+	check(menu.coop_button.has_focus() and not menu.coop_button.get_node("Sweep").visible
+			and menu.coop_button.get_theme_stylebox("focus") is StyleBoxEmpty, "UX5d: mouse on Settings – no choice highlighted")
+	menu.settings_button.mouse_exited.emit()
+	menu.new_big_button.mouse_entered.emit()
+	await frames(1)
+	check(menu.new_big_button.get_node("Sweep").visible and menu.new_big_button.get_theme_stylebox("focus") is StyleBoxFlat,
+			"UX5d: back on a choice, it is highlighted again")
 	menu.new_big_button.grab_focus()
 	var shader_w: float = (menu.new_big_button.get_node("Sweep").material as ShaderMaterial).get_shader_parameter("width_px")
 	check(absf(shader_w - menu.new_big_button.size.x) < 1.0, "UX5c: the shade knows the button's width (%.0f px)" % shader_w)
@@ -86,6 +95,14 @@ func _ready() -> void:
 	check(menu.new_start.has_focus(), "Start has the focus")
 	menu.cards[0].pressed.emit()
 	check(Settings.difficulty == 0, "the Easy card sets the difficulty")
+	# UX5d: white cards (bright border = chosen), START with the shade, BACK with a thin white border.
+	var on_box := menu.cards[0].get_theme_stylebox("pressed") as StyleBoxFlat
+	var off_box := menu.cards[0].get_theme_stylebox("normal") as StyleBoxFlat
+	check(on_box.border_color.is_equal_approx(Color(1, 1, 1, 0.95)) and off_box.border_color.a < 0.3,
+			"UX5d: the chosen card has a bright white border, the others a faint one")
+	check(menu.new_start.get_node("Sweep").visible and menu.new_back.get_theme_stylebox("normal") is StyleBoxFlat
+			and (menu.new_back.get_theme_stylebox("normal") as StyleBoxFlat).border_color.is_equal_approx(Color(1, 1, 1, 0.35)),
+			"UX5d: START has the sliding shade, BACK a thin white border")
 	menu.new_back.pressed.emit()
 	check(not menu.new_panel.visible and not menu.dim.visible and menu.menu_box.visible and menu.new_big_button.has_focus(),
 		"Back closes it, the focus goes back")
@@ -105,6 +122,8 @@ func _ready() -> void:
 	menu.settings_button.pressed.emit()
 	await frames(1)
 	var sm: SettingsMenu = menu.settings_menu
+	check((sm.back.get_theme_stylebox("normal") as StyleBoxFlat).border_color.is_equal_approx(Color(1, 1, 1, 0.35)),
+		"UX5d: Settings' buttons have the thin white border")
 	check(sm.visible and sm.benchmark_button != null and sm.benchmark_button.is_visible_in_tree(), "Settings has Run benchmark (main menu)")
 	check(sm.grid.get_node_or_null("SectionGraphics") != null and sm.grid.get_node_or_null("SectionSound") != null, "Settings has section headings")
 	sm.quality.select(0)

@@ -49,6 +49,14 @@ owner-approved mockup (Claude design canvas "Winter War: Summa – main menu (UX
   hover = `grab_focus`, so one at a time) has a 1 px white focus border and `Sweep` (ColorRect,
   `show_behind_parent`, `menu_sweep.gdshader`: white .34 → black .45 → white, 760 px pattern, 8 s per pass,
   `width_px` = the button's width). CONTINUE is white text now (was the cream button).
+- **UX5d (2026-12-12, owner's later edits of "version B"):** the mouse on Settings · Controls · Credits ·
+  Quit · Test Mode · Sound takes the highlight off the choices (`_set_choice_highlight`, the keyboard
+  focus stays). Panel buttons (`_menu_button`: Back, Host, Join; `SettingsMenu.white_button()` for Settings'
+  Back / Run benchmark and Controls' Back – also in the pause menu): thin white border (white .35), hover
+  white .9 + a light tint. "Go" buttons (`_go_button`: START · BATTLE 1, Test Mode's START): white border
+  + `Sweep` always on. Difficulty cards: no shade (white text reads better) – chosen = white .95 border on
+  a flat dark ground, others white .18. Still cream: KEEP MY RUN (the safe choice) and Settings' sliders /
+  toggles.
 - (UX5) Look: `assets/photos/menu_sa_kuva_144608.jpg` (SA-kuva 144608, cropped, greyscale, contrast 1.1 and
   brightness 0.72 BAKED in – no shader; lossy WebP 0.85 on import), `Fade` (gradient, dark on the left)
   and `Vignette` (radial gradient). The photo stays STILL (UX5b, owner: the slow zoom flickered – a

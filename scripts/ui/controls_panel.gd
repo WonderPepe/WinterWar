@@ -49,6 +49,7 @@ const DEBUG_ROWS: Array = [
 
 func _ready() -> void:
 	back.pressed.connect(close)
+	SettingsMenu.white_button(back) # UX5d
 	_fill()
 
 
