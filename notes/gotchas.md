@@ -159,3 +159,4 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   (LoadingScreen.start_now() does).
 - (UX7) In single player `WaveSpawner` doesn't count down while a `LoadingScreen` exists – a test that starts the game
   through `LoadingScreen.go()` must call `start_now()` (or set `_timer = 0`) before it expects a wave.
+- A test that checks a pulsing label (e.g. TrenchAlert, alpha 0.3–1.0 by the clock) must only check "not hidden" (> 0.25): test_ux7 checked > 0.5 and failed on GitHub at a dim moment (fixed 12 Dec 2026).

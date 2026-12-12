@@ -65,10 +65,11 @@ func _ready() -> void:
 	check(hud.wave_label.modulate.a < 0.1 and hud.enemies_label.modulate.a < 0.1 and hud.score_label.modulate.a < 0.1,
 		"the top block waits while the banner is up")
 	var director := get_tree().get_first_node_in_group("match_director") as MatchDirector
-	# (the director counts the Soviets in the trench every frame: set it and draw the HUD at once)
+	# (the director counts the Soviets in the trench every frame: set it and draw the HUD at once;
+	# the warning pulses 0.3–1.0, so only "not hidden" is checked – 0.5 failed on GitHub at a dim moment)
 	director.in_trench = 2
 	hud._update_waves(0.0)
-	check(not HUD.TOP_BLOCK.has("TrenchAlert") and hud.trench_label.visible and hud.trench_label.modulate.a > 0.5
+	check(not HUD.TOP_BLOCK.has("TrenchAlert") and hud.trench_label.visible and hud.trench_label.modulate.a > 0.25
 			and hud.wave_banner.modulate.a > 0.5, "…but 'SOVIETS IN THE TRENCH' shows at once, during the banner")
 	director.in_trench = 0
 	await seconds(hud.start_banner_time)
