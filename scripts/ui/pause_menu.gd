@@ -49,6 +49,8 @@ func _process(_delta: float) -> void:
 		# The loading screen asks for the first click itself ("Click to start the battle").
 		_ignore_until = _now() + RECAPTURE_GRACE
 		return
+	if TouchControls.active:
+		return # MB1: a phone has no mouse lock – the pause menu opens only from its button
 	if not is_open and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and _now() > _ignore_until:
 		open()
 

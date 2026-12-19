@@ -171,7 +171,13 @@ you work on. Update this file and the right note at the end of every milestone.
   `notes/tools.md` "MB0 mobile lab"; owner's phone, 19 Dec: Mali-G51 / Firefox ≈ 30 fps, CPU-bound (physics + draw calls) → MB0 passed with
   conditions, results in the plan doc section 10; gyro axis order fixed; MB0b series 20 Dec: 12 alive + physics
   30/s + bodies / hit effects hidden = 32 fps in Chrome → gate passed; physics ~20 ms/frame is the main cost and does
-  not shrink with fewer soldiers – plan doc section 11). Full touch controls (`claude/plan-mobile-touch.md`) parked.
+  not shrink with fewer soldiers – plan doc section 11)
+  MB1 (20 Dec): touch controls for the Maxim – `TouchControls` (Player child "Touch": FIRE hold + drag, SIGHTS
+  toggle, BELT, II pause, finger-drag aim, "Turn your phone sideways" + paused) and `GyroInput` (child "Gyro",
+  phone turning speed → look, 1:1, × sights slow-down), made ONLY when the static `TouchControls.active` is set (the
+  lab's "MB1 – Try the Maxim" now, the mobile battle in MB2) – campaign / desktop / co-op never. `PlayerInput` touch
+  branch (fire / sights / belt from the buttons, never from mouse actions – a tap is also a click); the pause menu
+  doesn't open by itself in touch mode (no mouse lock on a phone). Crouch + Throw back → MB2.. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0

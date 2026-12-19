@@ -56,6 +56,9 @@ func block_fire_until_release() -> void:
 
 
 func _process(_delta: float) -> void:
+	if TouchControls.active:
+		_touch_process()
+		return
 	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if captured and not _was_captured:
 		_block_fire_until_release = true # the click that grabbed the mouse must not shoot
@@ -101,6 +104,26 @@ func _process(_delta: float) -> void:
 			request_debug_tank.rpc_id(1, true)
 		if Input.is_action_just_pressed("debug_destroy_tank"):
 			request_debug_tank.rpc_id(1, false)
+
+
+## MB1: the mobile battle – fire / sights / reload come from the on-screen buttons (TouchControls),
+## never from the mouse actions (a tap is also a mouse click, and must not fire). No walking on the
+## gun; the look comes from TouchControls (finger drag) and GyroInput.
+func _touch_process() -> void:
+	move_dir = Vector2.ZERO
+	sprint_held = false
+	crouch_held = false
+	var touch := get_parent().get_node_or_null("Touch") as TouchControls
+	if touch == null:
+		fire_held = false
+		aim_held = false
+		return
+	aim_held = touch.sights_on
+	if _block_fire_until_release and not touch.fire_held:
+		_block_fire_until_release = false
+	fire_held = touch.fire_held and not _block_fire_until_release
+	if touch.consume_reload():
+		request_reload.rpc_id(1)
 
 
 ## Mouse look uses _input (not _unhandled_input): while the mouse is captured, no on-screen

@@ -99,4 +99,6 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
 - Proof at each lab build (19 Dec: done): export "Web" and compare with the last release file by file – only
   `index.html` (the pck size) and in the pck only `project.binary` (the 3 `.lab` keys) + `uid_cache.bin` (same entries,
   other order); no `res://lab/` file; `index.wasm` byte-identical.
-
+- MB1: `lab/lab_try.gd` (lab button "MB1 – Try the Maxim (touch)": TouchControls.active, the MB0b D profile –
+  12 alive, physics 30/s, 540 lines, Low – on the Maxim, put back on it after a respawn; everything reset when the
+  battle is left). `tools/test_mb1.gd`: the touch controls with fake fingers (switch off = nothing new).

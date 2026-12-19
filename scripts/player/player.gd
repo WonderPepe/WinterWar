@@ -125,6 +125,14 @@ func _ready() -> void:
 	bandages = max_bandages
 	var local: bool = is_local_player()
 	camera.current = local
+	if local and TouchControls.active:
+		# MB1: the mobile battle only – on-screen buttons + gyro aiming for this player.
+		var touch := TouchControls.new()
+		touch.name = "Touch"
+		add_child(touch)
+		var gyro := GyroInput.new()
+		gyro.name = "Gyro"
+		add_child(gyro)
 	snow_particles.emitting = local        # each player only simulates their own snowfall
 	snow_particles.amount = Settings.preset().snow_amount
 	var weather := get_tree().get_first_node_in_group("weather") as DuskLight
