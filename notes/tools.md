@@ -34,6 +34,9 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
   editor, edit the .tscn files (or the editor) instead of regenerating, unless he agrees.
 - `build_main_menu.gd` (UX5) builds only `ui/main_menu.tscn` and can be run alone (see
   `notes/day-screen.md` "Main menu (UX5)"). `shots_ux5.gd`: screenshots of the menu and its panels.
+  `shots_ux8.gd [prefix]` (UX8 phone layout, run with `--resolution 390x844` upright or `844x390` sideways),
+  `test_ux8.gd` (UX8: a computer gets the old menu untouched, a phone the centred layout / note / cards column,
+  720 × 1280 upright, 1280 × 720 sideways and after leaving the menu).
 - `bake_csg.gd` bakes `levels/source/trench_csg.tscn` into `levels/baked/*.res`; then rebuild the
   level (`build_scenes.gd`) and run `bake_nav.gd`. `make_sounds.py` synthesizes placeholder sounds.
 - Run tests through `tools/run.gd` (see above): `test_m1.gd` … `test_m5.gd`,

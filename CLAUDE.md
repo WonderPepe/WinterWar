@@ -160,6 +160,10 @@ you work on. Update this file and the right note at the end of every milestone.
   UX5d: white buttons everywhere in the menus (thin white border; START with the sliding shade; chosen
   difficulty card = bright white border). UX5e: the highlight stays where the mouse last pointed (a
   link: white underline; no flash in the gaps); all selection frames white.
+  UX8: the main menu on a phone / tablet (browser, touch screen and no mouse / touchpad – laptops and
+  bigger screens unchanged): centred, bigger, the owner's "designed for keyboard and mouse" note in a white
+  frame, cards one under another; upright laid out for 720 × 1280 (`PhoneLayout`, made in code). Details
+  `notes/day-screen.md`.
   Next: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0

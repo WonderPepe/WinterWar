@@ -73,6 +73,7 @@ var photo_index: int = 0 ## UX5c: PHOTOS[photo_index] is showing.
 var photo_left: float = PHOTO_INTERVAL ## Seconds until the next photo (counts only while the menu itself shows).
 var _photo_textures: Array[Texture2D] = [null, null, null]
 var _photo_fading: bool = false
+var phone_layout: PhoneLayout = null ## UX8: only on a phone or tablet (PhoneLayout.is_phone()), else null.
 
 
 func _ready() -> void:
@@ -122,6 +123,11 @@ func _ready() -> void:
 	_setup_sound()
 	_setup_photos()
 	_setup_choices()
+	if PhoneLayout.is_phone(): # UX8: a phone / tablet gets the centred layout and the owner's note
+		phone_layout = PhoneLayout.new()
+		phone_layout.name = "PhoneLayout"
+		add_child(phone_layout)
+		phone_layout.setup(self)
 	(continue_button if continue_button.visible else new_big_button).grab_focus()
 	if NetworkManager.last_message != "":
 		# NET1: why the co-op game ended (e.g. the host left).

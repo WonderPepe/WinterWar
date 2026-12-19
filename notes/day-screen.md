@@ -63,6 +63,20 @@ owner-approved mockup (Claude design canvas "Winter War: Summa – main menu (UX
   the links). Selected link = white text + a 1 px white underline (focus StyleBoxFlat, bottom border,
   `expand_margin_bottom` −8); Sound = white frame. All selection frames are white (`_focus_box()` was gold –
   the "sepia border" on Settings after Back).
+- **UX8 (2026-12-19, owner-approved mockup): the menu on a phone / tablet.** `PhoneLayout`
+  (`scripts/ui/phone_layout.gd`, main menu child "PhoneLayout" made in code ONLY when
+  `PhoneLayout.is_phone()`): browser + `matchMedia('(pointer: coarse)')` and no `(any-pointer: fine)` –
+  a laptop with a touch screen still has its touchpad = computer. Owner: **no change at all on laptops /
+  bigger screens** (not even a narrow desktop window). On a phone: everything centred (owner: left-aligned
+  makes no sense on a small screen), bigger text, `Fade` dark from the top, big buttons 560 wide (the
+  date line fits), the owner's note under the links in a plain white frame (`PhoneNote`, text in
+  `PhoneLayout.NOTE` – don't reword), New campaign 640 wide with the cards one under another
+  (`CardColumn`, text centred), Credits / Controls narrower (Controls' descriptions wrap), Settings'
+  "3D picture" hint invisible and 0 wide (a grid cell – hiding it shifts the rows). Upright (window taller
+  than wide) `root.content_scale_size` = 720 × 1280 (≈ 1.8× bigger on the phone), sideways 1280 × 720 with
+  the menu vertically centred and smaller gaps; turning the phone switches (`size_changed` → `fit_to`).
+  `_exit_tree` puts 1280 × 720 back – loading screen and battle unchanged. Launch option `--phone` /
+  `PhoneLayout.forced` for screenshots / tests (`shots_ux8.gd`, `test_ux8.gd`).
 - (UX5) Look: `assets/photos/menu_sa_kuva_144608.jpg` (SA-kuva 144608, cropped, greyscale, contrast 1.1 and
   brightness 0.72 BAKED in – no shader; lossy WebP 0.85 on import), `Fade` (gradient, dark on the left)
   and `Vignette` (radial gradient). The photo stays STILL (UX5b, owner: the slow zoom flickered – a

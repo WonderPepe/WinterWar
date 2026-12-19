@@ -876,3 +876,13 @@ Owner found two things: a sepia frame on "Settings" after coming back from it, a
 flashing highlighted while the mouse moved from one link to the next. Fix tried in the mockup and approved:
 the last thing the mouse pointed at stays selected (a link: white underline); gaps and empty space change
 nothing; every selection frame is white.
+
+## UX8 – the main menu on a phone (2026-12-19)
+Owner: the game can't really be played on a phone, but the landing page (= the main menu, the game starts
+straight into it) should fit and scale on one. Decisions: **no change on laptops or bigger screens** – the
+game detects a phone / tablet (touch screen, no mouse / touchpad) and only then lays the menu out for it;
+the owner's note "This game is designed for keyboard and mouse controls. Please switch to a desktop
+computer to play"; everything centred (also held sideways); the New campaign cards were too narrow → one
+under another; the note in a plain white frame like the other frames (not gold). Mockup rendered in Godot
+and approved before building. Details: `notes/day-screen.md` "UX8".
+
