@@ -81,3 +81,22 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
   `test_bayonet_death.gd` (MC4: the 5 s scene – looks down, no mouse look, hands on his barrel, HUD fades, damage can't cut it short, eyes on his face, sounds fade, pull-out at 3.2 s, knees, dead at ~5 s, black, all back after the respawn; killing the Soviet changes nothing), `shots_bayonet_death.gd [prefix]` (MC4: the scene from the player's eyes; needs xvfb),
   `soak_m3.gd`: automated checks. `shots*.gd`: screenshots (need a GL window).
   Run all tests before every commit (`tools/run_all.gd`, see above).
+
+## MB0 mobile lab (`lab/`, 19 Dec 2026) – kept out of the real game
+- `lab/mb0_lab.tscn` + `.gd` (lab page: phone details, gyro readout + dot, invert switches, bunker test buttons,
+  results to copy), `lab/lab_run.gd` (bunker test: on the Maxim, god mode, Low quality in memory only, 24 riflemen
+  like the benchmark, bursts, gyro / drag aim, 60 s measured), `lab/lab_gyro.gd` (browser `devicemotion` turning
+  speed → look; the permission + full screen asked inside a real DOM tap), `lab/finish_lab_build.py`.
+  No `class_name` in lab files (they would land in the production class cache).
+- Isolation: the "Web" and "Windows Desktop" presets exclude `lab/*`; the "Web Lab" preset (custom feature `lab`,
+  phone texture formats ETC2/ASTC on, `export/lab/`) is the only one with it. `project.godot` keys ending in `.lab`
+  (main scene = the lab page, own user folder `WinterWarSummaLab`) are only read by a lab build.
+  `finish_lab_build.py` adds `"persistentPaths":[]` (the lab never touches the browser storage it would share with the
+  real game on wonderpepe.github.io) and `noindex`. `test_mb0.gd` checks the presets / settings.
+- Build: `godot --headless --path . --export-release "Web Lab" export/lab/index.html`, then
+  `python3 lab/finish_lab_build.py export/lab <the WinterWar-lab repository folder>`. The lab is published from the
+  separate throwaway repository `WinterWar-lab` (GitHub Pages, wonderpepe.github.io/WinterWar-lab/) – NEVER `docs/`.
+- Proof at each lab build (19 Dec: done): export "Web" and compare with the last release file by file – only
+  `index.html` (the pck size) and in the pck only `project.binary` (the 3 `.lab` keys) + `uid_cache.bin` (same entries,
+  other order); no `res://lab/` file; `index.wasm` byte-identical.
+
