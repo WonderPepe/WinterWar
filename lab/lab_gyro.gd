@@ -89,16 +89,27 @@ static func read() -> Dictionary:
 
 
 ## The phone's turning speed as look speed (radians per second): x = pitch (up +), y = yaw (left +).
-## Phone held sideways: world up is along the device's x axis, the screen's right along ∓y.
-## (A first guess from the spec – the lab's invert switches find the right signs on a real phone.)
-static func look_rate(rate: Vector3, angle: int, invert_yaw: bool, invert_pitch: bool) -> Vector2:
-	var side: float = -1.0 if (angle == 270 or angle == -90) else 1.0
-	var yaw: float = deg_to_rad(rate.y) * side
-	var pitch: float = -deg_to_rad(rate.z) * side
-	if angle == 0 or angle == 180: # upright: up along y (gamma), right along x (beta)
-		var s: float = 1.0 if angle == 0 else -1.0
-		yaw = deg_to_rad(rate.z) * s
-		pitch = deg_to_rad(rate.y) * s
+## `xyz_order`: the browser gives (alpha, beta, gamma) as turning around the device's (x, y, z) – what the
+## owner's phone does (MB0, 19 Dec: tilting up/down moved the dot sideways with the standard order).
+## false = the standard order (alpha = z, beta = x, gamma = y).
+## Phone held sideways: world up is along the device's x axis, the screen's right along -y (90°) / +y (270°).
+static func look_rate(rate: Vector3, angle: int, invert_yaw: bool, invert_pitch: bool, xyz_order: bool = true) -> Vector2:
+	var dev: Vector3 = rate if xyz_order else Vector3(rate.y, rate.z, rate.x) # turning around device x, y, z (deg/s)
+	var yaw: float = 0.0
+	var pitch: float = 0.0
+	match angle:
+		90:
+			yaw = deg_to_rad(dev.x)
+			pitch = -deg_to_rad(dev.y)
+		270, -90:
+			yaw = -deg_to_rad(dev.x)
+			pitch = deg_to_rad(dev.y)
+		180:
+			yaw = -deg_to_rad(dev.y)
+			pitch = -deg_to_rad(dev.x)
+		_: # upright: up along y, right along x
+			yaw = deg_to_rad(dev.y)
+			pitch = deg_to_rad(dev.x)
 	return Vector2(-pitch if invert_pitch else pitch, -yaw if invert_yaw else yaw)
 
 

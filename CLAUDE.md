@@ -168,7 +168,8 @@ you work on. Update this file and the right note at the end of every milestone.
   Next (owner, 19 Dec): the MOBILE BUNKER BATTLE MB0–MB4 – a phone-only battle on the Maxim with gyro aiming;
   owner decisions + plan in project doc `claude/plan-mobile-bunker-battle.md` (start with MB0: phone speed + gyro
   test page – BUILT: `lab/`, "Web Lab" preset, published only from the separate repo WinterWar-lab, see
-  `notes/tools.md` "MB0 mobile lab"; waiting for the owner's phone results). Full touch controls (`claude/plan-mobile-touch.md`) parked.
+  `notes/tools.md` "MB0 mobile lab"; owner's phone, 19 Dec: Mali-G51 / Firefox ≈ 30 fps, CPU-bound (physics + draw calls) → MB0 passed with
+  conditions, results in the plan doc section 10; gyro axis order fixed). Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0

@@ -11,6 +11,7 @@ const GAME_SCENE: String = "res://scenes/game.tscn"
 
 static var invert_yaw: bool = false
 static var invert_pitch: bool = false
+static var xyz_order: bool = true ## true: alpha/beta/gamma = device x/y/z (the owner's phone); false: the web standard.
 static var last_results: String = "" ## The latest bunker test (kept while the page is open).
 
 var _gyro_label: Label
@@ -42,7 +43,7 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 10)
 	scroll.add_child(col)
 	_label(col, "WINTER WAR: SUMMA – MOBILE LAB (MB0)", 30)
-	_label(col, "1. Turn the phone sideways and tap anywhere once (asks for motion access + full screen).", 20)
+	_label(col, "1. Turn the phone sideways and tap anywhere once (asks for motion access + full screen). Turn left/right and tilt up/down: the dot should follow.", 20)
 	var info := _label(col, LabGyro.device_text() + "\nGodot sees: %s / %s" % [RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()], 16)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var gyro_row := HBoxContainer.new()
@@ -60,6 +61,7 @@ func _ready() -> void:
 	gyro_col.add_child(toggles)
 	_toggle(toggles, "Invert left/right", invert_yaw, func(on: bool) -> void: invert_yaw = on)
 	_toggle(toggles, "Invert up/down", invert_pitch, func(on: bool) -> void: invert_pitch = on)
+	_toggle(toggles, "Standard axis order", not xyz_order, func(on: bool) -> void: xyz_order = not on)
 	_button(toggles, "Centre dot", func() -> void: _dot = Vector2.ZERO)
 	_label(col, "2. Run the bunker test (60 s on the Maxim; turn the phone or drag to aim):", 20)
 	var runs := HBoxContainer.new()
@@ -80,7 +82,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var g: Dictionary = LabGyro.read()
-	var look: Vector2 = LabGyro.look_rate(g.rate, g.angle, invert_yaw, invert_pitch)
+	var look: Vector2 = LabGyro.look_rate(g.rate, g.angle, invert_yaw, invert_pitch, xyz_order)
 	_dot += Vector2(-look.y, -look.x) * delta # screen: right = turning right, down = looking down
 	_dot = _dot.clamp(Vector2(-1.5, -1.0), Vector2(1.5, 1.0))
 	_rate_time += delta

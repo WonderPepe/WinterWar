@@ -38,12 +38,16 @@ func _ready() -> void:
 	await get_tree().process_frame
 	check(lab.get_child_count() > 0, "the lab page builds")
 	lab.queue_free()
-	# Phone sideways (90°): turning left = beta + → yaw +; tilting up = gamma − → pitch +.
-	var l: Vector2 = LabGyro.look_rate(Vector3(0, 90, 0), 90, false, false)
-	check(l.y > 1.5 and absf(l.x) < 0.001, "90°: beta turns left/right")
-	l = LabGyro.look_rate(Vector3(0, 0, -90), 90, false, false)
-	check(l.x > 1.5 and absf(l.y) < 0.001, "90°: gamma tilts up/down")
-	check(LabGyro.look_rate(Vector3(0, 90, 0), 270, false, false).y < -1.5, "270°: the other way round")
-	check(LabGyro.look_rate(Vector3(0, 90, 0), 90, true, false).y < -1.5, "invert left/right works")
+	# Phone sideways (90°), the owner's phone (alpha/beta/gamma = device x/y/z): turning left = alpha + → yaw +;
+	# tilting up = beta − → pitch +.
+	var l: Vector2 = LabGyro.look_rate(Vector3(90, 0, 0), 90, false, false)
+	check(l.y > 1.5 and absf(l.x) < 0.001, "90°: alpha (device x) turns left/right")
+	l = LabGyro.look_rate(Vector3(0, -90, 0), 90, false, false)
+	check(l.x > 1.5 and absf(l.y) < 0.001, "90°: beta (device y) tilts up/down")
+	check(LabGyro.look_rate(Vector3(90, 0, 0), 270, false, false).y < -1.5, "270°: the other way round")
+	check(LabGyro.look_rate(Vector3(90, 0, 0), 90, true, false).y < -1.5, "invert left/right works")
+	l = LabGyro.look_rate(Vector3(0, 90, 0), 90, false, false, false) # standard order: beta = device x
+	check(l.y > 1.5 and absf(l.x) < 0.001, "standard order: beta turns left/right")
+	check(absf(LabGyro.look_rate(Vector3(0, 0, 90), 90, false, false).length()) < 0.001, "turning around the screen (z) does nothing")
 	print("RESULT: %s (%d failed)" % ["OK" if fails == 0 else "FAILED", fails])
 	get_tree().quit(1 if fails > 0 else 0)

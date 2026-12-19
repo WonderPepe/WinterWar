@@ -45,8 +45,8 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	var g: Dictionary = LabGyro.read()
-	var look: Vector2 = LabGyro.look_rate(g.rate, g.angle,
-		load("res://lab/mb0_lab.gd").invert_yaw, load("res://lab/mb0_lab.gd").invert_pitch)
+	var lab_script = load("res://lab/mb0_lab.gd")
+	var look: Vector2 = LabGyro.look_rate(g.rate, g.angle, lab_script.invert_yaw, lab_script.invert_pitch, lab_script.xyz_order)
 	if look.length() > 0.001:
 		_gyro_used = true
 		_player.input.add_look(look.x * delta, look.y * delta)
@@ -142,7 +142,7 @@ func _finish() -> void:
 		"Draw calls: %.0f average, %.0f max   Triangles: %.0fk   Physics: %.2f ms/frame" % [_sum.draw_calls / n, _max_draw_calls, _sum.primitives / n / 1000.0, _sum.physics_ms / n],
 		"3D picture: %dx%d (window %dx%d)   Load time: %.1f s" % [size_3d.x, size_3d.y, get_tree().root.size.x, get_tree().root.size.y, _load_seconds],
 		"Video memory: %.0f MB   JS heap: start %s, end %s" % [Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, _heap_start, LabGyro.heap_text()],
-		"Gyro: %s, used to aim: %s, invert left/right %s, up/down %s" % [g.perm, "yes" if _gyro_used else "no", load("res://lab/mb0_lab.gd").invert_yaw, load("res://lab/mb0_lab.gd").invert_pitch],
+		"Gyro: %s, used to aim: %s, invert left/right %s, up/down %s, standard axis order %s" % [g.perm, "yes" if _gyro_used else "no", load("res://lab/mb0_lab.gd").invert_yaw, load("res://lab/mb0_lab.gd").invert_pitch, not load("res://lab/mb0_lab.gd").xyz_order],
 		"Godot %s – %s / %s" % [Engine.get_version_info().string, RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()],
 		LabGyro.device_text(),
 	]
