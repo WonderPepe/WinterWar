@@ -886,3 +886,11 @@ computer to play"; everything centred (also held sideways); the New campaign car
 under another; the note in a plain white frame like the other frames (not gold). Mockup rendered in Godot
 and approved before building. Details: `notes/day-screen.md` "UX8".
 
+## Mobile plans (2026-12-19, planning only)
+Owner: a phone-only battle – in the bunker on the Maxim, gyro aiming, 5 waves to dusk, no tanks, real artillery +
+grenades at the slit (crouch shelters, one-tap Throw back), Soviets kept in the Maxim's field of fire (may leave it
+only in the last 7 m), 5 got past = lost; phone menu hides the campaign / co-op and says the full game needs a
+computer. Owner's texts: battle name "Defend soviets attack, survive the waves", end screen "soviets attacks
+survived, Summa will hold." (as written); photo `assets_source/SA_Kuva_144604.jpg`. Plan + all decisions: project
+doc `claude/plan-mobile-bunker-battle.md` (MB0–MB4). The full touch-controls plan `claude/plan-mobile-touch.md`
+is parked.

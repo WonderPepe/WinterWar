@@ -164,7 +164,11 @@ you work on. Update this file and the right note at the end of every milestone.
   bigger screens unchanged): centred, bigger, the owner's "designed for keyboard and mouse" note in a white
   frame, cards one under another; upright laid out for 720 × 1280 (`PhoneLayout`, made in code). Details
   `notes/day-screen.md`.
-  Next: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
+  Public v0.14.0 (UX8).
+  Next (owner, 19 Dec): the MOBILE BUNKER BATTLE MB0–MB4 – a phone-only battle on the Maxim with gyro aiming;
+  owner decisions + plan in project doc `claude/plan-mobile-bunker-battle.md` (start with MB0: phone speed + gyro
+  test page). Full touch controls (`claude/plan-mobile-touch.md`) parked.
+  Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0
   review's list (project doc `claude/review-2026-11-12.md`: U3, U4, D6, P2, V5, …) or wreck cover /
