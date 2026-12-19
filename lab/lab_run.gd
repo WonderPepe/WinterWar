@@ -1,37 +1,50 @@
 extends Node
-## MB0 lab (not part of the game): the bunker test. Lives under the scene tree's root so it
+## MB0 / MB0b lab (not part of the game): the bunker test. Lives under the scene tree's root so it
 ## survives the change to the game scene. When the battle has loaded it puts the player on the
-## bunker's Maxim (god mode), sets Low quality (not saved), lets a 24-rifleman attack play out
+## bunker's Maxim (god mode), sets Low quality (in memory only), lets a rifleman attack play out
 ## like the benchmark, fires short bursts, lets the gyro (or a finger drag) turn the gun, and
-## measures 60 s. Then it shows the results and goes back to the lab page.
+## measures. `steps` is a series of setups measured one after another in the same battle (MB0b):
+## soldiers alive, physics ticks per second, extras (bodies + hit effects) hidden, 3D lines.
+## Each result has a CPU breakdown and the stutters with what happened around them.
 
 const LabGyro = preload("res://lab/lab_gyro.gd")
 const LAB_SCENE: String = "res://lab/mb0_lab.tscn"
 const GAME_SCENE: String = "res://scenes/game.tscn"
 const WARMUP: float = 3.0
-const DURATION: float = 60.0
 const DRAG_RAD_PER_PX: float = 0.004
-const ENEMIES: int = 24
+const SPIKE_MS: float = 80.0 ## A frame longer than this counts as a stutter.
 
-var render_lines: int = 0 ## 0 = Low as it is; e.g. 540 = the 3D picture drawn at 540 lines.
+## One setup: {name, enemies, physics, hide_extras, lines, seconds}.
+var steps: Array[Dictionary] = [{"name": "Low", "enemies": 24, "physics": 60, "hide_extras": false, "lines": 0, "seconds": 60.0}]
 
 var _started: bool = false
 var _done: bool = false
-var _time: float = 0.0
+var _step: int = -1
+var _time: float = 0.0 ## Seconds in the current step.
+var _fire_time: float = 0.0
 var _player: Player
 var _gun: MountedGun
-var _frame_times := PackedFloat32Array()
-var _sum := {"draw_calls": 0.0, "primitives": 0.0, "physics_ms": 0.0}
-var _max_draw_calls: float = 0.0
-var _load_seconds: float = 0.0
-var _gyro_used: bool = false
+var _waves: WaveSpawner
+var _scene: Node
 var _label: Label
 var _layer: CanvasLayer
-var _heap_start: String = ""
+var _gyro_used: bool = false
+var _load_seconds: float = 0.0
+var _physics_default: int = 60
+var _results := PackedStringArray()
+# measured in the current step
+var _frame_times := PackedFloat32Array()
+var _sum := {}
+var _max_draw_calls: float = 0.0
+var _spikes: Array[Dictionary] = []
+var _spawn_times := PackedFloat32Array() ## Seconds since the battle loaded, one per new soldier.
+var _clock: float = 0.0 ## Seconds since the battle loaded.
+var _alive_before: int = 0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_physics_default = Engine.physics_ticks_per_second
 	Settings.quality = Settings.Quality.LOW # in memory only – never saved
 	Settings.resolution = Settings.Resolution.AUTO
 	Settings.apply()
@@ -43,29 +56,32 @@ func _process(delta: float) -> void:
 	if not _started:
 		_try_start()
 		return
+	_clock += delta
 	_time += delta
-	var g: Dictionary = LabGyro.read()
+	_fire_time += delta
 	var lab_script = load("res://lab/mb0_lab.gd")
+	var g: Dictionary = LabGyro.read()
 	var look: Vector2 = LabGyro.look_rate(g.rate, g.angle, lab_script.invert_yaw, lab_script.invert_pitch, lab_script.xyz_order)
 	if look.length() > 0.001:
 		_gyro_used = true
 		_player.input.add_look(look.x * delta, look.y * delta)
 	# Short bursts like the benchmark (the Maxim: 0.6 s every 2 s) – effects, sound, heat.
-	_player.input.fire_held = fmod(_time, 2.0) < 0.6
+	_player.input.fire_held = fmod(_fire_time, 2.0) < 0.6
 	_player.input.aim_held = false
-	if render_lines > 0 and get_tree().root.size.y > 0:
-		get_tree().root.scaling_3d_scale = clampf(float(render_lines) / get_tree().root.size.y, 0.25, 1.0)
+	var s: Dictionary = steps[_step]
+	if int(s.lines) > 0 and get_tree().root.size.y > 0:
+		get_tree().root.scaling_3d_scale = clampf(float(s.lines) / get_tree().root.size.y, 0.25, 1.0)
+	var alive: int = _alive()
 	if _time > WARMUP:
-		_frame_times.append(delta)
-		var dc: float = Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-		_sum.draw_calls += dc
-		_sum.primitives += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
-		_sum.physics_ms += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
-		_max_draw_calls = maxf(_max_draw_calls, dc)
-	var fps: float = Engine.get_frames_per_second()
-	_label.text = "LAB BUNKER TEST  %d / %d s   %d fps   (turn the phone or drag to aim)" % [int(_time), int(WARMUP + DURATION), int(fps)]
-	if _time >= WARMUP + DURATION:
-		_finish()
+		_measure(delta, alive)
+	_alive_before = alive
+	_label.text = "LAB BUNKER TEST  %d / %d: %s   %d / %d s   %d fps   (turn the phone or drag to aim)" % [_step + 1, steps.size(), s.name, int(_time), int(WARMUP + s.seconds), int(Engine.get_frames_per_second())]
+	if _time >= WARMUP + float(s.seconds):
+		_results.append(_step_result())
+		if _step + 1 < steps.size():
+			_begin_step(_step + 1)
+		else:
+			_finish()
 
 
 func _input(event: InputEvent) -> void:
@@ -80,14 +96,14 @@ func _try_start() -> void:
 	if scene == null or scene.scene_file_path != GAME_SCENE:
 		return
 	_player = get_tree().get_first_node_in_group("players") as Player
-	var waves := get_tree().get_first_node_in_group("wave_spawner") as WaveSpawner
+	_waves = get_tree().get_first_node_in_group("wave_spawner") as WaveSpawner
 	for node in get_tree().get_nodes_in_group("mounted_guns"):
 		_gun = node as MountedGun
-	if _player == null or waves == null or _gun == null or not _player.is_inside_tree():
+	if _player == null or _waves == null or _gun == null or not _player.is_inside_tree():
 		return
 	_started = true
+	_scene = scene
 	_load_seconds = (Time.get_ticks_msec() - MainMenu.start_pressed_msec) / 1000.0
-	_heap_start = LabGyro.heap_text()
 	var pause := scene.get_node_or_null("PauseMenu")
 	if pause:
 		pause.queue_free() # the lab controls the game itself
@@ -99,15 +115,18 @@ func _try_start() -> void:
 	_player.god_mode = true
 	_player.input.set_process(false) # the lab drives fire; the look comes from the gyro / drag
 	_gun.mount(_player)
-	waves.max_waves = 0
-	waves.wave_list = [] # riflemen only, like the benchmark
-	waves.first_wave_delay = 0.0
-	waves._timer = 0.0
-	waves.base_enemies = ENEMIES
-	waves.max_alive = ENEMIES
-	waves.group_size_min = 4
-	waves.group_size_max = 4
-	waves.time_between_groups = 0.0
+	_waves.max_waves = 0
+	_waves.wave_list = [] # riflemen only, like the benchmark
+	_waves.first_wave_delay = 0.0
+	_waves._timer = 0.0
+	_waves.group_size_min = 4
+	_waves.group_size_max = 4
+	_waves.time_between_groups = 0.0
+	var enemies_root := scene.get_node_or_null("Enemies")
+	if enemies_root:
+		enemies_root.child_entered_tree.connect(func(_n: Node) -> void: _spawn_times.append(_clock))
+	var vp_rid: RID = get_tree().root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp_rid, true)
 	_layer = CanvasLayer.new()
 	_layer.layer = 90
 	add_child(_layer)
@@ -118,11 +137,70 @@ func _try_start() -> void:
 	_label.add_theme_constant_override("outline_size", 5)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_label)
+	_begin_step(0)
 
 
-func _finish() -> void:
-	_done = true
-	_player.input.fire_held = false
+func _begin_step(i: int) -> void:
+	_step = i
+	_time = 0.0
+	var s: Dictionary = steps[i]
+	Engine.physics_ticks_per_second = int(s.physics)
+	_waves.base_enemies = int(s.enemies)
+	_waves.max_alive = int(s.enemies)
+	# Fewer soldiers than now: the ones furthest away go (removed like the host removes a node).
+	var living: Array[Enemy] = []
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var en := e as Enemy
+		if en and en.state != Enemy.State.DEAD:
+			living.append(en)
+	if living.size() > int(s.enemies):
+		var here: Vector3 = _player.global_position
+		living.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.distance_to(here) > b.global_position.distance_to(here))
+		for k in living.size() - int(s.enemies):
+			living[k].queue_free()
+	for n in ["Bodies", "ImpactEffects"]:
+		var node := _scene.get_node_or_null(n) as Node3D
+		if node:
+			node.visible = not bool(s.hide_extras)
+	if int(s.lines) <= 0:
+		Settings.apply() # back to the quality's own picture size
+	_frame_times = PackedFloat32Array()
+	_sum = {"draw_calls": 0.0, "primitives": 0.0, "physics_ms": 0.0, "process_ms": 0.0, "render_cpu_ms": 0.0, "render_gpu_ms": 0.0, "alive": 0.0}
+	_max_draw_calls = 0.0
+	_spikes = []
+
+
+func _alive() -> int:
+	var n: int = 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var en := e as Enemy
+		if en and en.state != Enemy.State.DEAD:
+			n += 1
+	return n
+
+
+func _measure(delta: float, alive: int) -> void:
+	_frame_times.append(delta)
+	var dc: float = Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+	var vp_rid: RID = get_tree().root.get_viewport_rid()
+	_sum.draw_calls += dc
+	_sum.primitives += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+	_sum.physics_ms += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+	_sum.process_ms += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	_sum.render_cpu_ms += RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) + RenderingServer.get_frame_setup_time_cpu()
+	_sum.render_gpu_ms += RenderingServer.viewport_get_measured_render_time_gpu(vp_rid)
+	_sum.alive += alive
+	_max_draw_calls = maxf(_max_draw_calls, dc)
+	if delta * 1000.0 > SPIKE_MS:
+		var spawned_near: int = 0
+		for t in _spawn_times:
+			if absf(t - _clock) < 0.35:
+				spawned_near += 1
+		_spikes.append({"ms": delta * 1000.0, "t": _time, "spawned": spawned_near, "died": maxi(_alive_before - alive, 0)})
+
+
+func _step_result() -> String:
+	var s: Dictionary = steps[_step]
 	var frames: int = _frame_times.size()
 	var total: float = 0.0
 	for ft in _frame_times:
@@ -133,20 +211,45 @@ func _finish() -> void:
 	var avg_fps: float = frames / maxf(total, 0.001)
 	var low_fps: float = 1.0 / maxf(sorted[int(frames * 0.99)], 0.0001) if frames > 0 else 0.0
 	var worst_ms: float = sorted[frames - 1] * 1000.0 if frames > 0 else 0.0
-	var g: Dictionary = LabGyro.read()
+	var frame_ms: float = total / n * 1000.0
+	var steps_per_frame: float = float(s.physics) / maxf(avg_fps, 1.0)
+	var physics_frame_ms: float = _sum.physics_ms / n * minf(steps_per_frame, float(Engine.max_physics_steps_per_frame))
 	var size_3d: Vector2i = Vector2i((Vector2(get_tree().root.size) * get_tree().root.scaling_3d_scale).round())
 	var verdict: String = "GOOD (≥ 30 fps)" if avg_fps >= 30.0 and low_fps >= 20.0 else ("BORDERLINE" if avg_fps >= 24.0 else "TOO SLOW")
+	var with_spawn: int = 0
+	var with_death: int = 0
+	for sp in _spikes:
+		if sp.spawned > 0:
+			with_spawn += 1
+		if sp.died > 0:
+			with_death += 1
+	var spike_list := PackedStringArray()
+	for k in mini(_spikes.size(), 6):
+		var sp: Dictionary = _spikes[k]
+		spike_list.append("%.0f ms at %.0f s (%d spawned, %d fell)" % [sp.ms, sp.t, sp.spawned, sp.died])
 	var lines: PackedStringArray = [
-		"MB0 bunker test – %s – %s" % [("Low, %d lines" % render_lines) if render_lines > 0 else "Low", verdict],
-		"Average FPS: %.1f   1%% low FPS: %.1f   Worst frame: %.0f ms   Frames: %d" % [avg_fps, low_fps, worst_ms, frames],
-		"Draw calls: %.0f average, %.0f max   Triangles: %.0fk   Physics: %.2f ms/frame" % [_sum.draw_calls / n, _max_draw_calls, _sum.primitives / n / 1000.0, _sum.physics_ms / n],
-		"3D picture: %dx%d (window %dx%d)   Load time: %.1f s" % [size_3d.x, size_3d.y, get_tree().root.size.x, get_tree().root.size.y, _load_seconds],
-		"Video memory: %.0f MB   JS heap: start %s, end %s" % [Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, _heap_start, LabGyro.heap_text()],
-		"Gyro: %s, used to aim: %s, invert left/right %s, up/down %s, standard axis order %s" % [g.perm, "yes" if _gyro_used else "no", load("res://lab/mb0_lab.gd").invert_yaw, load("res://lab/mb0_lab.gd").invert_pitch, not load("res://lab/mb0_lab.gd").xyz_order],
+		"MB0b %s – %s" % [s.name, verdict],
+		"Setup: %d soldiers alive (average %.1f), physics %d/s, extras %s, 3D %dx%d" % [int(s.enemies), _sum.alive / n, int(s.physics), "hidden" if s.hide_extras else "shown", size_3d.x, size_3d.y],
+		"Average FPS: %.1f   1%% low FPS: %.1f   Worst frame: %.0f ms   Frame: %.1f ms   Frames: %d" % [avg_fps, low_fps, worst_ms, frame_ms, frames],
+		"Engine frame %.1f ms: physics %.1f ms (%.1f per step × %.1f steps), rendering CPU %.1f ms, the rest (scripts, AI, animation, sound) ≈ %.1f ms   GPU: %s" % [_sum.process_ms / n, physics_frame_ms, _sum.physics_ms / n, steps_per_frame, _sum.render_cpu_ms / n, maxf(_sum.process_ms / n - physics_frame_ms - _sum.render_cpu_ms / n, 0.0), ("%.1f ms" % (_sum.render_gpu_ms / n)) if _sum.render_gpu_ms > 0.0 else "n/a"],
+		"Draw calls: %.0f average, %.0f max   Triangles: %.0fk" % [_sum.draw_calls / n, _max_draw_calls, _sum.primitives / n / 1000.0],
+		"Stutters over %.0f ms: %d (%d near a new soldier, %d when one fell)%s" % [SPIKE_MS, _spikes.size(), with_spawn, with_death, (": " + "; ".join(spike_list)) if spike_list.size() > 0 else ""],
+	]
+	return "\n".join(lines)
+
+
+func _finish() -> void:
+	_done = true
+	_player.input.fire_held = false
+	Engine.physics_ticks_per_second = _physics_default
+	var g: Dictionary = LabGyro.read()
+	var head: PackedStringArray = [
+		"Load time: %.1f s   Video memory: %.0f MB   JS heap: %s" % [_load_seconds, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, LabGyro.heap_text()],
+		"Gyro: %s, used to aim: %s" % [g.perm, "yes" if _gyro_used else "no"],
 		"Godot %s – %s / %s" % [Engine.get_version_info().string, RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()],
 		LabGyro.device_text(),
 	]
-	var text: String = "\n".join(lines)
+	var text: String = "\n\n".join(_results) + "\n\n" + "\n".join(head)
 	print("LAB RESULTS\n", text)
 	var lab_script = load("res://lab/mb0_lab.gd")
 	lab_script.last_results = text + ("\n\n" + lab_script.last_results if lab_script.last_results != "" else "")

@@ -13,6 +13,13 @@ static var invert_yaw: bool = false
 static var invert_pitch: bool = false
 static var xyz_order: bool = true ## true: alpha/beta/gamma = device x/y/z (the owner's phone); false: the web standard.
 static var last_results: String = "" ## The latest bunker test (kept while the page is open).
+## MB0b: the same battle, one cut after another (plan doc section 10).
+static var MB0B_SERIES: Array = [
+	_setup("A: 24 soldiers, physics 60", 24, 60, false, 45.0),
+	_setup("B: 12 soldiers, physics 60", 12, 60, false, 45.0),
+	_setup("C: 12 soldiers, physics 30", 12, 30, false, 45.0),
+	_setup("D: 12 soldiers, physics 30, extras hidden", 12, 30, true, 45.0),
+]
 
 var _gyro_label: Label
 var _dot_area: Control
@@ -42,7 +49,7 @@ func _ready() -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 10)
 	scroll.add_child(col)
-	_label(col, "WINTER WAR: SUMMA – MOBILE LAB (MB0)", 30)
+	_label(col, "WINTER WAR: SUMMA – MOBILE LAB (MB0b)", 30)
 	_label(col, "1. Turn the phone sideways and tap anywhere once (asks for motion access + full screen). Turn left/right and tilt up/down: the dot should follow.", 20)
 	var info := _label(col, LabGyro.device_text() + "\nGodot sees: %s / %s" % [RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()], 16)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -63,12 +70,12 @@ func _ready() -> void:
 	_toggle(toggles, "Invert up/down", invert_pitch, func(on: bool) -> void: invert_pitch = on)
 	_toggle(toggles, "Standard axis order", not xyz_order, func(on: bool) -> void: xyz_order = not on)
 	_button(toggles, "Centre dot", func() -> void: _dot = Vector2.ZERO)
-	_label(col, "2. Run the bunker test (60 s on the Maxim; turn the phone or drag to aim):", 20)
+	_label(col, "2. MB0b: the series (4 tests × 45 s, about 3½ min, all at 540 lines; turn the phone or drag to aim):", 20)
 	var runs := HBoxContainer.new()
 	runs.add_theme_constant_override("separation", 12)
 	col.add_child(runs)
-	_button(runs, "Bunker test – Low", func() -> void: _start_run(0))
-	_button(runs, "Bunker test – Low, 540 lines", func() -> void: _start_run(540))
+	_button(runs, "MB0b series", func() -> void: _start_run(MB0B_SERIES))
+	_button(runs, "Single test – Low, 540 lines", func() -> void: _start_run([_setup("Low, 540 lines", 24, 60, false, 60.0)]))
 	_label(col, "3. Results (copy them into the chat):", 20)
 	_results = TextEdit.new()
 	_results.custom_minimum_size = Vector2(0, 340)
@@ -104,10 +111,16 @@ func _draw_dot() -> void:
 	_dot_area.draw_circle(p, 9.0, Color(0.95, 0.85, 0.5))
 
 
-func _start_run(lines: int) -> void:
+static func _setup(name: String, enemies: int, physics: int, hide_extras: bool, seconds: float) -> Dictionary:
+	return {"name": name, "enemies": enemies, "physics": physics, "hide_extras": hide_extras, "lines": 540, "seconds": seconds}
+
+
+func _start_run(steps: Array) -> void:
 	var run: Node = LabRun.new()
 	run.name = "LabRun"
-	run.set("render_lines", lines)
+	var typed: Array[Dictionary] = []
+	typed.assign(steps)
+	run.set("steps", typed)
 	get_tree().root.add_child(run)
 	MatchDirector.test_start_wave = 0
 	RunSave.active = false # the lab never touches a saved run
