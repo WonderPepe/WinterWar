@@ -11,6 +11,8 @@ extends CanvasLayer
 ## - PlayerInput reads fire / sights / reload from here (its touch branch), never from the mouse
 ##   actions – a tap can't fire the gun, while the menus still get taps (Godot's mouse emulation).
 ## - Phone held upright: "Turn your phone sideways" over everything, the game paused.
+## - MB3: first-time hints (child "Hints") beside the buttons – once per phone, 6 s after the
+##   loading screen or until the first tap (`MobileBattle.hints_seen()`).
 ## - MB2: CROUCH (toggle, left side – duck below the firing hole) and THROW BACK (only while a live
 ##   grenade lies within reach; sends the same "interact" as F).
 
@@ -36,6 +38,9 @@ var throw_button: TouchButton
 var turn_phone: Control
 var _fingers: Dictionary = {} ## finger index -> "fire" / "sights" / "reload" / "pause" / "look"
 var _paused_upright: bool = false
+const HINT_TIME: float = 6.0
+var hints: Control = null ## MB3: first-time labels (null once gone)
+var _hints_left: float = -1.0 ## counts down once the loading screen is gone
 
 
 func _ready() -> void:
@@ -56,6 +61,8 @@ func _ready() -> void:
 	throw_button = _make(root, "ThrowBackButton", "THROW BACK", 78.0, 20)
 	throw_button.visible = false
 	turn_phone = _make_turn_phone()
+	if MobileBattle.active and not MobileBattle.hints_seen():
+		_make_hints()
 	_layout()
 	get_tree().root.size_changed.connect(_layout)
 
@@ -93,6 +100,48 @@ func _make_turn_phone() -> Control:
 	return panel
 
 
+## MB3: short labels beside the buttons, the first time on this phone.
+func _make_hints() -> void:
+	hints = Control.new()
+	hints.name = "Hints"
+	hints.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Buttons.add_child(hints)
+	for pair: Array in [["Aim", "Turn the phone to aim – or drag a finger"], ["Fire", "Hold to fire"],
+			["Sights", "Sights on / off"], ["Belt", "New belt"], ["Crouch", "Duck from the shells"]]:
+		var l := Label.new()
+		l.name = pair[0]
+		l.text = pair[1]
+		l.add_theme_font_size_override("font_size", 24)
+		l.add_theme_color_override("font_color", Color("f1e6c8"))
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+		l.add_theme_constant_override("outline_size", 8)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hints.add_child(l)
+
+
+func _place_hints() -> void:
+	if hints == null:
+		return
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var at := {
+		"Aim": Vector2(view.x / 2.0, 150), "Fire": fire_button.centre() + Vector2(-30, 115),
+		"Sights": sights_button.centre() + Vector2(-90, -95), "Belt": reload_button.centre() + Vector2(-40, 75),
+		"Crouch": crouch_button.centre() + Vector2(40, -95),
+	}
+	for l: Label in hints.get_children():
+		var size: Vector2 = l.get_minimum_size()
+		var p: Vector2 = at[l.name] - Vector2(size.x / 2.0, 0.0)
+		l.position = p.clamp(Vector2(10, 10), view - size - Vector2(10, 10))
+
+
+func _hide_hints() -> void:
+	if hints:
+		hints.queue_free()
+		hints = null
+		MobileBattle.mark_hints_seen()
+
+
 ## Right thumb: fire in the middle-low right, sights above, belt to its left; pause top left.
 ## (Kept above the HUD's weapon box in the bottom right corner.)
 func _layout() -> void:
@@ -103,6 +152,7 @@ func _layout() -> void:
 	reload_button.place(Vector2(view.x - 345, view.y - 255))
 	crouch_button.place(Vector2(140, view.y - 300)) # left thumb (above the health bar)
 	throw_button.place(Vector2(view.x / 2.0, view.y - 120)) # bottom middle, under the firing hole
+	_place_hints()
 
 
 func _process(_delta: float) -> void:
@@ -121,6 +171,15 @@ func _process(_delta: float) -> void:
 	var can_act: bool = not get_tree().paused and not player.is_dead
 	$Buttons.visible = can_act or upright
 	throw_button.visible = can_act and _grenade_in_reach()
+	if hints:
+		if _hints_left < 0.0 and not get_tree().root.has_node("LoadingScreen") and can_act:
+			_hints_left = HINT_TIME # the battle is on screen: the hints' time starts now
+			_place_hints()
+		elif _hints_left > 0.0 and can_act:
+			_hints_left -= _delta
+			hints.modulate.a = clampf(_hints_left, 0.0, 1.0) # fades in the last second
+			if _hints_left <= 0.0:
+				_hide_hints()
 	crouch_button.pressed = crouch_on
 	if not can_act:
 		_release_all()
@@ -144,6 +203,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _finger_down(index: int, at: Vector2) -> void:
+	if hints and _hints_left > 0.0:
+		_hide_hints() # the first tap in the battle: the player has found the buttons
 	if pause_button.hit(at):
 		_fingers[index] = "pause"
 		pause_button.pressed = true

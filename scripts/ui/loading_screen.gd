@@ -102,7 +102,7 @@ static func go(tree: SceneTree, scene: String, ask_click: bool = true) -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # keeps going even if the game pauses underneath
 	layer = 60 # above the game's own screens (HUD, pause menu, shader warm-up)
-	tip.text = "Tip: " + TIPS.pick_random()
+	tip.text = "Tip: " + (MobileBattle.TIP if MobileBattle.active else TIPS.pick_random()) # MB3: the owner's tip
 	if click_to_start:
 		_build_briefing_layout()
 	bar.value = 0.0
@@ -153,6 +153,16 @@ func _build_briefing_layout() -> void:
 	var r: PackedStringArray = reports.get_report(battle) if reports else PackedStringArray()
 	# The battle's photo, full screen, still, plain black and white (a little darker, like the menu's).
 	var tex: Texture2D = reports.get_photo(battle) if reports else null
+	var kicker: String = kicker_text(battle, total)
+	var weather_text: String = reports.get_weather(battle) if reports else ""
+	var start_text: String = "START BATTLE %d" % battle
+	if MobileBattle.active:
+		# MB3: the phone's battle – the owner's photo, date and name; the weather of that day.
+		r = PackedStringArray([MobileBattle.DATE, MobileBattle.NAME])
+		tex = load(MobileBattle.PHOTO) as Texture2D
+		kicker = "MOBILE BATTLE"
+		weather_text = reports.get_weather(MobileBattle.WEATHER_START) if reports else ""
+		start_text = "START BATTLE"
 	if tex:
 		background.texture = tex
 		background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -172,11 +182,11 @@ func _build_briefing_layout() -> void:
 	left_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(left_column)
 	if r.size() == 2:
-		_text(left_column, "Kicker", kicker_text(battle, total), 13, GOLD)
+		_text(left_column, "Kicker", kicker, 13, GOLD)
 		_gap(left_column, 8)
 		_text(left_column, "Date", r[0], 50)
 		_gap(left_column, 8)
-		var weather := _text(left_column, "Weather", reports.get_weather(battle), 15, Color(1, 1, 1, 0.9))
+		var weather := _text(left_column, "Weather", weather_text, 15, Color(1, 1, 1, 0.9))
 		weather.add_theme_font_override("font", load(MONO_FONT))
 		_gap(left_column, 16)
 		var rule := ColorRect.new()
@@ -190,14 +200,14 @@ func _build_briefing_layout() -> void:
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.custom_minimum_size = Vector2(470, 0)
 		text.add_theme_constant_override("line_spacing", 6)
-		if RunSave.active and battle > 1 and MatchDirector.test_start_wave <= 0 and not NetworkManager.coop_battle:
+		if RunSave.active and battle > 1 and MatchDirector.test_start_wave <= 0 and not NetworkManager.coop_battle and not MobileBattle.active:
 			_gap(left_column, 14)
 			var held: int = battle - 1
 			var run := _text(left_column, "RunLine", "Your run · %d battle%s held · %s" % [held, "" if held == 1 else "s",
 					MainMenu.difficulty_name(RunSave.difficulty)], 14, Color(1, 1, 1, 0.8))
 			run.add_theme_font_override("font", load(MONO_FONT))
 	_gap(left_column, 26)
-	start_button = _start_button("START BATTLE %d" % battle)
+	start_button = _start_button(start_text)
 	start_button.visible = false
 	left_column.add_child(start_button)
 	# The loading row along the bottom: phrase, thin bar, tip.
@@ -318,7 +328,7 @@ func _start_button(label: String) -> Button:
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(vb)
 	_text(vb, "Name", label, 26, INK)
-	var hint := _text(vb, "Line", "Click or press Space", 14, Color("4a4238"))
+	var hint := _text(vb, "Line", "Tap to start" if (MobileBattle.active or PhoneLayout.is_phone()) else "Click or press Space", 14, Color("4a4238"))
 	hint.add_theme_font_override("font", load(MONO_FONT))
 	return b
 

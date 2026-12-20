@@ -44,7 +44,7 @@ func _ready() -> void:
 	var pl: PhoneLayout = m.phone_layout
 	check(pl != null, "phone: the phone layout is made")
 	var note := m.menu_box.find_child("PhoneNote", true, false) as PanelContainer
-	check(note != null and (note.get_node("Text") as Label).text == "This game is designed for keyboard and mouse controls. Please switch to a desktop computer to play",
+	check(note != null and (note.find_child("Text", true, false) as Label).text == "This game is designed for keyboard and mouse controls. Please switch to a desktop computer to play",
 		"phone: the owner's note, word for word")
 	var sb := note.get_theme_stylebox("panel") as StyleBoxFlat if note else null
 	check(sb != null and sb.border_color.r > 0.99 and sb.border_color.g > 0.99 and sb.border_color.b > 0.99,

@@ -38,6 +38,7 @@ var is_aiming: bool = false
 # --- Statistics for the end screen (host counts, WeaponSync shares) ---
 var shots_fired: int = 0
 var shots_hit: int = 0 ## Hits on Soviet soldiers.
+var head_shots: int = 0 ## MB3: hits on a Soviet's head (host; the mobile battle's end screen).
 
 var _aim_t: float = 0.0           # 0 = hip, 1 = fully aimed
 var _next_fire_time: float = 0.0  # owner: when the trigger may fire again
@@ -513,6 +514,8 @@ func resolve_shot(origin: Vector3, direction: Vector3, w: WeaponData, exclude: A
 			if target is Enemy:
 				zone = (target as Enemy).hit_zone_at(hit.position)
 				damage *= (target as Enemy).zone_damage_multiplier(zone)
+				if zone == Enemy.HitZone.HEAD and (target as Enemy).state != Enemy.State.DEAD:
+					head_shots += 1
 			var killed: bool = target.take_damage(damage, shooter, hit.position, hit.normal)
 			if killed and target is Enemy:
 				player.kills += 1

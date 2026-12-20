@@ -78,6 +78,8 @@ var phone_layout: PhoneLayout = null ## UX8: only on a phone or tablet (PhoneLay
 
 func _ready() -> void:
 	get_tree().paused = false
+	MobileBattle.active = false # MB3: back in the menu – the mobile battle (and its touch mode) is over
+	TouchControls.active = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	quit_button.visible = not OS.has_feature("web") # a browser tab can't be "quit"
 	# The version number comes from Project Settings → Application → Config → Version.
@@ -420,6 +422,16 @@ func _start_new_run() -> void:
 	start_pressed_msec = Time.get_ticks_msec()
 	NetworkManager.start_single_player()
 	LoadingScreen.go(get_tree(), GAME_SCENE) # with the briefing and the marching soldier
+
+
+## MB3: the phone's battle (the big button of the phone menu). Never touches the saved run.
+func start_mobile_battle() -> void:
+	MobileBattle.active = true
+	MatchDirector.test_start_wave = 0
+	RunSave.active = false
+	start_pressed_msec = Time.get_ticks_msec()
+	NetworkManager.start_single_player()
+	LoadingScreen.go(get_tree(), GAME_SCENE) # START BATTLE – the same tap asks for motion access
 
 
 func _on_test_start() -> void:

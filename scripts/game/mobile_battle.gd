@@ -22,6 +22,16 @@ const DATA: String = "res://resources/battles/mobile_bunker.tres"
 const WEATHER_START: int = 9 ## 13 February 1940 = the campaign's battle 9 (low cloud and fog)…
 const WEATHER_END: int = 10 ## …turning towards battle 10's dusk as the waves are held.
 const DATE: String = "13 February 1940" ## Owner (19 Dec).
+# MB3 – the owner's texts (19–20 Dec 2026), as written – don't reword.
+const NAME: String = "Defend soviets attack, survive the waves"
+const WIN_TEXT: String = "soviets attacks survived, Summa will hold."
+const LOSE_TEXT: String = "The line is broken."
+const TIP: String = "Turn the phone to aim. Try to not overheat Maxim. Crouch when the shells come. Survive."
+const NOTE_LINE_2: String = "This is a simplified mobile version: one battle on the Maxim. The full game needs a computer."
+const PHOTO: String = "res://assets/photos/sa_kuva_144604.jpg"
+const FULL_GAME_URL: String = "https://wonderpepe.github.io/WinterWar/"
+## The phone's own little file: best result + "the first-time hints were shown" (never the campaign's run).
+const SAVE_PATH: String = "user://mobile.cfg"
 const PHYSICS_TICKS: int = 30
 const RENDER_LINES: int = 540
 const MAX_ALIVE: int = 12
@@ -125,3 +135,44 @@ static func remove_got_past(e: Enemy, spawner: WaveSpawner) -> void:
 		spawner._on_enemy_died(e)
 	e.remove_from_group("enemies")
 	e.queue_free()
+
+
+## MB3: the best result on this phone – {waves, kills, won}. Better = more waves held, then more kills.
+static func load_best() -> Dictionary:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return {}
+	if not cfg.has_section_key("best", "waves"):
+		return {}
+	return {"waves": int(cfg.get_value("best", "waves", 0)), "kills": int(cfg.get_value("best", "kills", 0)),
+		"won": bool(cfg.get_value("best", "won", false))}
+
+
+## MB3: keeps `result` if it beats the best so far. Returns true if it is a new best.
+static func save_if_best(result: Dictionary) -> bool:
+	var best: Dictionary = load_best()
+	var better: bool = best.is_empty() or int(result.waves) > int(best.waves) \
+			or (int(result.waves) == int(best.waves) and int(result.kills) > int(best.kills))
+	if not better:
+		return false
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH) # keep the other keys
+	cfg.set_value("best", "waves", int(result.waves))
+	cfg.set_value("best", "kills", int(result.kills))
+	cfg.set_value("best", "won", bool(result.won))
+	cfg.save(SAVE_PATH)
+	return true
+
+
+## MB3: the first-time hints are shown once per phone.
+static func hints_seen() -> bool:
+	var cfg := ConfigFile.new()
+	return cfg.load(SAVE_PATH) == OK and bool(cfg.get_value("hints", "seen", false))
+
+
+static func mark_hints_seen() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
+	cfg.set_value("hints", "seen", true)
+	cfg.save(SAVE_PATH)
+

@@ -37,9 +37,13 @@ static func is_phone() -> bool:
 	return str(JavaScriptBridge.eval(js, true)) == "yes"
 
 
+var battle_button: Button ## MB3: the mobile battle's big button.
+
+
 func setup(m: MainMenu) -> void:
 	menu = m
 	_centre_menu()
+	_battle_menu()
 	_add_note()
 	_phone_panels()
 	get_tree().root.size_changed.connect(_fit)
@@ -127,6 +131,24 @@ func _centre_menu() -> void:
 	menu.sound_button.offset_bottom = 74
 
 
+## MB3: on a phone the campaign and co-op are hidden; one big button starts the mobile battle.
+func _battle_menu() -> void:
+	for b: Button in [menu.continue_button, menu.new_big_button, menu.new_button, menu.coop_button]:
+		b.visible = false
+	battle_button = menu.new_big_button.duplicate() as Button
+	battle_button.name = "BattleButton"
+	battle_button.visible = true
+	(battle_button.get_node("VBox/Name") as Label).text = MobileBattle.NAME.to_upper()
+	(battle_button.get_node("VBox/Name") as Label).add_theme_font_size_override("font_size", 22)
+	(battle_button.get_node("VBox/Line") as Label).text = "%s · 5 waves on the Maxim" % MobileBattle.DATE
+	battle_button.custom_minimum_size = Vector2(WIDE, 110)
+	var buttons: Node = menu.menu_box.get_node("Buttons")
+	buttons.add_child(battle_button)
+	buttons.move_child(battle_button, 0)
+	battle_button.pressed.connect(menu.start_mobile_battle)
+	battle_button.grab_focus.call_deferred()
+
+
 ## The owner's note under the menu, in a thin white frame like the menu's other frames.
 func _add_note() -> void:
 	var left: VBoxContainer = menu.menu_box
@@ -145,6 +167,11 @@ func _add_note() -> void:
 	sb.set_content_margin_all(22)
 	note_box.add_theme_stylebox_override("panel", sb)
 	left.add_child(note_box)
+	var lines := VBoxContainer.new()
+	lines.name = "Lines"
+	lines.add_theme_constant_override("separation", 12)
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note_box.add_child(lines)
 	var note := Label.new()
 	note.name = "Text"
 	note.text = NOTE
@@ -153,7 +180,14 @@ func _add_note() -> void:
 	note.add_theme_font_size_override("font_size", 24)
 	note.add_theme_color_override("font_color", Color.WHITE)
 	note.add_theme_constant_override("outline_size", 0)
-	note_box.add_child(note)
+	lines.add_child(note)
+	# MB3: the second line (owner OK 19 Dec).
+	var line2 := note.duplicate() as Label
+	line2.name = "Line2"
+	line2.text = MobileBattle.NOTE_LINE_2
+	line2.add_theme_font_size_override("font_size", 20)
+	line2.add_theme_color_override("font_color", Color(1, 1, 1, 0.8))
+	lines.add_child(line2)
 
 
 ## The panels: New campaign with the cards one under another; everything narrow enough for the

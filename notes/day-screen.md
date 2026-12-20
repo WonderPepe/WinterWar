@@ -167,3 +167,26 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - Victory: `EndScreen.open(director, player, reports)` shows the last day's report.
 - `tools/shots_reports.gd [days…]` (screenshots, xvfb), checks in `test_g2.gd`, `test_m3.gd`,
   `check_web_pack.gd`.
+
+## The mobile battle's screens (MB3, owner 2026-12-20) – phones only
+Plan: project doc `claude/plan-mobile-bunker-battle.md` section 16. The owner's texts are constants in
+`MobileBattle` (NAME, WIN_TEXT, LOSE_TEXT, TIP, NOTE_LINE_2) – as written, don't reword.
+- Phone menu (`PhoneLayout._battle_menu`): Continue / New campaign / Co-op hidden; `BattleButton` (a copy of
+  NewCampaignBig: NAME upper case + "13 February 1940 · 5 waves on the Maxim") → `MainMenu.start_mobile_battle()`
+  (`MobileBattle.active`, never the saved run). The note box holds `Lines/Text` (owner's note) + `Lines/Line2`.
+  `MainMenu._ready` switches `MobileBattle.active` / `TouchControls.active` off (back in the menu = battle over).
+- Controls: `ControlsPanel.TOUCH_ROWS` on a phone / in the battle (touch controls instead of keys).
+- Loading screen: when `MobileBattle.active` – kicker "MOBILE BATTLE", the date, the weather line of battle 9,
+  the battle name as the briefing, the owner's photo `assets/photos/sa_kuva_144604.jpg` (from
+  `assets_source/SA_Kuva_144604.jpg`: film border cropped (60 px left/top, to x 4900 / y 3380), then 1.5 % more,
+  greyscale, 1920 px, JPEG 92, import lossy WebP 0.85 like the others), START BATTLE, "Tap to start", the
+  owner's tip.
+- First-time hints (`TouchControls` child `Buttons/Hints`): 6 s once the loading screen is gone, or until the
+  first tap; remembered in `user://mobile.cfg` [hints] seen.
+- Pause menu: big buttons (72 px, font 28), no key hint when the battle / touch mode is on.
+- End screen (`EndScreen._open_mobile`): WIN_TEXT / LOSE_TEXT, the date or why it was lost, waves held, kills,
+  head shots (`WeaponController.head_shots`, new), grenades thrown back, got past, time; best on this phone
+  (`user://mobile.cfg` [best]: more waves, then more kills – never the campaign's run); Play again (the battle
+  again, switch stays on) / End (main menu); `FullGame` = the owner's note + the address + Share
+  (`navigator.share`, else the link to the clipboard). No death screen in this battle.
+- Tests `tools/test_mb3.gd`; screenshots `tools/shots_mb3.gd [side|up]`.

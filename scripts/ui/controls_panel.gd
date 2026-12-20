@@ -32,6 +32,21 @@ const ROWS: Array = [
 	["bandage", "Bandage your wounds"],
 	["pause", "Pause menu"],
 ]
+## MB3: on a phone (and in the mobile battle) the touch controls are listed instead of keys:
+## [what to touch, what it does].
+const TOUCH_ROWS: Array = [
+	"AIMING",
+	["Turn the phone", "Turns the Maxim (the gyroscope)"],
+	["Drag a finger", "Turns the Maxim too – on any free spot, also on FIRE"],
+	"THE MAXIM",
+	["FIRE", "Fire (hold) – short bursts keep the water jacket from boiling"],
+	["SIGHTS", "Look through the sights (tap on / off)"],
+	["BELT", "A new belt"],
+	["CROUCH", "Duck below the firing hole – safe from shells (tap on / off)"],
+	["THROW BACK", "Shown when a grenade lands next to you – grab it and throw it out"],
+	"OTHER",
+	["II", "Pause menu"],
+]
 ## Test keys: only listed when the game runs from the Godot editor.
 const DEBUG_ROWS: Array = [
 	"TEST KEYS (EDITOR ONLY)",
@@ -73,6 +88,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _fill() -> void:
 	for child in grid.get_children():
 		child.queue_free()
+	if PhoneLayout.is_phone() or TouchControls.active or MobileBattle.active:
+		_fill_touch()
+		return
 	var rows: Array = ROWS.duplicate()
 	if OS.has_feature("editor"):
 		rows.append_array(DEBUG_ROWS)
@@ -86,6 +104,16 @@ func _fill() -> void:
 			for action in actions:
 				keys.append(key_text(action))
 			_add_label(" ".join(keys), 17, Color(1.0, 0.95, 0.8))
+			_add_label(row[1], 17, Color(0.92, 0.94, 0.97))
+
+
+func _fill_touch() -> void:
+	for row in TOUCH_ROWS:
+		if row is String:
+			_add_label(row, 16, Color(1.0, 0.86, 0.6), true)
+			_add_label("", 16, Color.WHITE)
+		else:
+			_add_label(row[0], 17, Color(1.0, 0.95, 0.8))
 			_add_label(row[1], 17, Color(0.92, 0.94, 0.97))
 
 

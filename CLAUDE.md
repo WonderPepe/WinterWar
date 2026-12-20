@@ -183,7 +183,14 @@ you work on. Update this file and the right note at the end of every milestone.
   attack points moved into the Maxim's ±21° field of fire, a Soviet in the trench = got past (removed; 5 = lost),
   the gunner's death = lost, no day screen / reset between waves, weather 13 Feb 1940 (battle 9 → 10's dusk), no
   air raid, CROUCH on the gun (no fire, safe from shells, grenade ≤ 30) and THROW BACK from the gun, phone profile
-  (physics 30/s, 540 lines, Low in memory, small effect pools). Details `notes/battle.md` "The mobile battle".. Full touch controls (`claude/plan-mobile-touch.md`) parked.
+  (physics 30/s, 540 lines, Low in memory, small effect pools). Details `notes/battle.md` "The mobile battle".
+  MB3 (20 Dec): the battle's screens – phone menu (campaign / co-op hidden, the battle button, the note's 2nd
+  line), touch Controls list, loading screen with the owner's photo (SA-kuva 144604) / date / name / tip, first-time
+  hints, big pause buttons, end screen (owner's won / lost texts, stats incl. head shots, best on this phone in
+  `user://mobile.cfg`, Play again / End, the full-game note + address + Share). Owner's texts are constants in
+  `MobileBattle`. Details `notes/day-screen.md` "The mobile battle's screens".
+  Next (owner): MB4 = dip-finder (lowest second 13 fps on his phone), performance, difficulty (too easy); then a
+  public release when he asks.. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0

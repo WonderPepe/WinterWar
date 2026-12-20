@@ -525,7 +525,7 @@ func _show_message(text: String) -> void:
 
 
 func _update_death() -> void:
-	death_screen.visible = _player.is_dead
+	death_screen.visible = _player.is_dead and not MobileBattle.active # MB2/MB3: no respawn – the end screen says it
 	if not _player.is_dead:
 		_death_time = -1.0
 		return

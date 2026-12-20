@@ -38,6 +38,13 @@ func _ready() -> void:
 		controls_button.grab_focus())
 	controls_panel.visible = false
 	_ignore_until = _now() + RECAPTURE_GRACE
+	if TouchControls.active or MobileBattle.active: # (the battle turns touch mode on after this menu is made)
+		# MB3: a phone – bigger buttons for a finger, no keyboard / mouse hint.
+		($Root/Panel/VBox/Hint as Label).visible = false
+		panel.custom_minimum_size.x = maxf(panel.custom_minimum_size.x, 420.0)
+		for b: Button in [resume_button, settings_button, controls_button, menu_button]:
+			b.custom_minimum_size.y = 72.0
+			b.add_theme_font_size_override("font_size", 28)
 	_close()
 
 
