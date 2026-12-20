@@ -105,3 +105,7 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
 - MB2: lab button "MB2 – Play the bunker battle" (`lab_try.gd` with `battle = true`: sets `MobileBattle.active`,
   shows a small fps line, switches it off when the battle is left). `tools/test_mb2.gd` (the mobile battle),
   `tools/census_mb2.gd` (physics census: parts switched off one by one; cloud numbers only relative).
+- MB4: dip-finder `lab/lab_dips.gd` (made by `lab_try.gd` in battle mode, only in the lab): every frame > 60 ms with
+  what happened in the 0.5 s before (wave / group start, falls, BodyKeeper bake, shells, grenades, first burst,
+  overheat, got past); list + Copy on the end screen. `tools/balance_mb4.gd [-- --old] [--kill=3.0]`: robot gunner
+  (~2 min per battle at time scale 3; not in tests.cfg).

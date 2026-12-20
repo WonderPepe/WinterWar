@@ -196,6 +196,8 @@ func _ready() -> void:
 	health = data.max_health
 	_idle_time = _rng.randf_range(1.0, 3.0)
 	_assault_after = _rng.randf_range(data.assault_hold_min, data.assault_hold_max)
+	if MobileBattle.active:
+		_assault_after *= MobileBattle.assault_hold_scale # MB4: at the gate they rush the trench sooner
 	_whistle_timer = _rng.randf_range(0.0, 3.0)
 	_hold_offset = _rng.randf_range(-8.0, 0.0)
 	_sense_timer = _rng.randf_range(0.0, 0.2) # V10c: a group spawned together does not look around on the same frame
@@ -406,6 +408,8 @@ func _has_line_of_sight(point: Vector3, from: Variant = null) -> bool:
 
 
 func _chest_of(p: Player) -> Vector3:
+	if MobileBattle.active and not p.is_crouching and p.get_mounted_gun() != null:
+		return p.head.global_position + Vector3.DOWN * 0.08 # MB4: only his head shows at the loophole
 	return p.global_position + Vector3.UP * (0.75 if p.is_crouching else 1.3)
 
 
@@ -523,7 +527,9 @@ func _shoot() -> void:
 	if not hit.is_empty():
 		hit_position = hit.position
 		hit_normal = hit.normal
-		if hit.collider is Player:
+		if hit.collider is Player and MobileBattle.covers_gunner(hit.collider):
+			pass # MB4: he is ducked behind the wall – the bullet cracks over his head (no impact shown)
+		elif hit.collider is Player:
 			hit_player = hit.collider
 			hit_player.take_damage(data.damage * damage_multiplier, -1, hit.position, hit.normal)
 			hit_player.notify_hurt.rpc_id(hit_player.get_peer_id(), origin) # where it came from

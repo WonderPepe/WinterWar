@@ -401,3 +401,17 @@ Plan + all owner decisions: project doc `claude/plan-mobile-bunker-battle.md` (s
   cloud numbers too noisy for more – the phone's ~20 ms per frame stays to be profiled on the device.
 - HUD in touch mode: "WAVE n / 5", "GOT PAST: n / 5", "ARTILLERY! CROUCH!" / "CROUCH!", no key hints.
 - Tests: `tools/test_mb2.gd`.
+
+### MB4 – harder (20 Dec)
+- Owner: "too easy, nobody got close". Robot-gunner check (`tools/balance_mb4.gd`, cloud, kills the nearest
+  visible Soviet every N s, ducks for shells, MG gunners first) showed WHY: no Soviet bullet ever reached the
+  gunner – the Maxim's `GunCollision` box (0.45 × 0.42 m, top 3 cm above his eyes) covered his head, and the
+  Soviets aim at the chest (behind the wall). The only damage came from shells. Same in the campaign (not changed).
+- Mobile battle only: `GunCollision` disabled (he never leaves the gun), Soviets aim at a mounted upright gunner's
+  head (`Enemy._chest_of`), a ducked gunner is safe from bullets (`MobileBattle.covers_gunner` – the bullet only
+  cracks over him). Waves in `mobile_bunker.tres`, groups every 2 s of 3–4, `assault_hold_scale` 0.5, spread ×0.85,
+  damage ×1.0 (×1.25 was planned, but with the head now hittable and no bandages in the battle that was too much).
+- Robot results (new): a kill every 2 s → 1 hit taken, nobody past; every 3 s → ~5 hits (≈ 2 deaths' worth, mostly
+  the DP-27s); nobody gets past until ~1 kill / 10 s (new: lost in wave 2, old: wave 4). Damage, not got-past,
+  is the real threat now – owner to judge by playing.
+- Tests: `tools/test_mb4.gd`.

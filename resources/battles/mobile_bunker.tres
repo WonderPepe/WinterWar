@@ -5,31 +5,31 @@
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("2_wave")
-riflemen = 8
+riflemen = 10
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("2_wave")
-riflemen = 10
+riflemen = 12
 officers = 1
 
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("2_wave")
-riflemen = 10
+riflemen = 14
 officers = 1
 mg_teams = 1
 barrage = true
 
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("2_wave")
-riflemen = 12
+riflemen = 16
 officers = 2
-mg_teams = 1
+mg_teams = 2
 
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("2_wave")
-riflemen = 16
-officers = 2
-mg_teams = 1
+riflemen = 22
+officers = 3
+mg_teams = 2
 barrage = true
 
 [resource]
@@ -38,4 +38,5 @@ display_name = "Mobile"
 waves_to_win = 5
 trench_limit = 5
 waves = Array[ExtResource("2_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4"), SubResource("Wave_5")])
+enemy_spread_multiplier = 0.85
 respawn_time = 5.0

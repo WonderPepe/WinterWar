@@ -189,8 +189,12 @@ you work on. Update this file and the right note at the end of every milestone.
   hints, big pause buttons, end screen (owner's won / lost texts, stats incl. head shots, best on this phone in
   `user://mobile.cfg`, Play again / End, the full-game note + address + Share). Owner's texts are constants in
   `MobileBattle`. Details `notes/day-screen.md` "The mobile battle's screens".
-  Next (owner): MB4 = dip-finder (lowest second 13 fps on his phone), performance, difficulty (too easy); then a
-  public release when he asks.. Full touch controls (`claude/plan-mobile-touch.md`) parked.
+  MB4 (20 Dec, step 1): harder battle – waves 10 · 12+1O · 14+1O+1MG+barrage · 16+2O+2MG · 22+3O+2MG+barrage, groups
+  every 2 s (3–4), half the wait at the gate, aim ×0.85; the Maxim's receiver box (`GunCollision`) is off in the
+  mobile battle – it hid the gunner's whole head, no Soviet bullet could reach him; ducked = safe from bullets
+  (`MobileBattle.covers_gunner`). Lab dip-finder (`lab/lab_dips.gd`, list + Copy on the end screen); robot-gunner
+  balance check `tools/balance_mb4.gd`. Campaign NOT changed (its gunner is equally untouchable – owner to decide).
+  Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0

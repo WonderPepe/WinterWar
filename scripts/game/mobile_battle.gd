@@ -36,6 +36,11 @@ const PHYSICS_TICKS: int = 30
 const RENDER_LINES: int = 540
 const MAX_ALIVE: int = 12
 const TIME_BETWEEN_WAVES: float = 8.0
+# MB4 (owner: "too easy" – nobody got close): constant pressure and a quicker rush.
+const TIME_BETWEEN_GROUPS: float = 2.0 ## (campaign 4 s) – the field is always full (12 alive)
+const GROUP_SIZE_MIN: int = 3
+const GROUP_SIZE_MAX: int = 4
+static var assault_hold_scale: float = 0.5 ## the wait at the gate before the rush (Enemy; a var for tools/balance_mb4.gd)
 ## Effect pools in this battle (ImpactEffects reads them; the campaign keeps 64 / 16 / 12 / 8).
 const FX_HOLES: int = 12
 const FX_SMOKE: int = 6
@@ -72,8 +77,16 @@ func _ready() -> void:
 	if spawner:
 		spawner.max_alive = MAX_ALIVE
 		spawner.time_between_waves = TIME_BETWEEN_WAVES
+		spawner.time_between_groups = TIME_BETWEEN_GROUPS
+		spawner.group_size_min = GROUP_SIZE_MIN
+		spawner.group_size_max = GROUP_SIZE_MAX
 	for node in get_tree().get_nodes_in_group("mounted_guns"):
 		_gun = node as MountedGun
+	# MB4: the gun's receiver box (GunCollision, 0.42 m tall) hid the gunner's whole head, so no
+	# Soviet bullet could ever reach him – the battle's "too easy". The gunner never leaves the gun
+	# here, so the box isn't needed to walk against; the bunker wall still covers his body.
+	if _gun and _gun.has_node("GunCollision"):
+		(_gun.get_node("GunCollision") as CollisionShape3D).disabled = true
 	var raid := get_tree().get_first_node_in_group("air_raid") as AirRaid
 	if raid:
 		raid.raid_waves = [] # the campaign's raids are tied to battles 4 / 8 / 10 – none here
@@ -87,6 +100,12 @@ func _exit_tree() -> void:
 		Settings.resolution = _resolution_before as Settings.Resolution
 		Settings.apply()
 	TouchControls.active = false
+
+
+## MB4: the gunner ducked behind the gun's breastwork is safe from bullets (his head is behind the
+## wall then – the picture drops, but the Player's capsule stays where it is on the gun).
+static func covers_gunner(p: Player) -> bool:
+	return active and p.is_crouching and p.get_mounted_gun() != null
 
 
 ## True if a point (x, z) is inside the gun's field of fire.
