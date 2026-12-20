@@ -102,3 +102,6 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
 - MB1: `lab/lab_try.gd` (lab button "MB1 – Try the Maxim (touch)": TouchControls.active, the MB0b D profile –
   12 alive, physics 30/s, 540 lines, Low – on the Maxim, put back on it after a respawn; everything reset when the
   battle is left). `tools/test_mb1.gd`: the touch controls with fake fingers (switch off = nothing new).
+- MB2: lab button "MB2 – Play the bunker battle" (`lab_try.gd` with `battle = true`: sets `MobileBattle.active`,
+  shows a small fps line, switches it off when the battle is left). `tools/test_mb2.gd` (the mobile battle),
+  `tools/census_mb2.gd` (physics census: parts switched off one by one; cloud numbers only relative).

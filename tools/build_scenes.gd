@@ -946,6 +946,7 @@ func _build_game() -> Node:
 		[".:in_trench", true, OC], [".:breach_time_left", true, OC], # TC1
 		[".:waves_cleared", true, OC], [".:result", true, OC],
 		[".:match_time", true, OC], [".:test_wave", true, OC], [".:start_wave", true, OC],
+		[".:got_past", true, OC], # MB2 (keep LAST)
 	])
 	var dusk: Node = _add(g, Node.new(), "Dusk")
 	dusk.set_script(load("res://scripts/game/dusk.gd"))

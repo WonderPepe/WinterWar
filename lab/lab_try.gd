@@ -4,11 +4,18 @@ extends Node
 ## soldiers alive, physics 30/s, 540 lines, Low). The player sits on the bunker's Maxim (put back
 ## on it after a respawn). Nothing is measured; the player can die and the battle can be lost. When
 ## the battle scene is left (pause menu → Main menu, or the end screen), everything is put back.
+## MB2: `battle = true` plays the real mobile battle instead (MobileBattle.active – the game does
+## the rest itself); this node only switches it off again when the battle is left.
 
 const GAME_SCENE: String = "res://scenes/game.tscn"
 const ENEMIES: int = 12
 const LINES: int = 540
 
+var battle: bool = false ## MB2: the real mobile battle.
+var _fps_label: Label
+var _fps_frames: int = 0
+var _fps_time: float = 0.0
+var _fps_low: float = 999.0
 var _physics_default: int = 60
 var _started: bool = false
 var _player: Player
@@ -17,12 +24,39 @@ var _gun: MountedGun
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if battle:
+		MobileBattle.active = true
+		return
 	_physics_default = Engine.physics_ticks_per_second
 	Engine.physics_ticks_per_second = 30
 	TouchControls.active = true
 	Settings.quality = Settings.Quality.LOW # in memory only – never saved
 	Settings.resolution = Settings.Resolution.AUTO
 	Settings.apply()
+
+
+## MB2 lab: a small frame-rate line (average of the last second, and the lowest second so far).
+func _show_fps(delta: float) -> void:
+	if _fps_label == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 90
+		add_child(layer)
+		_fps_label = Label.new()
+		_fps_label.position = Vector2(120, 44)
+		_fps_label.add_theme_font_size_override("font_size", 20)
+		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_fps_label.add_theme_constant_override("outline_size", 5)
+		_fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(_fps_label)
+	_fps_frames += 1
+	_fps_time += delta
+	if _fps_time >= 1.0:
+		var fps: float = _fps_frames / _fps_time
+		if _fps_frames > 5:
+			_fps_low = minf(_fps_low, fps)
+		_fps_label.text = "LAB  %d fps  (lowest second %d)" % [roundi(fps), roundi(_fps_low)]
+		_fps_frames = 0
+		_fps_time = 0.0
 
 
 func _process(_delta: float) -> void:
@@ -32,6 +66,10 @@ func _process(_delta: float) -> void:
 		_end()
 		return
 	if not in_battle:
+		return
+	if battle:
+		_started = true
+		_show_fps(_delta)
 		return
 	if not _started:
 		_try_start()
@@ -61,6 +99,10 @@ func _try_start() -> void:
 
 
 func _end() -> void:
+	if battle:
+		MobileBattle.active = false
+		queue_free()
+		return
 	TouchControls.active = false
 	Engine.physics_ticks_per_second = _physics_default
 	get_tree().root.scaling_3d_scale = 1.0

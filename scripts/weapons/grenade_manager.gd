@@ -246,7 +246,10 @@ func _explode(g: Dictionary) -> void:
 		var d: float = minf(p.global_position.distance_to(pos), chest.distance_to(pos))
 		if d > harm_radius_m or not (_reaches(blast_from, chest) or _reaches(blast_from, p.head.global_position)):
 			continue
-		p.take_damage(blast_damage(d), -1, pos, Vector3.UP)
+		var damage: float = blast_damage(d)
+		if MobileBattle.active and p.is_crouching and p.get_mounted_gun() != null:
+			damage = minf(damage, MobileBattle.GRENADE_DUCKED_DAMAGE) # MB2: ducked below the hole
+		p.take_damage(damage, -1, pos, Vector3.UP)
 		p.notify_hurt.rpc_id(p.get_peer_id(), pos)
 	var thrower: Player = null
 	for node in get_tree().get_nodes_in_group("players"):

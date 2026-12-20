@@ -105,7 +105,8 @@ static func is_covered(p: Player) -> bool:
 	if is_in_bunker(p):
 		# The gunner at the firing hole is the exception: shells landing in front of the bunker
 		# reach him through the hole (see _fire_shell). Anywhere else in the room is safe.
-		return p.get_mounted_gun() == null
+		# MB2: in the mobile battle the gunner can duck below the hole – then he is sheltered too.
+		return p.get_mounted_gun() == null or (MobileBattle.active and p.is_crouching)
 	return is_in_shelter(p) and p.is_crouching
 
 

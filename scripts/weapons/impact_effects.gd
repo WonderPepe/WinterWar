@@ -101,6 +101,14 @@ var _cover_tokens: Dictionary = {} ## player -> id of the hit it plays (a stale 
 
 func _ready() -> void:
 	add_to_group("impact_effects")
+	if MobileBattle.active:
+		# MB2: the phone's battle – every effect stays, but smaller pools (the oldest is reused
+		# sooner): each hole / puff / flash is its own draw call, ~70 of them cost the phone ~5 fps.
+		max_holes = mini(max_holes, MobileBattle.FX_HOLES)
+		max_smoke = mini(max_smoke, MobileBattle.FX_SMOKE)
+		max_flashes = mini(max_flashes, MobileBattle.FX_FLASHES)
+		sprays_per_surface = mini(sprays_per_surface, MobileBattle.FX_SPRAYS)
+		blood_sprays = mini(blood_sprays, MobileBattle.FX_SPRAYS)
 	_round_tex = _make_round_texture()
 	_soft_tex = make_soft_texture()
 	for surface: String in HOLE_COLORS:

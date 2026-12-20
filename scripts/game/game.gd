@@ -20,6 +20,8 @@ var _start_points: Dictionary = {} ## Player name (peer id) -> the spawn point t
 
 func _ready() -> void:
 	add_to_group("game")
+	if MobileBattle.active:
+		add_child(MobileBattle.new()) # MB2: the phone's bunker battle (rules, field of fire, phone profile)
 	set_leave_warning(true) # browser: Ctrl+W / closing the tab asks "Leave site?" during the battle
 	if NetworkManager.coop_battle:
 		_start_coop.call_deferred()

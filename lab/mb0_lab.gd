@@ -50,7 +50,7 @@ func _ready() -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 10)
 	scroll.add_child(col)
-	_label(col, "WINTER WAR: SUMMA – MOBILE LAB (MB1)", 30)
+	_label(col, "WINTER WAR: SUMMA – MOBILE LAB (MB2)", 30)
 	_label(col, "1. Turn the phone sideways and tap anywhere once (asks for motion access + full screen). Turn left/right and tilt up/down: the dot should follow.", 20)
 	var info := _label(col, LabGyro.device_text() + "\nGodot sees: %s / %s" % [RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()], 16)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -77,10 +77,11 @@ func _ready() -> void:
 	col.add_child(runs)
 	_button(runs, "MB0b series", func() -> void: _start_run(MB0B_SERIES))
 	_button(runs, "Single test – Low, 540 lines", func() -> void: _start_run([_setup("Low, 540 lines", 24, 60, false, 60.0)]))
-	_label(col, "MB1: play on the Maxim with the touch buttons + gyro (to leave: II, then Main menu, then reload the page):", 20)
+	_label(col, "MB2: play the bunker battle (MB1: the Maxim only). To leave: II, then Main menu, then reload the page:", 20)
 	var tries := HBoxContainer.new()
 	col.add_child(tries)
-	_button(tries, "MB1 – Try the Maxim (touch)", _start_try)
+	_button(tries, "MB2 – Play the bunker battle", func() -> void: _start_try(true))
+	_button(tries, "MB1 – Try the Maxim (touch)", func() -> void: _start_try(false))
 	_label(col, "3. Results (copy them into the chat):", 20)
 	_results = TextEdit.new()
 	_results.custom_minimum_size = Vector2(0, 340)
@@ -134,9 +135,10 @@ func _start_run(steps: Array) -> void:
 	LoadingScreen.go(get_tree(), GAME_SCENE, false)
 
 
-func _start_try() -> void:
+func _start_try(battle: bool) -> void:
 	var t: Node = LabTry.new()
 	t.name = "LabTry"
+	t.set("battle", battle)
 	get_tree().root.add_child(t)
 	MatchDirector.test_start_wave = 0
 	RunSave.active = false # the lab never touches a saved run

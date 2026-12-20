@@ -96,6 +96,9 @@ properties/8/replication_mode = 2
 properties/9/path = NodePath(".:start_wave")
 properties/9/spawn = true
 properties/9/replication_mode = 2
+properties/10/path = NodePath(".:got_past")
+properties/10/spawn = true
+properties/10/replication_mode = 2
 
 [node name="Game" type="Node3D" unique_id=1374428652 node_paths=PackedStringArray("players_root")]
 script = ExtResource("1_suyxu")

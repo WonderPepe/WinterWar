@@ -118,12 +118,15 @@ func _touch_process() -> void:
 		fire_held = false
 		aim_held = false
 		return
+	crouch_held = touch.crouch_on # MB2: ducked on the gun
 	aim_held = touch.sights_on
 	if _block_fire_until_release and not touch.fire_held:
 		_block_fire_until_release = false
 	fire_held = touch.fire_held and not _block_fire_until_release
 	if touch.consume_reload():
 		request_reload.rpc_id(1)
+	if touch.consume_throw():
+		request_interact.rpc_id(1) # MB2: THROW BACK = F
 
 
 ## Mouse look uses _input (not _unhandled_input): while the mouse is captured, no on-screen

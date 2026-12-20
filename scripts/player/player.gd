@@ -294,6 +294,14 @@ func get_bandage_progress() -> float:
 func _handle_mounted_gun() -> bool:
 	var gun := get_mounted_gun()
 	if input.consume_interact():
+		if gun and MobileBattle.active:
+			# MB2: the mobile battle's THROW BACK – off the gun, grab the grenade (if one is in reach),
+			# throw it out; MobileBattle puts him back on the gun. Otherwise he stays on the gun.
+			gun.release()
+			if grab.try_grab():
+				return false
+			gun.mount(self)
+			return true
 		if gun:
 			gun.release()
 			return false
@@ -315,7 +323,8 @@ func _handle_mounted_gun() -> bool:
 		return false
 	global_position = gun.seat.global_position
 	velocity = Vector3.ZERO
-	is_crouching = false
+	# MB2: in the mobile battle the gunner can duck below the firing hole (no firing, safe from shells).
+	is_crouching = MobileBattle.active and input.crouch_held
 	is_sprinting = false
 	input.consume_jump()
 	_regen_timer -= get_physics_process_delta_time()

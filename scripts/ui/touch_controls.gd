@@ -11,6 +11,8 @@ extends CanvasLayer
 ## - PlayerInput reads fire / sights / reload from here (its touch branch), never from the mouse
 ##   actions – a tap can't fire the gun, while the menus still get taps (Godot's mouse emulation).
 ## - Phone held upright: "Turn your phone sideways" over everything, the game paused.
+## - MB2: CROUCH (toggle, left side – duck below the firing hole) and THROW BACK (only while a live
+##   grenade lies within reach; sends the same "interact" as F).
 
 ## The switch: only the mobile battle (and the lab) turn this on.
 static var active: bool = false
@@ -19,7 +21,9 @@ const DRAG_RAD_PER_PX: float = 0.0045 ## Radians of look per viewport pixel of f
 
 var fire_held: bool = false
 var sights_on: bool = false
+var crouch_on: bool = false
 var _reload_requested: bool = false
+var _throw_requested: bool = false
 
 var player: Player
 var input: PlayerInput
@@ -27,6 +31,8 @@ var fire_button: TouchButton
 var sights_button: TouchButton
 var reload_button: TouchButton
 var pause_button: TouchButton
+var crouch_button: TouchButton
+var throw_button: TouchButton
 var turn_phone: Control
 var _fingers: Dictionary = {} ## finger index -> "fire" / "sights" / "reload" / "pause" / "look"
 var _paused_upright: bool = false
@@ -46,6 +52,9 @@ func _ready() -> void:
 	sights_button = _make(root, "SightsButton", "SIGHTS", 58.0, 20)
 	fire_button = _make(root, "FireButton", "FIRE", 88.0, 28)
 	reload_button = _make(root, "ReloadButton", "BELT", 50.0, 20)
+	crouch_button = _make(root, "CrouchButton", "CROUCH", 60.0, 20)
+	throw_button = _make(root, "ThrowBackButton", "THROW BACK", 78.0, 20)
+	throw_button.visible = false
 	turn_phone = _make_turn_phone()
 	_layout()
 	get_tree().root.size_changed.connect(_layout)
@@ -92,6 +101,8 @@ func _layout() -> void:
 	fire_button.place(Vector2(view.x - 160, view.y - 300))
 	sights_button.place(Vector2(view.x - 150, view.y - 505))
 	reload_button.place(Vector2(view.x - 345, view.y - 255))
+	crouch_button.place(Vector2(140, view.y - 300)) # left thumb (above the health bar)
+	throw_button.place(Vector2(view.x / 2.0, view.y - 120)) # bottom middle, under the firing hole
 
 
 func _process(_delta: float) -> void:
@@ -109,6 +120,8 @@ func _process(_delta: float) -> void:
 			_release_all()
 	var can_act: bool = not get_tree().paused and not player.is_dead
 	$Buttons.visible = can_act or upright
+	throw_button.visible = can_act and _grenade_in_reach()
+	crouch_button.pressed = crouch_on
 	if not can_act:
 		_release_all()
 
@@ -138,6 +151,17 @@ func _finger_down(index: int, at: Vector2) -> void:
 		ev.action = "pause"
 		ev.pressed = true
 		Input.parse_input_event(ev) # the pause menu opens as with Esc
+	elif throw_button.hit(at):
+		_fingers[index] = "throw"
+		_throw_requested = true
+		throw_button.pressed = true
+		crouch_on = false # up from the crouch to grab it
+	elif crouch_button.hit(at):
+		_fingers[index] = "crouch"
+		crouch_on = not crouch_on
+		if crouch_on:
+			sights_on = false # ducking takes the eye off the sights
+			sights_button.pressed = false
 	elif fire_button.hit(at):
 		_fingers[index] = "fire"
 		fire_held = true
@@ -165,6 +189,8 @@ func _finger_up(index: int) -> void:
 			reload_button.pressed = false
 		"pause":
 			pause_button.pressed = false
+		"throw":
+			throw_button.pressed = false
 
 
 func _release_all() -> void:
@@ -173,6 +199,24 @@ func _release_all() -> void:
 	fire_button.pressed = false
 	reload_button.pressed = false
 	pause_button.pressed = false
+
+
+## True while a live grenade lies within reach of the gunner (host: the GrenadeManager's list; the
+## mobile battle is single player, the host).
+func _grenade_in_reach() -> bool:
+	if not multiplayer.is_server():
+		return false
+	var manager := get_tree().get_first_node_in_group("grenades") as GrenadeManager
+	if manager == null:
+		return false
+	return manager.find_grabbable(player.grab.grab_points(), player.grab.grab_radius_m) >= 0
+
+
+## PlayerInput (touch branch): true once per press of THROW BACK.
+func consume_throw() -> bool:
+	var r: bool = _throw_requested
+	_throw_requested = false
+	return r
 
 
 ## PlayerInput (touch branch): true once per press of BELT.

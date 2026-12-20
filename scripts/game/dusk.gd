@@ -57,6 +57,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_drift_clouds(delta)
+	if MobileBattle.active:
+		_mobile_look()
+		return
 	var director := get_tree().get_first_node_in_group("match_director") as MatchDirector
 	var spawner := get_tree().get_first_node_in_group("wave_spawner") as WaveSpawner
 	var want: int = clampi((director.waves_cleared + 1) if director else 1, 1, _looks.size())
@@ -80,6 +83,22 @@ func _process(delta: float) -> void:
 		var t: float = clampf(battle_clock / maxf(_current_base().change_seconds, 0.01), 0.0, 1.0)
 		if absf(t - _blend) >= step or (t >= 1.0 and _blend < 1.0):
 			_apply_blend(t)
+
+
+## MB2: the mobile battle (13 February 1940) – battle 9's low cloud and fog, darkening towards
+## battle 10's dusk as the waves are held (synced `waves_cleared`, so every computer agrees).
+func _mobile_look() -> void:
+	var director := get_tree().get_first_node_in_group("match_director") as MatchDirector
+	var t: float = director.get_day_progress() if director else 0.0
+	if battle != MobileBattle.WEATHER_START:
+		battle = MobileBattle.WEATHER_START
+		_blend = -1.0
+	if absf(t - _blend) >= step or _blend < 0.0:
+		_blend = t
+		var a: WeatherData = _looks[MobileBattle.WEATHER_START - 1]
+		var b: WeatherData = _looks[MobileBattle.WEATHER_END - 1]
+		look = a.mixed(b, t) if t > 0.0 else a
+		_apply(look)
 
 
 ## V10a: the clouds drift with the wind. The place is worked out every frame, but only sent to

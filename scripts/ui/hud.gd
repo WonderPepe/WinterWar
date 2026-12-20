@@ -138,6 +138,13 @@ func _battle_date(n: int) -> String:
 ## UX7: "BATTLE n" + date + the special line, when the player is (back) in the trench for battle n.
 func _announce(n: int, waves: WaveSpawner, total: int) -> void:
 	_announced = n
+	if MobileBattle.active:
+		# MB2: one battle of waves on 13 February 1940.
+		wave_banner.text = "WAVE %d" % n
+		banner_date.text = MobileBattle.DATE
+		banner_sub.text = "The last wave – hold on!" if n == total else ""
+		_banner_left = start_banner_time
+		return
 	wave_banner.text = "BATTLE %d" % n
 	banner_date.text = _battle_date(n)
 	banner_sub.text = ""
@@ -252,6 +259,8 @@ func _update_vitals() -> void:
 		bandage_label.text = "Bandages: %d   [B]" % _player.bandages
 	if _player.molotov.count > 0:
 		bandage_label.text += "      Molotovs: %d   [G]" % _player.molotov.count
+	if TouchControls.active:
+		bandage_label.text = "" # MB2: no bandages or bottles on the phone's gun – and no keys to name
 
 
 func _update_weapon() -> void:
@@ -274,6 +283,8 @@ func _update_weapon() -> void:
 	var gun := weapons.get_mounted_gun()
 	if _player.is_dead:
 		interact_prompt.text = ""
+	elif gun and TouchControls.active:
+		interact_prompt.text = "" # MB2: the touch buttons name themselves
 	elif gun:
 		interact_prompt.text = "[F] Leave the gun    [R] New belt"
 	elif Time.get_ticks_msec() / 1000.0 < _message_until:
@@ -344,6 +355,8 @@ func _update_waves(delta: float) -> void:
 	var total: int = _director.waves_to_win if _director else 0
 	if waves.wave_number <= 0:
 		wave_label.text = "Get ready"
+	elif MobileBattle.active:
+		wave_label.text = "WAVE %d / %d" % [waves.wave_number, total] # MB2
 	elif total > 0:
 		wave_label.text = "BATTLE %d / %d" % [waves.wave_number, total]
 	else:
@@ -351,7 +364,14 @@ func _update_waves(delta: float) -> void:
 	# Soviets inside the trench: the line breaks when there are too many at once.
 	var inside: int = _director.in_trench if _director else 0
 	trench_label.visible = inside > 0 or waves.retaking
-	if waves.retaking:
+	if MobileBattle.active and _director:
+		# MB2: Soviets who got into the trench beside the bunker.
+		trench_label.visible = _director.got_past > 0
+		trench_label.text = "GOT PAST: %d / %d" % [_director.got_past, _director.trench_limit]
+		var last: bool = _director.got_past >= _director.trench_limit - 1
+		trench_label.add_theme_color_override("font_color", TRENCH_URGENT if last else TRENCH_ALERT)
+		trench_label.modulate.a = 0.75 + 0.25 * sin(Time.get_ticks_msec() / (60.0 if last else 110.0))
+	elif waves.retaking:
 		# L3: the Soviets hold the west half of the trench – take it back.
 		trench_label.text = "RETAKE THE TRENCH – SOVIETS LEFT: %d" % waves.alive_count
 		trench_label.modulate.a = 0.85
@@ -368,7 +388,7 @@ func _update_waves(delta: float) -> void:
 	test_tag.visible = _director != null and _director.test_wave > 0
 	var next: float = waves.get_time_to_next_wave()
 	next_wave_label.visible = next > 0.0
-	next_wave_label.text = "Battle %d begins in %d s" % [waves.wave_number + 1, ceili(next)]
+	next_wave_label.text = ("Wave %d begins in %d s" if MobileBattle.active else "Battle %d begins in %d s") % [waves.wave_number + 1, ceili(next)]
 	if waves.waiting_for_readers and not day_screen.is_open:
 		# NET2: another player is still reading his briefing.
 		next_wave_label.text = "Battle %d – waiting for the others to read the briefing" % (waves.wave_number + 1)
@@ -437,6 +457,15 @@ func _update_artillery() -> void:
 		else:
 			_show_artillery("GET INTO THE TRENCH!", Color(1.0, 0.35, 0.25), blink)
 		return
+	if MobileBattle.active:
+		# MB2: on the gun – duck below the firing hole.
+		if _artillery.phase == ArtilleryBarrage.Phase.WARNING:
+			_show_artillery("ARTILLERY! CROUCH!", Color(1.0, 0.45, 0.3), blink)
+		elif _artillery.phase == ArtilleryBarrage.Phase.FIRING and not ArtilleryBarrage.is_covered(_player) and not _player.is_dead:
+			_show_artillery("CROUCH!", Color(1.0, 0.35, 0.25), blink)
+		else:
+			artillery_label.visible = false
+		return
 	if _artillery.phase == ArtilleryBarrage.Phase.WARNING:
 		_show_artillery("ARTILLERY! GET DOWN INTO THE TRENCH!", Color(1.0, 0.45, 0.3), blink)
 	elif _artillery.phase == ArtilleryBarrage.Phase.FIRING:
@@ -462,6 +491,14 @@ func _update_day_screen() -> void:
 	if cleared > _last_cleared:
 		_last_cleared = cleared
 		# Test mode: the waves before the chosen one were skipped – no day screens for them.
+		if MobileBattle.active:
+			# MB2: no day screen between the waves – a short banner, the gunner stays on his gun.
+			if not _director.is_over():
+				wave_banner.text = "WAVE %d HELD" % cleared
+				banner_date.text = ""
+				banner_sub.text = ""
+				_banner_left = wave_banner_time
+			return
 		if not _director.is_over() and cleared >= _director.start_wave:
 			# "BATTLE n COMPLETED" over the battlefield first; the day screen fades in after it.
 			wave_banner.text = "BATTLE %d COMPLETED" % cleared

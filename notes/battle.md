@@ -366,3 +366,38 @@ in as others die. Battle 2 briefing text rewritten by the owner. Edited in `reso
   sinks onto his knees between PULL_OUT_AT and KNEES_END, then the normal death fall.
 - Tests: `tools/test_bayonet_death.gd`; `test_bayonet.gd` / `test_coop.gd` now wait for the 5 s.
   Screenshots: `tools/shots_bayonet_death.gd [prefix]`.
+
+## The mobile battle (MB2, owner 2026-12-19/20) – phones only
+Plan + all owner decisions: project doc `claude/plan-mobile-bunker-battle.md` (sections 1, 3, 13).
+- Switch: static `MobileBattle.active` (MB2: the lab's "MB2 – Play the bunker battle"; MB3: the phone menu).
+  `Game._ready` then adds `MobileBattle` (Game child) – it also sets `TouchControls.active`. The campaign, the
+  desktop and co-op never make it; every change below is behind `MobileBattle.active`.
+- Battle data: `resources/battles/mobile_bunker.tres` (a DifficultyData the MatchDirector loads instead of
+  Easy/Normal/Hard): 5 waves (8 · 10+1 officer · 10+1+1 MG team + barrage · 12+2+1 · 16+2+1 + barrage),
+  `trench_limit` 5 = the got-past limit. Max 12 alive, 8 s between waves, no tanks, no air raid
+  (`AirRaid.raid_waves` emptied – the campaign's raids are tied to battle numbers 4/8/10).
+- Field of fire: the Maxim at (−0.138, 57.35) turns ±21° (its `traverse_*_deg` in the level). `MobileBattle`
+  moves the level's `enemy_spawn` markers to x ±18/±33/±48 at z −118 and the `attack_point` markers to a gate
+  at z 46, x within ±2.5 – all paths stay in the wedge (`test_mb2`: worst 0 m outside). From the gate they
+  assault the nearest trench entry (x ±13, z 58.7) – that last rush leaves the wedge (the entries beside the
+  bunker are ~13 m to the side, so it is longer than the owner's 7 m; told the owner).
+- Got past: `MatchDirector._mobile_check` (instead of TC1's countdown) – a Soviet `is_in_trench()` → `got_past`
+  += 1 (synced, LAST in MatchSync, also in `build_scenes.gd`), removed (`MobileBattle.remove_got_past`: counted
+  out of `alive_count`, queue_free). 5 = DEFEAT; the gunner's death = DEFEAT (owner). A held wave: no
+  `_reset_players_later`, no day screen (HUD banner "WAVE n HELD").
+- Weather: battle 9's look (13 February 1940, low cloud and fog), mixed towards battle 10's dusk by
+  `get_day_progress()` (`DuskLight._mobile_look`).
+- Crouch on the gun (touch CROUCH → `crouch_held`): `Player._handle_mounted_gun` sets `is_crouching` on the
+  gun only in this battle; WeaponController can't fire, the view drops `DUCK_DROP_M` 0.6 m;
+  `ArtilleryBarrage.is_covered` counts a ducked gunner as sheltered; a grenade blast on a ducked gunner is
+  capped at `MobileBattle.GRENADE_DUCKED_DAMAGE` 30 (owner).
+- THROW BACK (touch, shown while `GrenadeManager.find_grabbable` finds one in reach) = interact: in this battle
+  F on the gun releases it and grabs at once (desktop F unchanged: first leave the gun); `MobileBattle`
+  remounts the player when his hands are free again.
+- Phone profile while it runs: physics 30/s, 3D 540 lines, Low (in memory; restored in `_exit_tree`);
+  ImpactEffects pools 12 holes / 6 smoke / 6 flashes / 3 sprays (`MobileBattle.FX_*`).
+- Physics census (`tools/census_mb2.gd`, cloud, 20 Dec): 45 static bodies, 1 231 tree-trunk cylinders (no
+  measurable cost), 13 CharacterBody3D; the Soviets' own `_physics_process` is the biggest single part;
+  cloud numbers too noisy for more – the phone's ~20 ms per frame stays to be profiled on the device.
+- HUD in touch mode: "WAVE n / 5", "GOT PAST: n / 5", "ARTILLERY! CROUCH!" / "CROUCH!", no key hints.
+- Tests: `tools/test_mb2.gd`.

@@ -46,6 +46,9 @@ var test_wave: int = 0 ## Test mode: the wave this battle started at (0 = a norm
 var start_wave: int = 0
 
 var trench_clear_time: float = 30.0 ## TC1: host only – from DifficultyData.
+## MB2: the mobile battle – Soviets who got into the trench (synced, for the HUD). `trench_limit` of
+## them = the line is broken. (Only counted while MobileBattle.active.)
+var got_past: int = 0
 
 var _check_timer: float = 0.0
 var _run_restored: bool = false ## D1: the players have got their saved totals back.
@@ -60,9 +63,9 @@ func _ready() -> void:
 	# D1: a run keeps the difficulty it was started on; Test mode uses the menu's.
 	var in_run: bool = RunSave.active and test_start_wave <= 0
 	difficulty = clampi(RunSave.difficulty if in_run else Settings.difficulty, 0, maxi(difficulties.size() - 1, 0))
-	if difficulties.is_empty():
+	if difficulties.is_empty() and not MobileBattle.active:
 		return
-	var d: DifficultyData = difficulties[difficulty]
+	var d: DifficultyData = load(MobileBattle.DATA) if MobileBattle.active else difficulties[difficulty]
 	waves_to_win = d.waves_to_win
 	trench_limit = d.trench_limit
 	trench_clear_time = d.trench_clear_time
@@ -136,6 +139,9 @@ func _process(delta: float) -> void:
 	if _check_timer > 0.0:
 		return
 	_check_timer = check_interval
+	if MobileBattle.active:
+		_mobile_check()
+		return
 	if spawner.retaking:
 		in_trench = 0 # L3: they hold it – the players are taking it back, no "line broken" defeat
 		breach_time_left = -1.0
@@ -155,6 +161,24 @@ func _process(delta: float) -> void:
 		end_match(Result.DEFEAT)
 
 
+## MB2 (host): the mobile battle's own rules instead of the trench countdown – a Soviet in the
+## trench has got past (removed, counted); `trench_limit` got past, or the gunner dead = defeat.
+func _mobile_check() -> void:
+	breach_time_left = -1.0
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var e := node as Enemy
+		if e and e.state != Enemy.State.DEAD and e.is_in_trench():
+			got_past += 1
+			MobileBattle.remove_got_past(e, spawner)
+	in_trench = 0
+	var gunner_dead: bool = false
+	for node in get_tree().get_nodes_in_group("players"):
+		if (node as Player).is_dead:
+			gunner_dead = true
+	if got_past >= trench_limit or gunner_dead:
+		end_match(Result.DEFEAT)
+
+
 func _on_wave_cleared(number: int) -> void:
 	waves_cleared = number
 	# Between waves the medics patch everyone up.
@@ -170,6 +194,8 @@ func _on_wave_cleared(number: int) -> void:
 	if is_run():
 		# D1: checkpoint – Retry and Continue start at the next battle with these totals.
 		RunSave.checkpoint(number + 1, match_time, get_tree().get_nodes_in_group("players"))
+	if MobileBattle.active:
+		return # MB2: one battle – the gunner stays on his gun between the waves
 	_reset_players_later()
 
 

@@ -177,7 +177,13 @@ you work on. Update this file and the right note at the end of every milestone.
   phone turning speed → look, 1:1, × sights slow-down), made ONLY when the static `TouchControls.active` is set (the
   lab's "MB1 – Try the Maxim" now, the mobile battle in MB2) – campaign / desktop / co-op never. `PlayerInput` touch
   branch (fire / sights / belt from the buttons, never from mouse actions – a tap is also a click); the pause menu
-  doesn't open by itself in touch mode (no mouse lock on a phone). Crouch + Throw back → MB2.. Full touch controls (`claude/plan-mobile-touch.md`) parked.
+  doesn't open by itself in touch mode (no mouse lock on a phone). Crouch + Throw back → MB2.
+  MB2 (20 Dec): the mobile battle – `MobileBattle` (Game child, only when the static `MobileBattle.active`; the lab
+  button now, the phone menu in MB3): `resources/battles/mobile_bunker.tres` (5 waves, got-past limit 5), spawns +
+  attack points moved into the Maxim's ±21° field of fire, a Soviet in the trench = got past (removed; 5 = lost),
+  the gunner's death = lost, no day screen / reset between waves, weather 13 Feb 1940 (battle 9 → 10's dusk), no
+  air raid, CROUCH on the gun (no fire, safe from shells, grenade ≤ 30) and THROW BACK from the gun, phone profile
+  (physics 30/s, 540 lines, Low in memory, small effect pools). Details `notes/battle.md` "The mobile battle".. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0

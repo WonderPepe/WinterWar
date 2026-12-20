@@ -273,10 +273,15 @@ func _owner_process(delta: float, w: WeaponData) -> void:
 		_update_view(delta, w)
 
 
+const DUCK_DROP_M: float = 0.6 ## MB2: how far the view drops when the gunner ducks on the gun.
+var _duck_t: float = 0.0
+
+
 func _can_fire_now() -> bool:
 	return _now() >= _next_fire_time and not is_reloading_now() and not player.is_sprinting and not player.is_dead \
 			and not player.is_bandaging and not player.is_climbing and not player.melee.is_swinging() \
-			and not player.is_bayoneted # MC2: on the bayonet
+			and not player.is_bayoneted \
+			and not (player.is_crouching and get_mounted_gun() != null) # MC2: on the bayonet; MB2: ducked on the gun
 
 
 func _fire(w: WeaponData) -> void:
@@ -381,6 +386,9 @@ func _update_view(delta: float, w: WeaponData) -> void:
 func _update_mounted_view(w: WeaponData, gun: MountedGun) -> void:
 	var aim_smooth: float = smoothstep(0.0, 1.0, _aim_t)
 	camera.position = (camera.get_parent() as Node3D).to_local(gun.get_sight_eye_position()) * aim_smooth
+	# MB2: ducked below the firing hole – the view drops (smoothly, both ways).
+	_duck_t = move_toward(_duck_t, 1.0 if player.is_crouching else 0.0, get_process_delta_time() * 5.0)
+	camera.position.y -= DUCK_DROP_M * smoothstep(0.0, 1.0, _duck_t)
 	camera.fov = lerpf(base_fov, w.ads_fov, aim_smooth)
 	input.look_sensitivity_scale = lerpf(0.8, w.ads_sensitivity_multiplier, aim_smooth)
 
