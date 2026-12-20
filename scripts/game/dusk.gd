@@ -98,11 +98,7 @@ func _mobile_look() -> void:
 		var a: WeatherData = _looks[MobileBattle.WEATHER_START - 1]
 		var b: WeatherData = _looks[MobileBattle.WEATHER_END - 1]
 		look = a.mixed(b, t) if t > 0.0 else a
-		_apply(look)
-		# MB4b (owner: "they shoot before I can see them in the fog"): the Soviets' sight follows the fog the
-		# phone really draws (visibility_m blended towards "no limit" far faster than the fog thinned).
-		if _env and _env.fog_density > 0.0:
-			Enemy.visibility_limit = MobileBattle.FOG_SIGHT / _env.fog_density
+		_apply(look) # (the Soviets' sight: apply_quality)
 
 
 ## V10a: the clouds drift with the wind. The place is worked out every frame, but only sent to
@@ -166,7 +162,6 @@ func _apply(w: WeatherData) -> void:
 	var forest := get_tree().get_first_node_in_group("forest") as ForestScatter
 	if forest:
 		forest.set_wind(w.wind, WeatherData.WIND_DIRECTION) # V10a: the spruces sway with this battle's wind
-	Enemy.visibility_limit = w.visibility_m if w.visibility_m < 1000.0 else INF
 	ImpactEffects.darkness = w.darkness() # brighter enemy muzzle flashes in the dark (V1)
 	apply_quality()
 	var amb := get_parent().get_node_or_null("Ambience") as Ambience
@@ -185,6 +180,7 @@ func apply_quality() -> void:
 	if _env:
 		var base: float = MobileBattle.FOG_BASE if MobileBattle.active else float(p.fog_density) # MB4b
 		_env.fog_density = base * look.fog_scale
+	_set_enemy_sight(float(p.fog_density))
 	var amount: int = int(round(float(p.snow_amount) * look.snowfall))
 	for node in get_tree().get_nodes_in_group("players"):
 		var pl := node as Player
@@ -195,6 +191,23 @@ func apply_quality() -> void:
 		var fx := pl.get_node_or_null("PlayerFX") as PlayerFX
 		if fx:
 			fx.set_drift_amount(int(round(float(p.drift_amount) * look.drift_scale)))
+
+
+## How far the Soviets see through this weather (fog / twilight; `Enemy.visibility_limit`, INF = no limit).
+## The weathers' `visibility_m` were set by eye on High. FG1 (owner: "fix fog on Low"): Low / Medium draw
+## denser fog, so the player saw less than the Soviets – now their sight shrinks with it
+## (× High's density / this preset's: Low ≈ ×0.58, Medium ≈ ×0.78; High unchanged).
+## MB4b: in the mobile battle it follows the fog drawn directly (FOG_SIGHT / density).
+func _set_enemy_sight(preset_fog: float) -> void:
+	if MobileBattle.active:
+		if _env and _env.fog_density > 0.0:
+			Enemy.visibility_limit = MobileBattle.FOG_SIGHT / _env.fog_density
+		return
+	if look.visibility_m >= 1000.0:
+		Enemy.visibility_limit = INF
+		return
+	var high_fog: float = float(Settings.PRESETS[Settings.Quality.HIGH].fog_density)
+	Enemy.visibility_limit = look.visibility_m * high_fog / maxf(preset_fog, 0.0001)
 
 
 func _exit_tree() -> void:

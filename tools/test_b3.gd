@@ -150,8 +150,16 @@ func run() -> void:
 	await seconds(0.5)
 	check(dusk.battle == 2 and p.snow_particles.amount == int(round(Settings.preset().snow_amount * looks[1].snowfall)),
 			"Low quality: battle 2's snow is the preset's amount × weather (%d)" % p.snow_particles.amount)
+	# FG1: Low's denser fog shortens the enemy's sight too (battle 2: 80 m on High → ≈ 47 m on Low).
+	check(is_equal_approx(Enemy.visibility_limit, 80.0 * 0.0035 / 0.006), "Low quality: the enemy sees only as far as the denser fog lets you (%.0f m)" % Enemy.visibility_limit)
+	Settings.quality = Settings.Quality.MEDIUM
+	Settings.apply()
+	await seconds(0.3)
+	check(is_equal_approx(Enemy.visibility_limit, 80.0 * 0.0035 / 0.0045), "Medium quality: %.0f m" % Enemy.visibility_limit)
 	Settings.quality = Settings.Quality.HIGH
 	Settings.apply()
+	await seconds(0.3)
+	check(is_equal_approx(Enemy.visibility_limit, 80.0), "High quality: 80 m as set")
 
 	game.queue_free()
 	await seconds(0.3)

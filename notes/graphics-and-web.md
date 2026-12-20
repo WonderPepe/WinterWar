@@ -74,6 +74,10 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   is the costly part). `apply_quality()` (also called by QualityApplier, Settings.changed and each
   new Player) sets fog density and the players' snow amount / wind / drift = preset × weather; the
   flake amount is only touched when it changes (that restarts the particles).
+- FG1 (owner, 20 Dec): `visibility_m` is the sight on HIGH; Low / Medium draw denser fog, so
+  `DuskLight._set_enemy_sight` (called from `apply_quality`, also when the quality changes mid-battle) uses
+  visibility_m × 0.0035 / the preset's fog density (Low ≈ ×0.58: battle 9's 120 m → 70 m). The mobile battle
+  uses `MobileBattle.FOG_SIGHT` / density instead (MB4b).
 - Fog limits the ENEMY's sight (owner, B3b): `WeatherData.visibility_m` (1000+ = no limit) →
   `DuskLight._apply` sets the static `Enemy.visibility_limit` (INF = none; reset in
   `DuskLight._exit_tree`, like the other statics). Soldiers (`_find_visible_player`) and tanks
