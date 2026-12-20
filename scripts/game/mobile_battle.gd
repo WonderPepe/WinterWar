@@ -36,6 +36,13 @@ const PHYSICS_TICKS: int = 30
 const RENDER_LINES: int = 540
 const MAX_ALIVE: int = 12
 const TIME_BETWEEN_WAVES: float = 8.0
+## MB4b (owner: "they shoot before I can see them in the fog"): the Soviets see only as far as the player
+## can make a soldier out on the small screen: sight (m) = FOG_SIGHT / fog density, where ~20 % of the soldier
+## still shows through the fog (1.6; the campaign's 120 m for battle 9 was ~10 % on High).
+const FOG_SIGHT: float = 1.6
+## The fog's base density (× the weather's fog_scale) – the High preset's thinner fog instead of Low's 0.006,
+## so the soldiers on the small screen can be seen a bit farther (≈ 84 m at the start, ≈ 300 m when it clears).
+const FOG_BASE: float = 0.0035
 # MB4 (owner: "too easy" – nobody got close): constant pressure and a quicker rush.
 const TIME_BETWEEN_GROUPS: float = 2.0 ## (campaign 4 s) – the field is always full (12 alive)
 const GROUP_SIZE_MIN: int = 3

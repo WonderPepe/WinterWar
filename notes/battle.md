@@ -415,3 +415,9 @@ Plan + all owner decisions: project doc `claude/plan-mobile-bunker-battle.md` (s
   the DP-27s); nobody gets past until ~1 kill / 10 s (new: lost in wave 2, old: wave 4). Damage, not got-past,
   is the real threat now – owner to judge by playing.
 - Tests: `tools/test_mb4.gd`.
+- MB4b (owner: "Soviets start shooting before I can see them in the fog"): battle 9's `visibility_m` 120 was set
+  for High fog (0.0035 × 5.5); the phone's Low fog (0.006) made it ~70 m for the player, and visibility_m blends
+  120 → 1000 ("no limit") far faster than the fog thins. Now `DuskLight._mobile_look` sets
+  `Enemy.visibility_limit = FOG_SIGHT (1.6, ~20 % of a soldier still shows) / fog density`, and the mobile fog
+  uses base 0.0035: ≈ 84 m at the start, ≈ 300 m when it has cleared. Campaign unchanged.
+- The fullscreen notice ("Hold [Esc]…") is not shown on phones / with touch / in the mobile battle.

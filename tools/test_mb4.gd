@@ -68,6 +68,11 @@ func run() -> void:
 	check(is_equal_approx(Enemy.spread_multiplier, 0.85) and is_equal_approx(Enemy.damage_multiplier, 1.0), "Soviets aim 15 % tighter, normal damage")
 	check(spawner().time_between_groups == 2.0 and spawner().group_size_max == 4 and spawner().max_alive == 12, "groups every 2 s, 3–4 men, 12 alive")
 	check((gun().get_node("GunCollision") as CollisionShape3D).disabled, "the receiver box no longer hides the gunner")
+	var dusk := get_tree().get_first_node_in_group("weather") as DuskLight
+	await get_tree().create_timer(0.5).timeout
+	var fog: float = dusk._env.fog_density
+	check(fog > 0.0 and is_equal_approx(Enemy.visibility_limit, MobileBattle.FOG_SIGHT / fog), "the Soviets see as far as the fog lets you (%.0f m)" % Enemy.visibility_limit)
+	check(Enemy.visibility_limit < 100.0, "in the morning fog that's less than the campaign's 120 m (on the small screen)")
 	var p := player()
 	check(p.get_mounted_gun() != null, "gunner on the gun")
 	var touch := p.get_node("Touch") as TouchControls

@@ -194,6 +194,9 @@ you work on. Update this file and the right note at the end of every milestone.
   mobile battle – it hid the gunner's whole head, no Soviet bullet could reach him; ducked = safe from bullets
   (`MobileBattle.covers_gunner`). Lab dip-finder (`lab/lab_dips.gd`, list + Copy on the end screen); robot-gunner
   balance check `tools/balance_mb4.gd`. Campaign NOT changed (its gunner is equally untouchable – owner to decide).
+  MB4b: in the mobile battle the Soviets see only as far as the fog lets you (`MobileBattle.FOG_SIGHT` / fog
+  density, ≈ 84 m at the start), fog base 0.0035 (High's, thinner than Low's); no "hold Esc" fullscreen notice
+  on phones / in the mobile battle.
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc

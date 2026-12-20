@@ -58,7 +58,8 @@ func _process(delta: float) -> void:
 	_poll = POLL_TIME
 	var full: bool = _js_yes("document.fullscreenElement")
 	if full and not _was_full:
-		if keyboard_lock_supported():
+		# MB4b: not on a phone / in the mobile battle – there is no Esc key to hold (owner).
+		if keyboard_lock_supported() and not TouchControls.active and not MobileBattle.active and not PhoneLayout.is_phone():
 			show_notice()
 	elif _was_full and not full and Settings.fullscreen:
 		Settings.set_fullscreen(false) # left with Esc held down: untick the setting too

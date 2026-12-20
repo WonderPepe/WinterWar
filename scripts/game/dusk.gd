@@ -99,6 +99,10 @@ func _mobile_look() -> void:
 		var b: WeatherData = _looks[MobileBattle.WEATHER_END - 1]
 		look = a.mixed(b, t) if t > 0.0 else a
 		_apply(look)
+		# MB4b (owner: "they shoot before I can see them in the fog"): the Soviets' sight follows the fog the
+		# phone really draws (visibility_m blended towards "no limit" far faster than the fog thinned).
+		if _env and _env.fog_density > 0.0:
+			Enemy.visibility_limit = MobileBattle.FOG_SIGHT / _env.fog_density
 
 
 ## V10a: the clouds drift with the wind. The place is worked out every frame, but only sent to
@@ -179,7 +183,8 @@ func apply_quality() -> void:
 		return
 	var p: Dictionary = Settings.preset()
 	if _env:
-		_env.fog_density = float(p.fog_density) * look.fog_scale
+		var base: float = MobileBattle.FOG_BASE if MobileBattle.active else float(p.fog_density) # MB4b
+		_env.fog_density = base * look.fog_scale
 	var amount: int = int(round(float(p.snow_amount) * look.snowfall))
 	for node in get_tree().get_nodes_in_group("players"):
 		var pl := node as Player
