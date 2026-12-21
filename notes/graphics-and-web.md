@@ -218,3 +218,20 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - Quality presets also set `tree_detail_distance` (35/50/70 m).
 - Benchmark turns V-Sync off on desktop (else FPS is capped at the monitor rate). Godot's
   TIME_PROCESS includes CPU-side rendering, so the benchmark shows physics time only.
+
+## iPhone: turning the phone (MB4c, 21 Dec 2026)
+- Tester on iPhone (lab): "Turn your phone sideways" stayed on, the picture turned behind it. Godot sets the canvas
+  `position: absolute` and sizes it from `window.innerWidth/innerHeight` every frame. An absolute canvas still makes
+  the page scrollable when it is bigger than the window; on iPhone Safari that grows the page itself, so the window
+  size never turns sideways → the canvas stays upright (a loop). Fix (lab page, `lab/finish_lab_build.py`):
+  `#canvas { position: fixed !important }` (a fixed element never grows the page), html/body 100 %, and on
+  `orientationchange` the size is read again at 150 / 400 / 900 / 1600 ms. Chromium check: a stale upright canvas
+  in landscape no longer makes the page bigger. Not verifiable in the cloud (no WebKit) – the tester confirms.
+- TouchControls decides "upright" from the browser (`matchMedia('(orientation: portrait)')` via `GyroInput.read()`),
+  not from the canvas size.
+- Gyro axis order differs between browsers (Android Chrome/Firefox: alpha/beta/gamma = device x/y/z; the web
+  standard: z/x/y; iPhone unknown). `GyroInput` now votes on every quick turn whether the turning speed lines up
+  with gravity (turning left/right is around the up/down line) in either order; after 8 votes the winner is used,
+  before that `xyz_order` (Android).
+- Production (`docs/`) still has Godot's plain page: add the same CSS/script to the "Web" preset's head_include at
+  the next release.

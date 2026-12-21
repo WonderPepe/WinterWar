@@ -158,6 +158,9 @@ func _layout() -> void:
 func _process(_delta: float) -> void:
 	var win: Vector2i = get_tree().root.size
 	var upright: bool = win.y > win.x
+	if OS.has_feature("web"):
+		# MB4c (iPhone): ask the browser, not the canvas – the canvas can lag behind (or stay) after a turn.
+		upright = GyroInput.read().upright
 	if upright != turn_phone.visible:
 		turn_phone.visible = upright
 		if upright and not get_tree().paused:

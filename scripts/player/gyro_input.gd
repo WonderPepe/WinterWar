@@ -20,7 +20,18 @@ const JS_SETUP := """
 (function(){
   if (window.summaMotion) { return; }
   var M = window.summaMotion = {r:[0,0,0], n:0, perm:'not asked yet', listening:false};
-  function onMotion(e){ var r = e.rotationRate || {}; M.r = [r.alpha||0, r.beta||0, r.gamma||0]; M.n++; }
+  M.vote = 0; // MB4c: which order does this browser use? (+ = x/y/z like Android, - = the web standard)
+  function onMotion(e){
+    var r = e.rotationRate || {}; var a = r.alpha||0, b = r.beta||0, c = r.gamma||0; M.r = [a, b, c]; M.n++;
+    var g = e.accelerationIncludingGravity || {}; var gx = g.x||0, gy = g.y||0, gz = g.z||0;
+    var gl = Math.sqrt(gx*gx + gy*gy + gz*gz), w = Math.sqrt(a*a + b*b + c*c);
+    if (gl > 5 && w > 25 && Math.abs(M.vote) < 60) {
+      // Turning left/right happens around the up/down line (gravity). With the right order the turning
+      // speed lines up with gravity; with the wrong one it doesn't.
+      var xyz = Math.abs(a*gx + b*gy + c*gz) / (gl*w), std = Math.abs(b*gx + c*gy + a*gz) / (gl*w);
+      if (Math.abs(xyz - std) > 0.3) { M.vote += (xyz > std) ? 1 : -1; }
+    }
+  }
   function listen(){ if (!M.listening){ M.listening = true; window.addEventListener('devicemotion', onMotion); } }
   function onTap(){
     if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
@@ -45,7 +56,7 @@ const JS_SETUP := """
 })();
 """
 
-const JS_READ := "(function(){var M=window.summaMotion; if(!M){return '';} var a=(screen.orientation?screen.orientation.angle:(window.orientation||0)); return [M.r[0],M.r[1],M.r[2],a,M.n,M.perm].join('|');})()"
+const JS_READ := "(function(){var M=window.summaMotion; if(!M){return '';} var a=(screen.orientation?screen.orientation.angle:(window.orientation||0)); var up=(window.matchMedia&&window.matchMedia('(orientation: portrait)').matches)?1:0; return [M.r[0],M.r[1],M.r[2],a,M.n,M.perm,M.vote,up].join('|');})()"
 
 var input: PlayerInput
 var player: Player
@@ -67,14 +78,15 @@ func _process(delta: float) -> void:
 	if player.is_dead or player.is_bayoneted or (player.bayonet_death and player.bayonet_death.is_active()):
 		return
 	var g: Dictionary = read()
-	var look: Vector2 = look_rate(g.rate, g.angle, xyz_order) * gain * input.look_sensitivity_scale
+	var look: Vector2 = look_rate(g.rate, g.angle, order_from(g.vote)) * gain * input.look_sensitivity_scale
 	if look.length() > 0.0001:
 		input.add_look(look.x * delta, look.y * delta)
 
 
-## {rate = Vector3(alpha, beta, gamma) deg/s, angle = screen angle, events = count, perm = text}
+## {rate = Vector3(alpha, beta, gamma) deg/s, angle = screen angle, events = count, perm = text,
+##  vote = axis-order votes (see order_from), upright = the browser says the phone is upright (portrait)}
 static func read() -> Dictionary:
-	var out := {"rate": Vector3.ZERO, "angle": 90, "events": 0, "perm": "not in a browser"}
+	var out := {"rate": Vector3.ZERO, "angle": 90, "events": 0, "perm": "not in a browser", "vote": 0, "upright": false}
 	if not OS.has_feature("web"):
 		return out
 	var parts: PackedStringArray = str(JavaScriptBridge.eval(JS_READ, true)).split("|")
@@ -84,7 +96,20 @@ static func read() -> Dictionary:
 	out.angle = parts[3].to_int()
 	out.events = parts[4].to_int()
 	out.perm = parts[5]
+	if parts.size() >= 8:
+		out.vote = parts[6].to_int()
+		out.upright = parts[7] == "1"
 	return out
+
+
+## MB4c: the axis order this browser really uses, learned from the first quick turns (rotation lining up
+## with gravity); until it is clear (8 votes), `xyz_order` (the owner's Android phone).
+static func order_from(vote: int) -> bool:
+	if vote >= 8:
+		return true
+	if vote <= -8:
+		return false
+	return xyz_order
 
 
 ## The phone's turning speed as look speed (radians per second): x = pitch (up +), y = yaw (left +).

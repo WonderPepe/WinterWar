@@ -199,6 +199,11 @@ you work on. Update this file and the right note at the end of every milestone.
   on phones / in the mobile battle.
   FG1 (owner): campaign on Low / Medium – the weather's enemy sight (`visibility_m`, set by eye on High) shrinks
   with the preset's denser fog (× 0.0035 / preset fog: Low ≈ ×0.58, Medium ≈ ×0.78; `DuskLight._set_enemy_sight`).
+  MB4c (iPhone tester: "Turn your phone sideways" stuck, picture turned behind it): lab page keeps the canvas out
+  of the page flow (`#canvas` position fixed !important, `finish_lab_build.py`) + re-reads the size after a turn;
+  TouchControls asks the browser (matchMedia portrait) instead of the canvas size; GyroInput learns the browser's
+  axis order from the first quick turns (turning speed vs gravity, `order_from`). Production page gets the same
+  fix at the next release (not yet confirmed on an iPhone).
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
