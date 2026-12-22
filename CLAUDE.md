@@ -215,6 +215,11 @@ you work on. Update this file and the right note at the end of every milestone.
   short effects are shown again every frame, every other frame without flash lights, until 4 quick frames in a row
   (max 120); + Maxim flash/smoke, blood, stain, landing puff. Cloud, cold shader cache: every first use 0.3–0.7 s
   → none (`tools/first_use_check.gd`). Campaign gets it too.
+  MB4f (owner: gyro inverted on Android after MB4c): the axis-order vote (turning speed vs gravity) was fooled by
+  tipping the phone up/down. Now physics: seen from the phone gravity turns as dg = -w x g; the order whose w explains
+  how gravity moved wins (no vote from turning round the up/down line; until decided, `xyz_order` = his Android).
+  Simulated 6 400 runs (noise, both g signs, ms/s intervals): none wrong, ~2–6 s of aiming. Owner's phone after
+  WU1: lowest second 21–24 fps, 0 seconds below 20, worst frames 60–136 ms.
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc

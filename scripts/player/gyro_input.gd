@@ -20,17 +20,30 @@ const JS_SETUP := """
 (function(){
   if (window.summaMotion) { return; }
   var M = window.summaMotion = {r:[0,0,0], n:0, perm:'not asked yet', listening:false};
-  M.vote = 0; // MB4c: which order does this browser use? (+ = x/y/z like Android, - = the web standard)
+  // MB4c/MB4f: which axis order does this browser use? Android Chrome/Firefox: alpha/beta/gamma = the phone's
+  // x/y/z; the web standard: z/x/y. Physics decides: seen from the phone, gravity turns as dg = -w x g when the
+  // phone turns. The order whose turning speed explains how gravity really moved wins (vote +100 = x/y/z,
+  // -100 = standard). Turning only round the up/down line moves gravity not at all: no vote until the phone
+  // also tips a little (simulated: 6 400 runs, none wrong, decided in ~2-6 s of aiming).
+  M.vote = 0; M.sx = 0; M.ss = 0; M.nx = 0; M.ns = 0; M.g0 = null;
   function onMotion(e){
     var r = e.rotationRate || {}; var a = r.alpha||0, b = r.beta||0, c = r.gamma||0; M.r = [a, b, c]; M.n++;
-    var g = e.accelerationIncludingGravity || {}; var gx = g.x||0, gy = g.y||0, gz = g.z||0;
-    var gl = Math.sqrt(gx*gx + gy*gy + gz*gz), w = Math.sqrt(a*a + b*b + c*c);
-    if (gl > 5 && w > 25 && Math.abs(M.vote) < 60) {
-      // Turning left/right happens around the up/down line (gravity). With the right order the turning
-      // speed lines up with gravity; with the wrong one it doesn't.
-      var xyz = Math.abs(a*gx + b*gy + c*gz) / (gl*w), std = Math.abs(b*gx + c*gy + a*gz) / (gl*w);
-      if (Math.abs(xyz - std) > 0.3) { M.vote += (xyz > std) ? 1 : -1; }
+    var gi = e.accelerationIncludingGravity || {}; var G = [gi.x||0, gi.y||0, gi.z||0];
+    var dt = e.interval || 16; if (dt > 1) { dt = dt / 1000; } // ms (the standard) or s (older Safari)
+    if (M.g0 && M.vote === 0 && dt > 0 && dt < 0.2) {
+      var g = M.g0, d = [G[0]-g[0], G[1]-g[1], G[2]-g[2]], k = Math.PI / 180 * dt;
+      var score = function (w) {
+        var p = [-(w[1]*g[2]-w[2]*g[1]), -(w[2]*g[0]-w[0]*g[2]), -(w[0]*g[1]-w[1]*g[0])];
+        return [p[0]*d[0]+p[1]*d[1]+p[2]*d[2], Math.hypot(p[0],p[1],p[2]) * Math.hypot(d[0],d[1],d[2])];
+      };
+      var X = score([a*k, b*k, c*k]), S = score([b*k, c*k, a*k]);
+      M.sx += X[0]; M.nx += X[1]; M.ss += S[0]; M.ns += S[1];
+      if (Math.max(M.nx, M.ns) > 6.0) {
+        var cx = Math.abs(M.sx) / M.nx, cs = Math.abs(M.ss) / M.ns;
+        if (cx > 0.1 && cx > 4*cs) { M.vote = 100; } else if (cs > 0.1 && cs > 4*cx) { M.vote = -100; }
+      }
     }
+    M.g0 = G;
   }
   function listen(){ if (!M.listening){ M.listening = true; window.addEventListener('devicemotion', onMotion); } }
   function onTap(){
@@ -102,8 +115,8 @@ static func read() -> Dictionary:
 	return out
 
 
-## MB4c: the axis order this browser really uses, learned from the first quick turns (rotation lining up
-## with gravity); until it is clear (8 votes), `xyz_order` (the owner's Android phone).
+## MB4c/MB4f: the axis order this browser really uses, learned from how gravity moves while you aim (see the
+## JS above); until it is clear, `xyz_order` (the owner's Android phone).
 static func order_from(vote: int) -> bool:
 	if vote >= 8:
 		return true

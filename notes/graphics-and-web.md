@@ -232,7 +232,13 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - Gyro axis order differs between browsers (Android Chrome/Firefox: alpha/beta/gamma = device x/y/z; the web
   standard: z/x/y; iPhone unknown). `GyroInput` now votes on every quick turn whether the turning speed lines up
   with gravity (turning left/right is around the up/down line) in either order; after 8 votes the winner is used,
-  before that `xyz_order` (Android).
+  before that `xyz_order` (Android). WRONG (owner, 22 Dec: inverted on his Android): tipping the phone up/down
+  lines up with gravity in the WRONG order. MB4f: physics instead – seen from the phone, gravity turns as
+  dg = -w x g; per sample both orders' predicted dg are compared with the measured change of
+  accelerationIncludingGravity (correlation, sign-free); decided when one order's correlation > 0.1 and > 4× the
+  other's after enough movement. Turning only round the up/down line gives no information (stays on xyz_order).
+  Simulated phone (6 400 runs, hand-shake noise, both gravity signs, interval in ms or s): 0 wrong, pitching decides
+  in ~2 s, mixed aiming ~5 s.
 - Production (`docs/`) still has Godot's plain page: add the same CSS/script to the "Web" preset's head_include at
   the next release.
 
