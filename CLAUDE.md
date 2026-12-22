@@ -204,6 +204,10 @@ you work on. Update this file and the right note at the end of every milestone.
   TouchControls asks the browser (matchMedia portrait) instead of the canvas size; GyroInput learns the browser's
   axis order from the first quick turns (turning speed vs gravity, `order_from`). Production page gets the same
   fix at the next release (not yet confirmed on an iPhone).
+  MB4d (owner: grenade blasts heavy on the phone; lowest second 15 fps): in the mobile battle a shell / grenade
+  blast has no flash light (a light redraws everything lit around it; its first use stalled 1.4 s in the cloud),
+  half the earth / snow / smoke puffs, and one blast is drawn in the shader warm-up (`ArtilleryBarrage.warm_up_blast`
+  / `clear_warm_up`). Campaign unchanged (its first blast also stalls – owner to decide).
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc

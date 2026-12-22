@@ -56,6 +56,8 @@ func run() -> void:
 	MobileBattle.active = false
 	await new_game()
 	check(not (gun().get_node("GunCollision") as CollisionShape3D).disabled, "campaign: the gun's collision box as before")
+	var arty_c := get_tree().get_first_node_in_group("artillery") as ArtilleryBarrage
+	check((arty_c._blasts[0][2] as CPUParticles3D).amount == 40, "campaign: the blast as before (40 clods)")
 	check(spawner().time_between_groups == 4.0, "campaign: groups every 4 s as before")
 	# --- Mobile battle ---
 	MobileBattle.active = true
@@ -73,6 +75,18 @@ func run() -> void:
 	var fog: float = dusk._env.fog_density
 	check(fog > 0.0 and is_equal_approx(Enemy.visibility_limit, MobileBattle.FOG_SIGHT / fog), "the Soviets see as far as the fog lets you (%.0f m)" % Enemy.visibility_limit)
 	check(Enemy.visibility_limit < 100.0, "in the morning fog that's less than the campaign's 120 m (on the small screen)")
+	# MB4d: the blast is lighter on a phone – no flash light, half the clouds, warmed up and cleared again.
+	var arty := get_tree().get_first_node_in_group("artillery") as ArtilleryBarrage
+	var b0: Array = arty._blasts[0]
+	check((b0[2] as CPUParticles3D).amount == 20 and (b0[3] as CPUParticles3D).amount == 15, "half the earth / snow puffs")
+	var gpos: Vector3 = gun().global_position + Vector3(0, 0, -8)
+	arty.show_explosion(gpos, 0.0, 0.55, 30.0, 0.8)
+	check(not (arty._blasts[arty._next_blast - 1 if arty._next_blast > 0 else arty._blasts.size() - 1][1] as OmniLight3D).visible, "no flash light in the mobile battle")
+	arty.warm_up_blast(gpos)
+	await frames(3)
+	arty.clear_warm_up()
+	await frames(2)
+	check(not (b0[0] as MeshInstance3D).visible and not (b0[2] as CPUParticles3D).emitting, "the warm-up blast is cleared away")
 	var p := player()
 	check(p.get_mounted_gun() != null, "gunner on the gun")
 	var touch := p.get_node("Touch") as TouchControls

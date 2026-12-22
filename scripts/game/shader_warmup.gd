@@ -95,6 +95,10 @@ func _warm_up() -> void:
 	grenade.global_position = cam.global_position - cam.global_basis.z * 1.5 - cam.global_basis.x * 0.3
 	_temp.append(grenade)
 
+	# MB4d: the blast of a shell / grenade in the mobile battle (its flash + earth/snow/smoke clouds).
+	var arty := get_tree().get_first_node_in_group("artillery") as ArtilleryBarrage
+	if MobileBattle.active and arty:
+		arty.warm_up_blast(cam.global_position - cam.global_basis.z * 6.0)
 	for i in frames:
 		progress = float(i + 1) / frames
 		await get_tree().process_frame
@@ -107,6 +111,8 @@ func _warm_up() -> void:
 		for hole in effects._holes:
 			hole.visible = false
 		effects.hide_all() # no smoke or snow spray hanging in front of you when the game starts
+	if MobileBattle.active and arty:
+		arty.clear_warm_up()
 	for n in _temp:
 		n.queue_free()
 	queue_free()

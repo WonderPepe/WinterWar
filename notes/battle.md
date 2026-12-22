@@ -421,3 +421,9 @@ Plan + all owner decisions: project doc `claude/plan-mobile-bunker-battle.md` (s
   `Enemy.visibility_limit = FOG_SIGHT (1.6, ~20 % of a soldier still shows) / fog density`, and the mobile fog
   uses base 0.0035: ≈ 84 m at the start, ≈ 300 m when it has cleared. Campaign unchanged.
 - The fullscreen notice ("Hold [Esc]…") is not shown on phones / with touch / in the mobile battle.
+- MB4d (owner, 22 Dec: "grenade explosion heavy on performance"): cloud measurement (software GL, mobile battle,
+  blasts 7 m / 30 m in front of the bunker): the first blast froze 1.4 s, later ones +20 % frame time near the bunker
+  – the 30 m OmniLight (new light shaders for the bunker / snow / sandbags at first use, then an extra lit pass over
+  everything in range). Without the light: first blast +0.2 s, later ones about as before. Mobile battle only: no
+  blast light (the bright flash billboard stays), `_burst` amounts halved (fill-rate on the phone's GPU), one blast +
+  scorch drawn during `ShaderWarmup` and cleared (`restart()` + `emitting = false`): first blast 1.4 s → ~0.17 s.

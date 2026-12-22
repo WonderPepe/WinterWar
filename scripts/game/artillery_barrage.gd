@@ -298,7 +298,10 @@ func show_explosion(pos: Vector3, strength: float, scale_mul: float = 1.0, shake
 	flash.visible = true
 	var light := b[1] as OmniLight3D
 	light.global_position = pos + Vector3.UP * 2.0
-	light.visible = true
+	# MB4d (owner: "a grenade explosion is heavy on the phone"): no flash light in the mobile battle. A light
+	# makes every lit thing around it be drawn again, and its first use prepared new shaders for the bunker,
+	# the snow and the sandbags (cloud: a 1.4 s freeze at the first blast, +20 % per later blast near the bunker).
+	light.visible = not MobileBattle.active
 	_flash_time[_blasts.find(b)] = 0.18
 	for i in [2, 3, 4, 5]:
 		var p := b[i] as CPUParticles3D
@@ -434,12 +437,36 @@ func _make_pool() -> void:
 		_scorches.append(s)
 
 
+## MB4d: draw one blast's flash + clouds at `pos` (the shader warm-up, so the first real one doesn't stall)…
+func warm_up_blast(pos: Vector3) -> void:
+	var b: Array = _blasts[0]
+	(b[0] as MeshInstance3D).global_position = pos
+	(b[0] as MeshInstance3D).visible = true
+	_scorches[0].global_position = pos
+	_scorches[0].visible = true
+	for i in [2, 3, 4, 5]:
+		var p := b[i] as CPUParticles3D
+		p.global_position = pos
+		p.restart()
+
+
+## …and take it away again (nothing left hanging in front of the gunner when the battle starts).
+func clear_warm_up() -> void:
+	var b: Array = _blasts[0]
+	(b[0] as MeshInstance3D).visible = false
+	_scorches[0].visible = false
+	for i in [2, 3, 4, 5]:
+		var p := b[i] as CPUParticles3D
+		p.restart() # restart() takes every live particle away…
+		p.emitting = false # …and this stops it before it throws new ones
+
+
 func _burst(amount: int, lifetime: float, speed: Vector2, spread: float, gravity: Vector3, size: float,
 		color: Color, tex: Texture2D) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emitting = false
 	p.one_shot = true
-	p.amount = amount
+	p.amount = maxi(4, amount / 2) if MobileBattle.active else amount # MB4d: half the clods / cloud puffs on a phone
 	p.lifetime = lifetime
 	p.set_meta("base_speed", speed) # show_explosion scales these for taller plumes
 	p.set_meta("base_life", lifetime)
