@@ -207,7 +207,7 @@ you work on. Update this file and the right note at the end of every milestone.
   MB4d (owner: grenade blasts heavy on the phone; lowest second 15 fps): in the mobile battle a shell / grenade
   blast has no flash light (a light redraws everything lit around it; its first use stalled 1.4 s in the cloud),
   half the earth / snow / smoke puffs, and one blast is drawn in the shader warm-up (`ArtilleryBarrage.warm_up_blast`
-  / `clear_warm_up`). Campaign unchanged (its first blast also stalls – owner to decide).
+  / `clear_warm_up`). FG2 (owner): the campaign's shader warm-up draws one blast too (with its light).
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc

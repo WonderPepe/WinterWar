@@ -427,3 +427,6 @@ Plan + all owner decisions: project doc `claude/plan-mobile-bunker-battle.md` (s
   everything in range). Without the light: first blast +0.2 s, later ones about as before. Mobile battle only: no
   blast light (the bright flash billboard stays), `_burst` amounts halved (fill-rate on the phone's GPU), one blast +
   scorch drawn during `ShaderWarmup` and cleared (`restart()` + `emitting = false`): first blast 1.4 s → ~0.17 s.
+- FG2 (owner, 22 Dec): the campaign's `ShaderWarmup` draws one blast too (flash, its light, clouds, scorch). Cloud
+  measurement (Low, trench and on the Maxim): the campaign's first blast did NOT freeze before (~165–195 ms frames
+  either way, same as later blasts) – the warm-up is a cheap safety net for other drivers / spots, not a measured fix.

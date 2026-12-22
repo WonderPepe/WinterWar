@@ -437,9 +437,12 @@ func _make_pool() -> void:
 		_scorches.append(s)
 
 
-## MB4d: draw one blast's flash + clouds at `pos` (the shader warm-up, so the first real one doesn't stall)…
+## MB4d / FG2: draw one blast (flash, its light – not in the mobile battle –, clouds, scorch) at `pos` during the
+## shader warm-up, so the first real shell / bomb / grenade doesn't stall while the browser prepares it…
 func warm_up_blast(pos: Vector3) -> void:
 	var b: Array = _blasts[0]
+	(b[1] as OmniLight3D).global_position = pos + Vector3.UP * 2.0
+	(b[1] as OmniLight3D).visible = not MobileBattle.active
 	(b[0] as MeshInstance3D).global_position = pos
 	(b[0] as MeshInstance3D).visible = true
 	_scorches[0].global_position = pos
@@ -454,6 +457,7 @@ func warm_up_blast(pos: Vector3) -> void:
 func clear_warm_up() -> void:
 	var b: Array = _blasts[0]
 	(b[0] as MeshInstance3D).visible = false
+	(b[1] as OmniLight3D).visible = false
 	_scorches[0].visible = false
 	for i in [2, 3, 4, 5]:
 		var p := b[i] as CPUParticles3D
