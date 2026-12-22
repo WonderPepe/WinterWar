@@ -208,6 +208,13 @@ you work on. Update this file and the right note at the end of every milestone.
   blast has no flash light (a light redraws everything lit around it; its first use stalled 1.4 s in the cloud),
   half the earth / snow / smoke puffs, and one blast is drawn in the shader warm-up (`ArtilleryBarrage.warm_up_blast`
   / `clear_warm_up`). FG2 (owner): the campaign's shader warm-up draws one blast too (with its light).
+  WU1 (owner's phone dip list, 22 Dec: worst frames 250–300 ms at wave 1, first Maxim burst, first shell, first
+  enemy fire): the loading warm-up (`ShaderWarmup`) didn't prepare the effects – (1) short sprays died before the
+  slow first warm-up frame was drawn, (2) in the mobile battle everything sat in front of the SPAWN, 30 m from the
+  Maxim (behind you), (3) lit things need a variant with and without a lamp near. Now models follow the camera,
+  short effects are shown again every frame, every other frame without flash lights, until 4 quick frames in a row
+  (max 120); + Maxim flash/smoke, blood, stain, landing puff. Cloud, cold shader cache: every first use 0.3–0.7 s
+  → none (`tools/first_use_check.gd`). Campaign gets it too.
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc

@@ -439,10 +439,10 @@ func _make_pool() -> void:
 
 ## MB4d / FG2: draw one blast (flash, its light – not in the mobile battle –, clouds, scorch) at `pos` during the
 ## shader warm-up, so the first real shell / bomb / grenade doesn't stall while the browser prepares it…
-func warm_up_blast(pos: Vector3) -> void:
+func warm_up_blast(pos: Vector3, light: bool = true) -> void:
 	var b: Array = _blasts[0]
 	(b[1] as OmniLight3D).global_position = pos + Vector3.UP * 2.0
-	(b[1] as OmniLight3D).visible = not MobileBattle.active
+	(b[1] as OmniLight3D).visible = light and not MobileBattle.active
 	(b[0] as MeshInstance3D).global_position = pos
 	(b[0] as MeshInstance3D).visible = true
 	_scorches[0].global_position = pos

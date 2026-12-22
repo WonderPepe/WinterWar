@@ -565,7 +565,9 @@ func spawn_flash(pos: Vector3) -> void:
 	_next_flash = (_next_flash + 1) % _flashes.size()
 	f.global_position = pos
 	f.visible = true
-	get_tree().create_timer(flash_duration).timeout.connect(func() -> void: f.visible = false)
+	get_tree().create_timer(flash_duration).timeout.connect(func() -> void:
+		if is_instance_valid(f):
+			f.visible = false)
 	if darkness >= flash_light_min_darkness:
 		_light_flash(pos)
 

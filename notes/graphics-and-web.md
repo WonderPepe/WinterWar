@@ -235,3 +235,19 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   before that `xyz_order` (Android).
 - Production (`docs/`) still has Godot's plain page: add the same CSS/script to the "Web" preset's head_include at
   the next release.
+
+## Shader warm-up that works on slow devices (WU1, 22 Dec 2026)
+- The owner's phone list showed 250–300 ms frames at first uses (wave 1, first Maxim burst, first shell, first enemy
+  fire). Reproduced in the cloud with `MESA_SHADER_CACHE_DISABLE=true` (a phone opening the page has no cache):
+  first impact / blood / shell / soldier group 0.3–0.7 s each, although ShaderWarmup "showed" them all.
+- Causes: (1) the first warm-up frame takes seconds (soldier, tank…), so a 0.5 s spray shown once had died before
+  the next frame was drawn; (2) the mobile battle moves you onto the Maxim during the warm-up – everything was placed
+  in front of the spawn, 30 m away, behind you, never drawn; (3) the browser needs a separate shader for a lit thing
+  with and without a lamp (muzzle flash, blast light) near it.
+- Fix (`ShaderWarmup`): models keep their place in front of the CAMERA every frame (`_places`); short effects are
+  shown again every frame (`_show_short_effects`: impacts ×4, a muzzle flash shown directly, smoke, blood, landing
+  puff, a blast via `ArtilleryBarrage.warm_up_blast(pos, light)`, Maxim flash + smoke); every other frame the flash
+  lights are off; it ends when 4 frames in a row are quick (≤ 2.5× the quickest + 4 ms), at least `frames`, at most
+  120; headless (tests) = just `frames`. One blood stain is drawn and cleared (`clear_blood`).
+- Check: `tools/first_use_check.gd` (header says how): every "worst" should be near "idle". Result: all first uses
+  ~90–110 ms (= normal frames there); only the first body hand-over +60 ms (CPU, BodyKeeper bake).
