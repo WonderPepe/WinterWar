@@ -153,7 +153,7 @@ func _warm_up() -> void:
 		effects._flashes[0].visible = false
 	for k in guns.size():
 		guns[k]._flash_until = 0.0
-		guns[k]._smoke.emitting = false
+		ArtilleryBarrage.clear_particles(guns[k]._smoke) # WU2: really gone (not hanging at the slit)
 		guns[k]._smoke.transform = smoke_places[k]
 	if effects:
 		effects.clear_blood()

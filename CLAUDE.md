@@ -220,6 +220,9 @@ you work on. Update this file and the right note at the end of every milestone.
   how gravity moved wins (no vote from turning round the up/down line; until decided, `xyz_order` = his Android).
   Simulated 6 400 runs (noise, both g signs, ms/s intervals): none wrong, ~2–6 s of aiming. Owner's phone after
   WU1: lowest second 21–24 fps, 0 seconds below 20, worst frames 60–136 ms.
+  WU2 (owner: "unrealistic smog with a hard line in the first 5 s"): the warm-up blast's smoke column (FG2/WU1) was
+  never cleared – `restart()` + `emitting = false` doesn't empty a CPUParticles3D; `ArtilleryBarrage.clear_particles`
+  changes `amount` (n+1, n), which does. Also the Maxim's warm-up smoke. Campaign had it too since FG2.
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc

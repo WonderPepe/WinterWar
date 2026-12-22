@@ -160,3 +160,8 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - (UX7) In single player `WaveSpawner` doesn't count down while a `LoadingScreen` exists – a test that starts the game
   through `LoadingScreen.go()` must call `start_now()` (or set `_timer = 0`) before it expects a wave.
 - A test that checks a pulsing label (e.g. TrenchAlert, alpha 0.3–1.0 by the clock) must only check "not hidden" (> 0.25): test_ux7 checked > 0.5 and failed on GitHub at a dim moment (fixed 12 Dec 2026).
+
+- WU2 (22 Dec 2026): `CPUParticles3D.restart()` followed by `emitting = false` does NOT remove the particles already
+  in the air (the warm-up's 8 m smoke puffs hung in front of the gunner for ~7 s, cutting the snow in a hard line).
+  To really empty one: `emitting = false`, then change `amount` (n + 1, then n) – Godot rebuilds the particle list.
+  `ArtilleryBarrage.clear_particles(p)`.

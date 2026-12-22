@@ -460,9 +460,17 @@ func clear_warm_up() -> void:
 	(b[1] as OmniLight3D).visible = false
 	_scorches[0].visible = false
 	for i in [2, 3, 4, 5]:
-		var p := b[i] as CPUParticles3D
-		p.restart() # restart() takes every live particle away…
-		p.emitting = false # …and this stops it before it throws new ones
+		clear_particles(b[i] as CPUParticles3D)
+
+
+## WU2 (owner: "unrealistic smog with a hard line in the first 5 s"): restart() + emitting = false did NOT take
+## away the puffs already in the air – the warm-up's 8 m smoke column hung in front of you for ~7 s. Changing
+## `amount` makes Godot build the particle list anew, which really empties it.
+static func clear_particles(p: CPUParticles3D) -> void:
+	p.emitting = false
+	var n: int = p.amount
+	p.amount = n + 1
+	p.amount = n
 
 
 func _burst(amount: int, lifetime: float, speed: Vector2, spread: float, gravity: Vector3, size: float,
