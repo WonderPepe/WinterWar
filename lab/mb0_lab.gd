@@ -33,6 +33,11 @@ var _events_per_s: float = 0.0
 
 func _ready() -> void:
 	LabGyro.setup()
+	# MB4e: the dip-finder lives for the whole lab visit (every mobile battle, however it was started).
+	if not get_tree().root.has_node("LabDips"):
+		var dips: Node = (load("res://lab/lab_dips.gd") as GDScript).new()
+		dips.name = "LabDips"
+		get_tree().root.add_child.call_deferred(dips)
 	theme = load("res://ui/winter_theme.tres")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()

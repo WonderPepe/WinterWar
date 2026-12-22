@@ -109,3 +109,6 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
   what happened in the 0.5 s before (wave / group start, falls, BodyKeeper bake, shells, grenades, first burst,
   overheat, got past); list + Copy on the end screen. `tools/balance_mb4.gd [-- --old] [--kill=3.0]`: robot gunner
   (~2 min per battle at time scale 3; not in tests.cfg).
+- MB4e: the dip-finder is made once by the lab page (`mb0_lab.gd`, root node "LabDips"), starts a fresh list for every
+  battle (new MatchDirector), and on the web also shows the list IN THE PAGE (a DOM text box + a real Copy button –
+  Godot's own clipboard call doesn't reach a phone's clipboard because it isn't inside the tap).

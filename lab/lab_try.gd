@@ -12,7 +12,6 @@ const ENEMIES: int = 12
 const LINES: int = 540
 
 var battle: bool = false ## MB2: the real mobile battle.
-var _dips: Node = null ## MB4: the dip-finder (lab_dips.gd)
 var _fps_label: Label
 var _fps_frames: int = 0
 var _fps_time: float = 0.0
@@ -27,7 +26,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if battle:
 		MobileBattle.active = true
-		_new_dips()
 		return
 	_physics_default = Engine.physics_ticks_per_second
 	Engine.physics_ticks_per_second = 30
@@ -35,14 +33,6 @@ func _ready() -> void:
 	Settings.quality = Settings.Quality.LOW # in memory only – never saved
 	Settings.resolution = Settings.Resolution.AUTO
 	Settings.apply()
-
-
-func _new_dips() -> void:
-	if _dips:
-		_dips.queue_free()
-	_dips = (load("res://lab/lab_dips.gd") as GDScript).new()
-	_dips.name = "LabDips"
-	add_child(_dips)
 
 
 ## MB2 lab: a small frame-rate line (average of the last second, and the lowest second so far).
@@ -80,8 +70,6 @@ func _process(_delta: float) -> void:
 	if battle:
 		_started = true
 		_show_fps(_delta)
-		if get_tree().root.has_node("LoadingScreen") and _dips and _dips.get("_shown"):
-			_new_dips() # Play again: a fresh list for the new battle
 		return
 	if not _started:
 		_try_start()

@@ -33,6 +33,7 @@ var _shots: int = -1
 var _overheated: bool = false
 var _got_past: int = -1
 var _loading: bool = true
+var _director_id: int = 0 ## MB4e: a new battle (Play again, MB2 again) starts a fresh list
 
 
 func _ready() -> void:
@@ -44,6 +45,9 @@ func _process(delta: float) -> void:
 	if director == null:
 		return
 	var scene: Node = director.get_parent()
+	if director.get_instance_id() != _director_id:
+		_reset()
+		_director_id = director.get_instance_id()
 	var loading_now: bool = get_tree().root.has_node("LoadingScreen")
 	if loading_now:
 		_loading = true
@@ -78,6 +82,31 @@ func _process(delta: float) -> void:
 		_dips.append({"t": _clock, "ms": ms, "events": what})
 	while _events.size() > 0 and _clock - float(_events[0][0]) > 5.0:
 		_events.pop_front()
+
+
+func _reset() -> void:
+	_clock = 0.0
+	_events.clear()
+	_dips.clear()
+	_frames = 0
+	_frame_time = 0.0
+	_sec_frames = 0
+	_sec_time = 0.0
+	_lowest_second = 999.0
+	_seconds = PackedFloat32Array()
+	_shown = false
+	_wave = -1
+	_alive = -1
+	_bodies = -1
+	_batches = -1
+	_art_phase = -1
+	_shells = -1
+	_thrown = -1
+	_exploded = -1
+	_shots = -1
+	_overheated = false
+	_got_past = -1
+	_loading = true
 
 
 func _note(text: String) -> void:
@@ -221,3 +250,29 @@ func _show_results(scene: Node) -> void:
 		DisplayServer.clipboard_set(text)
 		copy.text = "Copied")
 	col.add_child(copy)
+	if OS.has_feature("web"):
+		_show_in_page(text)
+
+
+## MB4e (owner: "no results to copy" on the phone): Godot's own copy can't reach a phone's clipboard (it isn't
+## called from the tap itself) – so the list also goes into the web page, above the game: a real text box (long
+## press selects) and a real Copy button (the browser's clipboard, inside the tap) + Close.
+func _show_in_page(text: String) -> void:
+	var js := """(function(t){
+var d=document.getElementById('labdips'); if(d){d.remove();}
+d=document.createElement('div'); d.id='labdips';
+d.style.cssText='position:fixed;left:8px;top:8px;right:8px;max-height:70%;z-index:99999;background:rgba(0,0,0,0.92);color:#eee;font:12px monospace;padding:8px;border:1px solid #fff;display:flex;flex-direction:column;gap:6px;';
+var h=document.createElement('div'); h.textContent='LAB – slow moments: Copy, then paste into the chat'; h.style.cssText='font:bold 14px sans-serif;';
+var ta=document.createElement('textarea'); ta.value=t; ta.readOnly=true; ta.style.cssText='flex:1;min-height:150px;background:#111;color:#eee;font:11px monospace;';
+var row=document.createElement('div');
+var c=document.createElement('button'); c.textContent='Copy'; c.style.cssText='font-size:20px;padding:10px 28px;margin-right:12px;';
+c.onclick=function(){ ta.focus(); ta.select(); try{ta.setSelectionRange(0,ta.value.length);}catch(e){}
+  var ok=false; try{ok=document.execCommand('copy');}catch(e){}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){c.textContent='Copied';},function(){c.textContent=ok?'Copied':'Hold the text, Select all, Copy';});}
+  else{c.textContent=ok?'Copied':'Hold the text, Select all, Copy';} };
+var x=document.createElement('button'); x.textContent='Close'; x.style.cssText='font-size:20px;padding:10px 28px;';
+x.onclick=function(){d.remove();};
+row.appendChild(c); row.appendChild(x); d.appendChild(h); d.appendChild(ta); d.appendChild(row);
+document.body.appendChild(d);
+})(%s)""" % JSON.stringify(text)
+	JavaScriptBridge.eval(js, true)
