@@ -227,6 +227,9 @@ you work on. Update this file and the right note at the end of every milestone.
   6 draw calls instead of 27, same picture (`MountedGun._simplify_model`: joined parts, belt as MultiMesh), and the
   HUD changes a label's colour / text only when it really changes (HUD script −62 % in the cloud). Campaign too.
   "Physics ~20 ms" above was a wrong reading (Godot's monitor = the slowest step of a second, see gotchas).
+  W4 (23 Dec, owner chose mockup A): the bunker's Maxim stands on the Finnish M/21 tripod on a gun table (spare belt
+  boxes + water can on the shelf), no wheels; cradle turns with the gun; built by `tools/build_maxim_mount.gd`, 5 draw
+  calls for gun + mount. Campaign too. Details `notes/weapons.md` W4.
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
@@ -302,7 +305,7 @@ you work on. Update this file and the right note at the end of every milestone.
 - `coop-issues.md` – co-op: what works, what breaks, status (NET2)
 - `architecture.md` – multiplayer architecture, co-op connection + load gate (NET1) + retry / day-screen hold (NET2), conventions, groups, physics layers, map coordinates
 - `graphics-and-web.md` – web export limits, quality presets, P1 graphics (sky, snow, forest LOD), weather per battle (B3), motion: spruce sway + cloud drift (V10a), ground tiles (TR1)
-- `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1), puukko (MC3)
+- `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1), puukko (MC3), Maxim draw calls (MP1), tripod + table (W4)
 - `soldiers-effects-sound.md` – soldier mesh/poses, impact effects, audio buses, background sounds, bodies that stay (V10b) + baked body batches (V10c), Finnish soldier body for the other players (NET2b), hit information (HR1), wound reactions + blood (HR2), death falls (HR3) + settle / puffs / last cry (HR4)
 - `battle.md` – MatchDirector, assault, ammo/bandages, dusk, waves, suppression, officers, MGs, artillery, air raid (A1), saved run / retry / continue (D1), hand grenades (GR1) + throwing them back (GR2) + round a corner in the trench (GR3), trench countdown (TC1), bayonet charge (MC2) + death scene (MC4)
 - `day-screen.md` – main menu (UX5), battle briefings (B1), photos, day screen

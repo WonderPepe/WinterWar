@@ -1,5 +1,5 @@
 extends Node
-## Automated test for MP1: the Maxim in few draw calls (joined parts, belt as MultiMesh) and the
+## Automated test for MP1 + W4: the Maxim on its tripod and table, in few draw calls (joined parts, belt as MultiMesh) and the
 ## HUD that only touches its labels when something changes.
 
 var fails := 0
@@ -30,14 +30,26 @@ func run() -> void:
 	await get_tree().create_timer(0.6).timeout
 	var gun := get_tree().get_first_node_in_group("mounted_guns") as MountedGun
 
-	# --- The Maxim: 27 separate parts → 6 draw calls ---
+	# --- The Maxim: 27 separate parts → 3 draw calls (W4: the wheeled carriage is gone) ---
 	var model: Node = gun.get_node("Model")
 	var draws := 0
 	for node in model.find_children("*", "GeometryInstance3D", true, false):
 		if not (node as Node3D).is_visible_in_tree():
 			continue
 		draws += (node as MeshInstance3D).mesh.get_surface_count() if node is MeshInstance3D else 1
-	check(draws == 6, "the Maxim's model is drawn in 6 pieces (%d)" % draws)
+	check(draws == 3, "the Maxim's model is drawn in 3 pieces: gun, cartridges, cases (%d)" % draws)
+	for part_name in ["kolo_P_25", "kolo_P_001_29", "Belka_26", "potpurka_27", "podpurkapodkarabin_28", "Pojemnik_13", "pojemnikPokrywa_14"]:
+		check(not (model.find_child(part_name, true, false) as Node3D).is_visible_in_tree(), "W4: no carriage part in the bunker: " + part_name)
+	# --- W4: the tripod, table and shelf (one mesh) and the cradle that turns with the gun ---
+	var mount := gun.get_node("Mount") as MeshInstance3D
+	var cradle := gun.get_node("Pivot/Cradle") as MeshInstance3D
+	check(mount.mesh.get_surface_count() == 1 and cradle.mesh.get_surface_count() == 1 \
+			and mount.mesh.surface_get_material(0) == cradle.mesh.surface_get_material(0), "mount and cradle: one draw call each, one material")
+	var box: AABB = mount.mesh.get_aabb()
+	check(box.position.z > -0.1, "the mount stands inside the room, not in the front wall (z %.3f)" % box.position.z)
+	check(box.end.y < 0.238, "nothing of it reaches up into the firing slit (y %.3f)" % box.end.y)
+	var shape := gun.get_node("PlatformCollision") as CollisionShape3D
+	check(absf(shape.position.y + (shape.shape as BoxShape3D).size.y / 2.0 + 0.13) < 0.001, "the table's collision ends at its top")
 	var cartridges := gun._turn_pivot.get_node("BeltCartridges") as MultiMeshInstance3D
 	var cases := gun._turn_pivot.get_node("BeltCases") as MultiMeshInstance3D
 	check(cartridges.multimesh.instance_count == 11 and cases.multimesh.instance_count == 7, "11 cartridges and 7 empty cases on the belt")

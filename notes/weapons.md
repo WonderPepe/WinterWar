@@ -295,3 +295,18 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   edges differ). Join with `_append_surface`, NOT `SurfaceTool.append_from`: some parts are stretched and it bends their
   normals (the light on the gun changed).
 - Test: `tools/test_mp1.gd`.
+
+## W4: the Maxim on the M/21 tripod and a gun table (23 Dec 2026)
+- Owner: no wheels in a bunker; chose mockup A (tripod) with the spare boxes and water can on the shelf. History: the
+  Finnish M/21 tripod (1921) – grip loops on the front legs, telescoping rear leg, spare-bolt box under the cradle, a
+  steel band round the water jacket (jaegerplatoon.net MG1). No bunker-specific Finnish mount was found described.
+- `tools/build_maxim_mount.gd` makes two meshes with one material (`maxim_mount.tres`, texture `maxim_mount.png` from
+  `make_textures.py`: upper half wood, lower half worn paint, alpha = roughness; colours = vertex colours):
+  `Mount` (table, tripod, boxes, can, step; stands still) and `Pivot/Cradle` (cradle, band, elevating screw; turns
+  and tilts with the gun). Change numbers there and run it again – don't edit the .res files.
+- Limits: the front wall's inner face is z = -0.10 and the slit's sill y = 0.238 in the gun's space (test_mp1 checks);
+  the tripod's hub is exactly under `Pivot`, else the cradle slides off it when the gun turns.
+- The glTF's carriage and "AMMO" box are hidden with `hidden_part_names` – set in BOTH `maxim_mg.tscn` and the
+  gun's node in `levels/test_level.tscn` (the level keeps its own copy of the list and wins).
+- `PlatformCollision` now ends at the table's top (-0.13); same footprint, so no navmesh bake. Gun, sights, hands, seat
+  and limits unchanged. Gun + mount = 5 draw calls (before W4: 8; before MP1: 29).

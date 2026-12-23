@@ -192,6 +192,53 @@ def treeline():
     save(rgba, "treeline.png", "RGBA")
 
 
+def maxim_mount():
+    """W4: one picture for the Maxim's whole mount (512 x 512, RGBA). Upper half: sawn, handled wood, the
+    grain running left-right. Lower half: old field paint on steel, rubbed and scratched. Nearly grey – the
+    mesh's vertex colours give wood / olive / dark steel. Alpha = roughness. Tileable left-right."""
+    r = np.random.default_rng(1939)
+    n = 512
+
+    def noise(h, w, cy, cx):
+        """Smooth noise, tileable left-right (cy x cx cells)."""
+        g = r.random((cy + 1, cx))
+        g = np.concatenate([g, g[:, :1]], axis=1)
+        y, x = np.linspace(0, cy, h, endpoint=False), np.linspace(0, cx, w, endpoint=False)
+        yi, xi = y.astype(int), x.astype(int)
+        fy, fx = (y - yi)[:, None], (x - xi)[None, :]
+        fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx)
+        a, b = g[yi][:, xi], g[yi][:, xi + 1]
+        c, d = g[yi + 1][:, xi], g[yi + 1][:, xi + 1]
+        return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
+
+    h = n // 2
+    grain = 0.45 * noise(h, n, 60, 5) + 0.35 * noise(h, n, 120, 9) + 0.2 * noise(h, n, 18, 3)
+    wood = 0.62 + 0.36 * grain - 0.12 * noise(h, n, 5, 4)
+    wood -= 0.22 * np.clip(noise(h, n, 85, 6) - 0.8, 0, 1) * 5  # dark cracks along the grain
+    yy, xx = np.mgrid[0:h, 0:n].astype(float)
+    for _ in range(9):  # knots
+        cy, cx = r.uniform(12, h - 12), r.uniform(0, n)
+        dx = (xx - cx + n / 2) % n - n / 2
+        d = np.hypot(dx / 1.9, yy - cy)
+        s = r.uniform(3.0, 6.5)
+        wood -= 0.3 * np.exp(-(d / s) ** 2) + 0.07 * np.exp(-((d - s * 1.9) / 1.6) ** 2)
+    wood_rgb = np.dstack([wood * 1.02, wood * 0.97, wood * 0.9])
+
+    paint = 0.7 + 0.1 * noise(h, n, 6, 12) + 0.08 * noise(h, n, 40, 80) + 0.04 * r.random((h, n))
+    dirt = np.clip(noise(h, n, 8, 14) * 0.6 + noise(h, n, 30, 60) * 0.4 - 0.55, 0, 1) * 1.1
+    rub = np.clip(noise(h, n, 12, 22) * 0.55 + noise(h, n, 70, 140) * 0.45 - 0.66, 0, 1) * 3.2
+    for _ in range(46):  # scratches
+        y0, x0, ln, sl = r.uniform(2, h - 2), r.uniform(0, n), r.uniform(8, 46), r.uniform(-0.5, 0.5)
+        t = np.linspace(0, 1, 60)
+        rub[np.clip(y0 + sl * ln * t, 0, h - 1).astype(int), ((x0 + ln * t) % n).astype(int)] += r.uniform(0.25, 0.7)
+    rub = np.clip(rub, 0, 1)
+    paint = paint * (1 - dirt * 0.5) + 0.28 * rub
+    paint_rgb = np.dstack([paint * (1 + 0.1 * dirt), paint, paint * (1 - 0.12 * dirt)])
+
+    rough = np.vstack([0.86 + 0.1 * (1 - wood), 0.66 + 0.2 * dirt - 0.24 * rub])
+    save(np.dstack([np.vstack([wood_rgb, paint_rgb]), rough]), "maxim_mount.png", "RGBA")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     snow()
@@ -199,3 +246,4 @@ if __name__ == "__main__":
     bark()
     treeline()
     burlap()
+    maxim_mount()

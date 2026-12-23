@@ -4,7 +4,8 @@
 [ext_resource type="Resource" path="res://resources/weapons/maxim_m09_21.tres" id="2_j7gxs"]
 [ext_resource type="PackedScene" path="res://assets/models/weapons/maxim/model.gltf" id="3_tinhd"]
 [ext_resource type="Material" path="res://resources/materials/muzzle_flash.tres" id="4_pvbpq"]
-[ext_resource type="Material" path="res://resources/materials/nest_logs.tres" id="5_e23ke"]
+[ext_resource type="ArrayMesh" path="res://assets/models/weapons/maxim_mount/maxim_mount.res" id="7_mount"]
+[ext_resource type="ArrayMesh" path="res://assets/models/weapons/maxim_mount/maxim_cradle.res" id="8_cradle"]
 [ext_resource type="AudioStream" path="res://assets/audio/steam_hiss.wav" id="6_ldrfo"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_s6dld"]
@@ -15,16 +16,8 @@ size = Vector2(0.3, 0.3)
 material = ExtResource("4_pvbpq")
 size = Vector2(0.08, 0.26)
 
-[sub_resource type="BoxMesh" id="BoxMesh_n0kws"]
-material = ExtResource("5_e23ke")
-size = Vector3(1, 1.262, 1.2)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_1cjh1"]
-size = Vector3(1, 1.262, 1.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_aeunk"]
-material = ExtResource("5_e23ke")
-size = Vector3(0.8, 0.18199995, 0.6)
+size = Vector3(1, 1.132, 1.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_qqngv"]
 size = Vector3(0.8, 0.18199995, 0.6)
@@ -57,7 +50,7 @@ traverse_right_deg = 21.0
 elevation_min_deg = -7.0
 elevation_max_deg = 4.0
 turning_part_names = PackedStringArray("karabin_001_3", "Zapatka_4", "Cube_0", "pocisk_5", "pocisk_001_7", "pocisk_002_8", "pocisk_003_9", "pocisk_004_6", "pocisk_005_11", "pocisk_006_10", "pocisk_007_12", "pocisk_008_15", "pocisk_009_16", "pocisk_010_24", "pociskpusty_23", "pociskpusty_001_22", "pociskpusty_002_17", "pociskpusty_003_18", "pociskpusty_004_19", "pociskpusty_005_20", "pociskpusty_006_21")
-hidden_part_names = PackedStringArray("Cube_0")
+hidden_part_names = PackedStringArray("Cube_0", "Pojemnik_13", "pojemnikPokrywa_14", "kolo_P_25", "Belka_26", "potpurka_27", "podpurkapodkarabin_28", "kolo_P_001_29")
 thumb_press_right_deg = Vector3(-10, 0, -25)
 thumb_press_left_deg = Vector3(-10, 0, 25)
 metadata/surface = "wood"
@@ -67,6 +60,10 @@ transform = Transform3D(0.0135, 0, 0, 0, 0.0135, 0, 0, 0, 0.0135, 0, 0.36855, -0
 
 [node name="Pivot" type="Node3D" parent="." unique_id=2007401718]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28755, 0)
+
+[node name="Cradle" type="MeshInstance3D" parent="Pivot" unique_id=974349913]
+cast_shadow = 0
+mesh = ExtResource("8_cradle")
 
 [node name="Muzzle" type="Marker3D" parent="Pivot" unique_id=485869112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.050449997, -0.73305)
@@ -110,19 +107,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0.8)
 [node name="ExitPoint" type="Marker3D" parent="." unique_id=65296524]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, -1.212, 1)
 
-[node name="PlatformMesh" type="MeshInstance3D" parent="." unique_id=974349912]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.631, 0)
+[node name="Mount" type="MeshInstance3D" parent="." unique_id=974349912]
 cast_shadow = 0
-mesh = SubResource("BoxMesh_n0kws")
+mesh = ExtResource("7_mount")
 
 [node name="PlatformCollision" type="CollisionShape3D" parent="." unique_id=441608340]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.631, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.696, 0)
 shape = SubResource("BoxShape3D_1cjh1")
-
-[node name="StepMesh" type="MeshInstance3D" parent="." unique_id=14966831]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.171, 0.8)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_aeunk")
 
 [node name="StepCollision" type="CollisionShape3D" parent="." unique_id=1875973995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.171, 0.8)
