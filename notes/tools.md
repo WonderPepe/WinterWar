@@ -112,6 +112,7 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
 - MB4e: the dip-finder is made once by the lab page (`mb0_lab.gd`, root node "LabDips"), starts a fresh list for every
   battle (new MatchDirector), and on the web also shows the list IN THE PAGE (a DOM text box + a real Copy button –
   Godot's own clipboard call doesn't reach a phone's clipboard because it isn't inside the tap).
+- MP2d: a new shader is named (`window.LAB_LAST()`: lamp / no lamp, many = MultiMesh, the material's own words).
 - MP2c: every slow frame in the dip list is split into physics / scripts / drawing / browser (= the rest: the browser or
   the phone itself, e.g. memory clean-up or a busy graphics chip), + new shaders (`window.LAB_LINKS`), "first Soviet
   shot", "you were hit", the average split and "Battle n since the page was opened" (the first is the coldest).

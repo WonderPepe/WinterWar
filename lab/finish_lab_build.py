@@ -29,7 +29,13 @@ name = sys.argv[3] if len(sys.argv) > 3 else "no name"
 stamp = time.strftime("%d %b %Y %H:%M", time.gmtime()) + " UTC"
 build = "%s, %s, %d bytes" % (name, stamp, os.path.getsize(os.path.join(src, "index.pck")))
 COUNT = ("window.LAB_LINKS = 0; (function () { var p = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype; if (!p) return; "
-         "var o = p.linkProgram; p.linkProgram = function (x) { window.LAB_LINKS++; return o.call(this, x); }; })();")
+         "var o = p.linkProgram; p.linkProgram = function (x) { window.LAB_LINKS++; return o.call(this, x); }; "
+         # MP2d: which one? its picture code's own names + with or without a lamp (worked out only when the list asks).
+         "var q = p.shaderSource, last = ''; p.shaderSource = function (x, t) { last = t; return q.call(this, x, t); }; "
+         "window.LAB_LAST = function () { var h = last.slice(0, 1500), m = (last.match(/\\bm_\\w+/g) || []).filter(function (n, i, a) { "
+         "return a.indexOf(n) === i && !/albedo|metallic|roughness|uv|texture_|specular|point_size/.test(n); }).slice(0, 4); "
+         "return (h.indexOf('DISABLE_LIGHT_OMNI') < 0 ? 'lamp' : 'no lamp') + (h.indexOf('USE_INSTANCING') < 0 ? '' : ', many') "
+         "+ (h.indexOf('UNSHADED') < 0 ? '' : ', unshaded') + ' ' + m.join(' '); }; })();")
 name_js = "window.LAB_BUILD = " + json.dumps(build).replace("<", "") + "; "
 html = html.replace("</head>", "<script>" + name_js + COUNT + "</script></head>", 1)
 html = html.replace("</head>", IPHONE + "\n\t</head>", 1)

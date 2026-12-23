@@ -257,3 +257,14 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   120; headless (tests) = just `frames`. One blood stain is drawn and cleared (`clear_blood`).
 - Check: `tools/first_use_check.gd` (header says how): every "worst" should be near "idle". Result: all first uses
   ~90–110 ms (= normal frames there); only the first body hand-over +60 ms (CPU, BodyKeeper bake).
+
+## Every material prepared both ways (MP2d, 23 Dec 2026)
+- The owner's phone, first battle after opening the page: 134 ms at the Maxim's first burst and 124 ms later (110–123 ms
+  of it drawing), each with "1 new shader"; the second battle had none (worst 67 ms). The browser prepares two shaders per
+  material: lit by a lamp (muzzle flash, blast) and not; MultiMesh / particles are separate from single things.
+- Checked in the cloud's browser by logging every shader: the spruces had never been drawn beside a lamp, two others
+  never without one. WHICH two the phone met is a conclusion from that, not seen on the phone.
+- `ShaderWarmup._make_samples()`: one 5 cm square per kind of material found in the scene, 30 m in front of the camera
+  with its own lamp (on every other frame). `BaseMaterial3D` has no `get_shader_rid()` for scripts in 4.7.2, so the kind is
+  worked out from its switches and pictures (`_shader_of`). New effects are found by themselves if they are in the scene
+  when the battle loads. Mobile: without tanks, Molotovs, bombers (`NOT_ON_PHONES`). Test: `tools/test_mp2d.gd`.

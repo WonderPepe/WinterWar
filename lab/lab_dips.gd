@@ -122,7 +122,7 @@ func _process(delta: float) -> void:
 				what.append(e[1])
 		var links: int = _shader_count()
 		if links > _links:
-			what.append("%d new shader(s)" % (links - _links))
+			what.append("%d new shader(s): %s" % [links - _links, str(JavaScriptBridge.eval("window.LAB_LAST()", true))])
 		_links = links
 		_dips.append({"t": _clock, "ms": ms, "events": what, "parts": _parts.duplicate()})
 	while _events.size() > 0 and _clock - float(_events[0][0]) > 5.0:

@@ -100,7 +100,8 @@ func run() -> void:
 	var h := space.intersect_ray(q)
 	check(not h.is_empty() and h.collider == p, "a shot from 40 m in front reaches the upright gunner's head")
 	touch.crouch_on = true
-	await frames(3)
+	for i in 6: # physics steps (30 a second here), not pictures: 3 quick pictures can pass without a single step
+		await get_tree().physics_frame
 	check(MobileBattle.covers_gunner(p), "ducked on the gun: safe from bullets")
 	touch.crouch_on = false
 	# --- The lab dip-finder makes its list ---

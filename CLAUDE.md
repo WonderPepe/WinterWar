@@ -235,6 +235,10 @@ you work on. Update this file and the right note at the end of every milestone.
   frame, a group of Soviets comes out one man per frame, officer / machine gunner / the mobile battle's sounds are
   prepared while loading, soldiers' alike corners stored once (a third of the corners, same picture). Details
   `notes/soldiers-effects-sound.md` "MP2b".
+  MP2c / MP2d (owner's phone, 23 Dec: battle 2 worst frame 67 ms, battle 1 134 + 124 ms, each "1 new shader"): the dip
+  list splits a slow frame into physics / scripts / drawing / browser and names a new shader; the loading warm-up draws
+  one tiny sample of EVERY material, with and without a lamp (`ShaderWarmup._make_samples`, node `ShaderSamples`) – the
+  spruces beside a muzzle flash had been missing; no tank in the mobile battle's warm-up. Campaign too.
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc

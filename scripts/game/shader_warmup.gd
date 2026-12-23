@@ -22,6 +22,12 @@ var _temp: Array[Node] = []
 ## because the camera can move during the warm-up (the mobile battle puts you on the Maxim, 30 m from where
 ## you spawn: everything shown in front of the spawn was behind you and never drawn).
 var _places: Dictionary = {}
+## MP2d: one small sample of every material in the battle, far in front of the camera, with a lamp of its own.
+var _samples: Node3D = null
+var _sample_lamp: OmniLight3D = null
+## Not in the mobile battle (it has no tanks, bottles or bombers) – no need to wait for them there.
+const NOT_ON_PHONES: PackedStringArray = ["Molotov", "TankTracks", "AirRaid"]
+const SAMPLES_AWAY: float = 30.0 ## metres in front of the camera: out of reach of the bunker's own lamps
 
 
 func _ready() -> void:
@@ -86,19 +92,20 @@ func _warm_up() -> void:
 	maxim_model.global_position = cam.global_position - cam.global_basis.z * 2.5
 	_temp.append(maxim_model)
 	_places[maxim_model] = Vector3(0.0, 0.0, 2.5)
-	# The T-26 tank's model (T1), shrunk to a toy in front of you.
-	var tank_model: Node3D = load("res://assets/models/vehicles/t26/model.gltf").instantiate()
-	player.get_parent().add_child(tank_model)
-	tank_model.scale = Vector3.ONE * 0.02
-	tank_model.global_position = cam.global_position - cam.global_basis.z * 2.5 + cam.global_basis.x * 0.3
-	# T6: its running tracks and turning wheels have shaders of their own (and the snow-and-dirt
-	# picture for the tracks is made here, behind the loading screen).
-	var track_anim := TrackAnimator.new()
-	track_anim.body = tank_model
-	track_anim.model = tank_model
-	tank_model.add_child(track_anim)
-	_temp.append(tank_model)
-	_places[tank_model] = Vector3(0.3, 0.0, 2.5)
+	if not MobileBattle.active: # MP2d (no tanks there)
+		# The T-26 tank's model (T1), shrunk to a toy in front of you.
+		var tank_model: Node3D = load("res://assets/models/vehicles/t26/model.gltf").instantiate()
+		player.get_parent().add_child(tank_model)
+		tank_model.scale = Vector3.ONE * 0.02
+		tank_model.global_position = cam.global_position - cam.global_basis.z * 2.5 + cam.global_basis.x * 0.3
+		# T6: its running tracks and turning wheels have shaders of their own (and the snow-and-dirt
+		# picture for the tracks is made here, behind the loading screen).
+		var track_anim := TrackAnimator.new()
+		track_anim.body = tank_model
+		track_anim.model = tank_model
+		tank_model.add_child(track_anim)
+		_temp.append(tank_model)
+		_places[tank_model] = Vector3(0.3, 0.0, 2.5)
 	# GR1: the F-1 hand grenade (its material is first seen when a Soviet throws one).
 	var grenade: Node3D = GrenadeManager.make_grenade(true)
 	player.get_parent().add_child(grenade)
@@ -157,6 +164,11 @@ func _warm_up() -> void:
 		for g in guns:
 			g._flash_until = flash_until
 		_show_short_effects(effects, cam, front, arty, guns, lights)
+		if i == 2: # (every effect has been shown by now, and the camera is in its battle place)
+			_make_samples(player.get_parent())
+		if _samples:
+			_samples.global_transform = Transform3D(cam.global_basis, cam.global_position - cam.global_basis.z * SAMPLES_AWAY)
+			_sample_lamp.visible = lights
 		if effects and i >= 2 and not stain_done: # WU1: once the camera is in its battle place
 			effects.spawn_stain(front - cam.global_basis.y * 0.5, cam.global_basis.z)
 			stain_done = true
@@ -192,6 +204,104 @@ func _warm_up() -> void:
 	for n in _temp:
 		n.queue_free()
 	queue_free()
+
+
+## MP2d (the owner's phone, first battle after opening the page: 134 ms at the Maxim's first burst, 124 ms later on,
+## each "1 new shader"): the browser needs two shaders for every material – lit by a lamp and not – and some were only
+## ever drawn one way while loading (the spruces never beside a muzzle flash). So: one tiny square of every material in
+## the battle, with a lamp that goes on and off (`lights`). Single things and MultiMesh / particles are separate too.
+func _make_samples(world: Node) -> void:
+	_samples = Node3D.new()
+	_samples.name = "ShaderSamples"
+	world.add_child(_samples)
+	_temp.append(_samples)
+	_sample_lamp = OmniLight3D.new()
+	_sample_lamp.omni_range = 6.0
+	_sample_lamp.light_energy = 0.1
+	_sample_lamp.position = Vector3(0.0, 0.0, 1.5)
+	_samples.add_child(_sample_lamp)
+	var seen: Dictionary = {}
+	var checked: Dictionary = {}
+	for node in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+		if MobileBattle.active and _not_on_phones(str(node.get_path())):
+			continue
+		var many: bool = node is MultiMeshInstance3D or node is CPUParticles3D
+		for material in _materials_of(node as GeometryInstance3D):
+			var id: String = "%d %s" % [material.get_instance_id() if material else 0, many]
+			if checked.has(id):
+				continue
+			checked[id] = true
+			var key: String = "%s %s" % [_shader_of(material), many]
+			if seen.has(key):
+				continue
+			seen[key] = true
+			var quad := QuadMesh.new()
+			quad.size = Vector2(0.05, 0.05)
+			quad.material = material
+			var sample: GeometryInstance3D
+			if many:
+				var one := MultiMesh.new()
+				one.transform_format = MultiMesh.TRANSFORM_3D
+				one.use_colors = true
+				one.use_custom_data = true
+				one.mesh = quad
+				one.instance_count = 1
+				one.set_instance_transform(0, Transform3D.IDENTITY)
+				sample = MultiMeshInstance3D.new()
+				(sample as MultiMeshInstance3D).multimesh = one
+			else:
+				sample = MeshInstance3D.new()
+				(sample as MeshInstance3D).mesh = quad
+			sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var n: int = seen.size() - 1
+			sample.position = Vector3((n % 8 - 3.5) * 0.2, (floori(n / 8.0) - 2.0) * 0.2, 0.0)
+			_samples.add_child(sample)
+
+
+static func _not_on_phones(path: String) -> bool:
+	for part in NOT_ON_PHONES:
+		if path.contains(part):
+			return true
+	return false
+
+
+static func _materials_of(node: GeometryInstance3D) -> Array[Material]:
+	var out: Array[Material] = []
+	var mesh: Mesh = null
+	if node is MeshInstance3D:
+		mesh = (node as MeshInstance3D).mesh
+	elif node is MultiMeshInstance3D and (node as MultiMeshInstance3D).multimesh:
+		mesh = (node as MultiMeshInstance3D).multimesh.mesh
+	elif node is CPUParticles3D:
+		mesh = (node as CPUParticles3D).mesh
+	if node.material_override:
+		out.append(node.material_override)
+	elif mesh:
+		for i in mesh.get_surface_count():
+			var own: Material = (node as MeshInstance3D).get_surface_override_material(i) if node is MeshInstance3D else null
+			var material: Material = own if own else mesh.surface_get_material(i)
+			out.append(material) # (null = the plain default material)
+	if node.material_overlay:
+		out.append(node.material_overlay)
+	return out
+
+
+## Materials of the same kind share one shader (then one sample is enough). A standard material's shader follows
+## from its switches and from which pictures it has – not from its colours or numbers.
+static func _shader_of(material: Material) -> String:
+	if material == null:
+		return "none"
+	if material is ShaderMaterial and (material as ShaderMaterial).shader:
+		return str((material as ShaderMaterial).shader.get_rid().get_id())
+	var key := PackedStringArray([material.get_class()])
+	for p: Dictionary in material.get_property_list():
+		if not (int(p.usage) & PROPERTY_USAGE_STORAGE) or p.name.begins_with("resource_") or p.name == "render_priority":
+			continue
+		if p.type == TYPE_BOOL or p.type == TYPE_INT:
+			key.append(str(material.get(p.name)))
+		elif p.type == TYPE_OBJECT:
+			key.append("picture" if material.get(p.name) else "-")
+	return ",".join(key)
 
 
 ## WU1: the short-lived effects, shown again every warm-up frame (pools – reusing them costs nothing).
