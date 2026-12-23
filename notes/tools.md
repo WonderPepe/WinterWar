@@ -112,6 +112,9 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
 - MB4e: the dip-finder is made once by the lab page (`mb0_lab.gd`, root node "LabDips"), starts a fresh list for every
   battle (new MatchDirector), and on the web also shows the list IN THE PAGE (a DOM text box + a real Copy button –
   Godot's own clipboard call doesn't reach a phone's clipboard because it isn't inside the tap).
+- MP2c: every slow frame in the dip list is split into physics / scripts / drawing / browser (= the rest: the browser or
+  the phone itself, e.g. memory clean-up or a busy graphics chip), + new shaders (`window.LAB_LINKS`), "first Soviet
+  shot", "you were hit", the average split and "Battle n since the page was opened" (the first is the coldest).
 - MP2b: `finish_lab_build.py … "<name>"` writes the build's name + date into the page (`window.LAB_BUILD`); the dip list shows
   it on its first line, + the longest body job, the first officer / machine gunner, the plane's sound.
 - `test_m1`: the player has god mode since MP2b – before, a Soviet of the first wave sometimes shot him mid-test.

@@ -37,11 +37,44 @@ var _body_job: String = "" # MP2b
 var _body_text: String = ""
 var _kinds: Dictionary = {} # MP2b: kinds of soldiers seen (first officer, first machine gunner)
 var _flyover: bool = false
+# MP2c: where a frame's time went (ms): physics, scripts, drawing, and the rest = the browser / the phone itself
+var _t_start: int = 0
+var _t_scripts: int = 0
+var _t_draw: int = 0
+var _t_end: int = 0
+var _parts: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0] ## the frame before this one
+var _parts_sum: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0]
+var _links: int = 0 ## shaders the browser has prepared so far
+var _enemy_fired: bool = false
+var _health: float = -1.0
+static var _battles: int = 0 ## battles since the page was opened (the first one is the coldest)
 var _director_id: int = 0 ## MB4e: a new battle (Play again, MB2 again) starts a fresh list
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# The order inside one frame: physics steps -> scripts -> drawing -> back to the browser.
+	get_tree().physics_frame.connect(_frame_starts)
+	get_tree().process_frame.connect(func() -> void:
+		_frame_starts()
+		_t_scripts = Time.get_ticks_usec())
+	RenderingServer.frame_pre_draw.connect(func() -> void: _t_draw = Time.get_ticks_usec())
+	RenderingServer.frame_post_draw.connect(func() -> void: _t_end = Time.get_ticks_usec())
+
+
+## The first signal of a new frame closes the books of the one before.
+func _frame_starts() -> void:
+	if _t_end == 0:
+		if _t_start == 0:
+			_t_start = Time.get_ticks_usec()
+		return # still the same frame (a later physics step, or the scripts)
+	var now: int = Time.get_ticks_usec()
+	_parts[0] = (_t_scripts - _t_start) / 1000.0
+	_parts[1] = (_t_draw - _t_scripts) / 1000.0
+	_parts[2] = (_t_end - _t_draw) / 1000.0
+	_parts[3] = (now - _t_end) / 1000.0
+	_t_start = now
+	_t_end = 0
 
 
 func _process(delta: float) -> void:
@@ -52,6 +85,7 @@ func _process(delta: float) -> void:
 	if director.get_instance_id() != _director_id:
 		_reset()
 		_director_id = director.get_instance_id()
+		_battles += 1
 	var loading_now: bool = get_tree().root.has_node("LoadingScreen")
 	if loading_now:
 		_loading = true
@@ -59,6 +93,7 @@ func _process(delta: float) -> void:
 	if _loading:
 		_loading = false
 		_note("battle on screen (after START)")
+		_links = _shader_count()
 		return # the first frame after the loading screen is not counted
 	if director.is_over():
 		_show_results(scene)
@@ -70,6 +105,8 @@ func _process(delta: float) -> void:
 	var ms: float = delta * 1000.0
 	_frames += 1
 	_frame_time += delta
+	for i in 4:
+		_parts_sum[i] += _parts[i]
 	_sec_frames += 1
 	_sec_time += delta
 	if _sec_time >= 1.0:
@@ -83,7 +120,11 @@ func _process(delta: float) -> void:
 		for e: Array in _events:
 			if _clock - float(e[0]) <= LOOK_BACK + delta:
 				what.append(e[1])
-		_dips.append({"t": _clock, "ms": ms, "events": what})
+		var links: int = _shader_count()
+		if links > _links:
+			what.append("%d new shader(s)" % (links - _links))
+		_links = links
+		_dips.append({"t": _clock, "ms": ms, "events": what, "parts": _parts.duplicate()})
 	while _events.size() > 0 and _clock - float(_events[0][0]) > 5.0:
 		_events.pop_front()
 
@@ -115,6 +156,18 @@ func _reset() -> void:
 	_body_text = ""
 	_kinds.clear()
 	_flyover = false
+	_parts_sum = [0.0, 0.0, 0.0, 0.0]
+	_enemy_fired = false
+	_health = -1.0
+
+
+## Shaders the browser has prepared since the page was opened (counted by the lab page).
+func _shader_count() -> int:
+	return int(JavaScriptBridge.eval("window.LAB_LINKS || 0", true)) if OS.has_feature("web") else 0
+
+
+func _parts_text(parts: PackedFloat32Array) -> String:
+	return "physics %.0f, scripts %.0f, drawing %.0f, browser %.0f" % [parts[0], parts[1], parts[2], parts[3]]
 
 
 func _note(text: String) -> void:
@@ -153,6 +206,9 @@ func _watch() -> void:
 		if e and e.data and not _kinds.has(e.data.kind):
 			_kinds[e.data.kind] = true
 			_note("first " + ["rifleman", "officer", "machine gunner"][clampi(e.data.kind, 0, 2)])
+		if e and not _enemy_fired and e.shot_audio.playing:
+			_enemy_fired = true
+			_note("first Soviet shot")
 	var plane: bool = get_tree().current_scene != null and get_tree().current_scene.get_node_or_null("BackgroundSounds/Flyover0") != null
 	if plane and not _flyover:
 		_note("the plane's sound starts")
@@ -180,6 +236,9 @@ func _watch() -> void:
 		if _shots == 0 and s > 0:
 			_note("first burst of the Maxim")
 		_shots = s
+		if _health >= 0.0 and p.health < _health:
+			_note("you were hit")
+		_health = p.health
 		var gun := p.get_mounted_gun()
 		var hot: bool = gun != null and gun.is_overheated
 		if hot and not _overheated:
@@ -196,6 +255,7 @@ func results_text() -> String:
 	var lines := PackedStringArray()
 	var build: Variant = JavaScriptBridge.eval("window.LAB_BUILD || ''", true) if OS.has_feature("web") else ""
 	lines.append("Build: %s" % (str(build) if build else "not named"))
+	lines.append("Battle %d since the page was opened" % _battles)
 	var avg: float = _frames / maxf(_frame_time, 0.001)
 	lines.append("MB4 dip-finder – %d frames, average %.1f fps, lowest second %.1f fps, %d slow frames (> %d ms)" % [
 		_frames, avg, _lowest_second if _lowest_second < 999.0 else 0.0, _dips.size(), int(SLOW_MS)])
@@ -204,6 +264,10 @@ func results_text() -> String:
 		if f < 20.0:
 			below20 += 1
 	lines.append("Seconds below 20 fps: %d of %d" % [below20, _seconds.size()])
+	var mean := PackedFloat32Array()
+	for sum in _parts_sum:
+		mean.append(sum / maxf(_frames, 1.0))
+	lines.append("Average frame, ms: %s" % _parts_text(mean))
 	if _body_text != "":
 		lines.append(_body_text)
 	# what shows up most often around a slow frame
@@ -231,7 +295,7 @@ func results_text() -> String:
 	var worst: Array = _dips.duplicate()
 	worst.sort_custom(func(a, b) -> bool: return a.ms > b.ms)
 	for d: Dictionary in worst.slice(0, MAX_LISTED):
-		lines.append("%4.0f ms at %5.1f s: %s" % [d.ms, d.t, "; ".join(d.events) if (d.events as PackedStringArray).size() > 0 else "-"])
+		lines.append("%4.0f ms at %5.1f s (%s): %s" % [d.ms, d.t, _parts_text(d.parts), "; ".join(d.events) if (d.events as PackedStringArray).size() > 0 else "-"])
 	lines.append("Godot %s – %s / %s" % [Engine.get_version_info().string, RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()])
 	return "\n".join(lines)
 

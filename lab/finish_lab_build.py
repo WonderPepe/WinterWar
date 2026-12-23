@@ -10,6 +10,7 @@
   that big, so the browser's window size never turned sideways and Godot (which sizes the canvas from it every
   frame) kept the upright picture. After a turn the size is read again a few times (iOS reports it late).
 - MP2b: window.LAB_BUILD = the build's name (3rd argument) + date + pck size: the dip list shows which build was played.
+- MP2c: window.LAB_LINKS counts the shaders the browser prepares (the dip list names them at a slow frame).
 - copies the build + an empty .nojekyll into the lab repository folder.
 """
 import json, os, shutil, sys, time
@@ -27,7 +28,10 @@ assert "</head>" in html
 name = sys.argv[3] if len(sys.argv) > 3 else "no name"
 stamp = time.strftime("%d %b %Y %H:%M", time.gmtime()) + " UTC"
 build = "%s, %s, %d bytes" % (name, stamp, os.path.getsize(os.path.join(src, "index.pck")))
-html = html.replace("</head>", "<script>window.LAB_BUILD = %s;</script></head>" % json.dumps(build).replace("<", ""), 1)
+COUNT = ("window.LAB_LINKS = 0; (function () { var p = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype; if (!p) return; "
+         "var o = p.linkProgram; p.linkProgram = function (x) { window.LAB_LINKS++; return o.call(this, x); }; })();")
+name_js = "window.LAB_BUILD = " + json.dumps(build).replace("<", "") + "; "
+html = html.replace("</head>", "<script>" + name_js + COUNT + "</script></head>", 1)
 html = html.replace("</head>", IPHONE + "\n\t</head>", 1)
 os.makedirs(dst, exist_ok=True)
 for name in os.listdir(src):
