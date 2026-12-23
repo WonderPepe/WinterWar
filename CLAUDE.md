@@ -229,7 +229,8 @@ you work on. Update this file and the right note at the end of every milestone.
   "Physics ~20 ms" above was a wrong reading (Godot's monitor = the slowest step of a second, see gotchas).
   W4 (23 Dec, owner chose mockup A): the bunker's Maxim stands on the Finnish M/21 tripod on a gun table (spare belt
   boxes + water can on the shelf), no wheels; cradle turns with the gun; built by `tools/build_maxim_mount.gd`, 5 draw
-  calls for gun + mount. Campaign too. Details `notes/weapons.md` W4.
+  calls for gun + mount. Campaign too. W4b / W4c: the belt really runs (`gun_belt.gd`): one step per round, empty on the
+  left, growing into a pile on the table; a reload clears it away and brings a new one. Details `notes/weapons.md` W4.
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc

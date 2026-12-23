@@ -334,7 +334,7 @@ func run() -> void:
 	# --- Maxim ---
 	gun = get_tree().get_first_node_in_group("mounted_guns")
 	check(gun._turn_pivot != null and gun._turn_pivot.get_child_count() >= 20, "turning parts moved to TurnPivot")
-	check(gun._belt_anim != null and gun._belt_anim.has_animation(&"feed/belt"), "belt-feed animation re-pointed")
+	check(gun._belt != null and gun._belt._right_path.size() == 11 and gun._belt._left_path.size() == 7, "the running belt has its path (W4c)")
 	check(gun.data.heat_per_shot > 0.0, "Maxim heats up (WeaponData)")
 	p.global_position = gun.exit_point.global_position
 	await physics(3)
@@ -366,17 +366,23 @@ func run() -> void:
 	await seconds(0.5)
 
 	# Belt animation plays while firing.
-	var cartridge := gun._turn_pivot.get_node("pocisk_5") as Node3D
-	var c_rest: Vector3 = cartridge.position
-	p.input.fire_held = true
-	await seconds(0.05)
+	# (W4c: the drawn belt – its loops on the left are counted, the old animated parts are hidden and stand still)
+	var empty_belt := (gun._turn_pivot.get_node("Belt/EmptyBelt") as MultiMeshInstance3D).multimesh
 	await frames(2)
-	var moved: bool = cartridge.position.distance_to(c_rest) > 0.01
+	var loops_before: int = empty_belt.visible_instance_count
+	var belt_ammo: int = gun.ammo
+	p.input.fire_held = true
+	var ran: bool = false
+	for k in 12:
+		await frames(1)
+		ran = ran or gun._belt._feed > 0.0
 	await seconds(0.3)
 	var press: Array[Basis] = wc.get_finger_turns()
 	check(not press[0].is_equal_approx(Basis.IDENTITY) and not press[1].is_equal_approx(Basis.IDENTITY), "AR2: both thumbs press the Maxim's trigger while firing")
 	p.input.fire_held = false
-	check(moved, "belt moves while firing")
+	await frames(2)
+	check(ran and gun.ammo < belt_ammo, "belt moves while firing")
+	check(empty_belt.visible_instance_count >= loops_before + mini(belt_ammo - gun.ammo, 3), "the empty belt grows on the left (%d -> %d loops, %d rounds)" % [loops_before, empty_belt.visible_instance_count, belt_ammo - gun.ammo])
 
 	# Heat: short bursts stay cool, non-stop fire boils it.
 	gun.heat = 0.0

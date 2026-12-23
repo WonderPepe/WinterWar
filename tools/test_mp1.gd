@@ -50,9 +50,8 @@ func run() -> void:
 	check(box.end.y < 0.238, "nothing of it reaches up into the firing slit (y %.3f)" % box.end.y)
 	var shape := gun.get_node("PlatformCollision") as CollisionShape3D
 	check(absf(shape.position.y + (shape.shape as BoxShape3D).size.y / 2.0 + 0.13) < 0.001, "the table's collision ends at its top")
-	var cartridges := gun._turn_pivot.get_node("BeltCartridges") as MultiMeshInstance3D
-	var cases := gun._turn_pivot.get_node("BeltEmpty") as MultiMeshInstance3D
-	check(cartridges.multimesh.instance_count == 11 and cases.multimesh.instance_count == 7, "11 cartridges and 7 empty loops on the belt")
+	var cartridges := gun._turn_pivot.get_node("Belt/Cartridges") as MultiMeshInstance3D
+	var cases := gun._turn_pivot.get_node("Belt/EmptyBelt") as MultiMeshInstance3D
 	check(cases.multimesh.mesh == gun.empty_belt_mesh and gun.empty_belt_mesh.surface_get_array_index_len(0) / 3 == 144, "W4b: the belt comes out empty on the left (no brass in it)")
 	check(gun._turn_pivot.has_node("JoinedGun") and not gun._turn_pivot.has_node("JoinedMount"), "the gun turns, the mount stays")
 	var body := (gun._turn_pivot.get_node("JoinedGun") as MeshInstance3D).mesh as ArrayMesh
@@ -62,38 +61,55 @@ func run() -> void:
 		unit = unit and absf(n.length() - 1.0) < 0.02
 	check(unit, "the joined body's normals are sound")
 
-	# --- Firing: the drawn belt follows the animated parts (headless Godot keeps no MultiMesh numbers, so
-	# here only: the parts move and the belt is told each time; the picture was compared in the cloud) ---
-	check(gun._belt_anim.mixer_applied.is_connected(gun._update_belt), "the belt is told whenever the animation moved the parts")
-	var list: Array = gun._belt_groups[0][1]
-	var before: Array = list.map(func(m: MeshInstance3D) -> Transform3D: return (m.get_parent() as Node3D).transform)
-	var told := [0]
-	gun._belt_anim.mixer_applied.connect(func() -> void: told[0] += 1)
-	gun.play_local_fire()
-	var moved := false
-	for k in 6:
-		await frames(1)
-		for i in list.size():
-			moved = moved or not ((list[i] as Node3D).get_parent() as Node3D).transform.is_equal_approx(before[i])
-	check(moved and told[0] > 0, "the belt's parts move while firing, and the drawn belt with them")
-	await get_tree().create_timer(0.5).timeout
-	told[0] = 0
-	await frames(10)
-	check(told[0] == 0, "no belt work while the gun is silent (%d)" % told[0])
-
-	# --- W4b: the belt's end shows with the last rounds ---
-	for pair: Array in [[250, 11], [11, 11], [4, 4], [0, 0]]:
-		gun.ammo = pair[0]
-		await frames(2)
-		check(cartridges.multimesh.visible_instance_count == pair[1], "%d rounds left: %d on the belt" % pair)
-	var top: Node3D = (list[0] as Node3D).get_parent()
-	var bottom: Node3D = (list[10] as Node3D).get_parent()
-	check(top.position.y > bottom.position.y + 10.0, "the belt runs out from the box, the last round is at the gun")
+	# --- W4c: the belt really runs (what is DRAWN: every set transform is worked out by `_along`; headless Godot keeps
+	# no MultiMesh numbers, so its places are checked through the same function) ---
+	var belt = gun._belt
+	var right := func() -> int: return cartridges.multimesh.visible_instance_count
+	var left := func() -> int: return cases.multimesh.visible_instance_count
+	await frames(2)
+	check(left.call() == 3, "a full belt: only its end shows on the left (%d)" % left.call())
+	var steps := PackedFloat32Array()
+	gun.set_process(false) # (run by hand, 60 frames a second)
+	var shot: float = gun.data.get_shot_interval()
+	for k in 12:
+		if k % 6 == 0:
+			gun.ammo -= 1
+		belt.run(shot / 6.0, gun.ammo, 250, -1.0, shot)
+		steps.append(belt._feed)
+	var even := true
+	for k in range(1, 6):
+		even = even and absf((steps[k - 1] - steps[k]) - 1.0 / 6.0) < 0.01
+	check(even, "one shot: the belt runs one step, evenly over the whole shot %s" % steps.slice(0, 6))
+	var y0: float = belt._along(belt._right_path, 6.0).origin.y
+	var y1: float = belt._along(belt._right_path, 5.5).origin.y
+	check(y1 > y0 + 0.5, "…upwards out of the box, half a step in half a shot")
+	var grew: Array = []
+	for rounds: int in [245, 230, 200, 100, 0]:
+		belt.run(shot, rounds, 250, -1.0, shot)
+		belt.run(2.0, rounds, 250, -1.0, shot)
+		grew.append(left.call())
+	check(grew == [8, 23, 43, 43, 43], "the empty belt grows on the left, then the pile is full %s" % [grew])
+	check(right.call() == 0, "no rounds left: nothing hangs on the right")
+	belt.run(shot, 4, 250, -1.0, shot)
+	belt.run(2.0, 4, 250, -1.0, shot)
+	check(right.call() == 4, "4 rounds left: 4 on the belt")
+	belt.run(0.1, 100, 250, 0.2, shot)
+	check(left.call() > 0, "reload: the old belt is being pulled out…")
+	belt.run(0.1, 100, 250, 0.45, shot)
+	check(left.call() == 0 and right.call() == 0, "…and is gone from both sides before the new one comes (%d, %d)" % [left.call(), right.call()])
+	belt.run(0.1, 100, 250, 0.7, shot)
+	check(right.call() == 14, "the new belt has come up out of the box")
+	belt.run(0.1, 100, 250, 0.99, shot)
+	check(left.call() == 3, "its end comes out on the left")
+	gun.ammo = 100
+	gun.set_process(true)
 	gun.start_reload()
-	await get_tree().create_timer(gun.data.reload_time * 0.5 + 0.4).timeout
-	check(gun.is_reloading and cartridges.multimesh.visible_instance_count == 11, "a new belt hangs there half-way through the reload")
+	await get_tree().create_timer(gun.data.reload_time * 0.45).timeout
+	check(gun.is_reloading and left.call() == 0, "the same through the gun's own reload")
 	gun.is_reloading = false
 	gun.ammo = 250
+	await get_tree().create_timer(1.2).timeout
+	check(belt._drawn == "250", "a silent gun: no belt work")
 
 	# --- The HUD: no theme change on a label whose colour stays the same ---
 	var hud := game.get_node("HUD") as HUD

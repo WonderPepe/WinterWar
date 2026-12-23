@@ -314,3 +314,11 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   side of the belt is EMPTY – `BeltEmpty` draws `maxim_belt_empty.res` (the model's fired piece without its brass, made by
   the same builder; `MountedGun.empty_belt_mesh`). On the right only the rounds that are left hang (`_show_belt_left`: the
   last 11 run up into the gun, 0 = none; the new belt appears half-way through the reload).
+- W4c (owner: "belt does not move", "when reloading, the belt is staying on the left side"): the belt is now
+  `scripts/weapons/gun_belt.gd` (TurnPivot child `Belt`, `Cartridges` + `EmptyBelt` MultiMeshes; replaces `_update_belt`,
+  `_show_belt_left` and the model's own animation, which stood still for 45 % of each shot and then jumped back a step –
+  with equal pieces that looked like no movement). Worked out on every computer from the synced `ammo` / `is_reloading`:
+  one even step per round; left: 3 loops with a full belt, growing by one per round, a pile of 20 on the table (then the
+  top fold is reused); reload (share of the 6 s): 0.08–0.30 old belt out, 0.30–0.44 it slides off the table, 0.46–0.66 the
+  new one rises out of the box, 0.66–0.78 its end comes out on the left. No work while the belt is still.
+- Lesson: MP1's test only saw the hidden animated parts move, not the drawn belt – check what is DRAWN.
