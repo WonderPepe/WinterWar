@@ -14,12 +14,16 @@ config/name="Winter War: Summa"
 config/description="Winter War 1939-40 FPS prototype - Battle of Summa"
 config/version="0.14.0"
 run/main_scene="res://ui/main_menu.tscn"
-run/main_scene.lab="res://lab/mb0_lab.tscn"
-config/use_custom_user_dir.lab=true
-config/custom_user_dir_name.lab="WinterWarSummaLab"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.13, 0.16, 0.21, 1)
 boot_splash/show_image=false
+run/main_scene.lab="res://lab/mb0_lab.tscn"
+config/use_custom_user_dir.lab=true
+config/custom_user_dir_name.lab="WinterWarSummaLab"
+
+[audio]
+
+buses/default_bus_layout="uid://s3ma6httf4yb"
 
 [autoload]
 
