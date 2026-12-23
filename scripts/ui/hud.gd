@@ -253,14 +253,23 @@ func _update_vitals() -> void:
 	health_value.text = str(_player.health)
 	stamina_bar.max_value = _player.max_stamina
 	stamina_bar.value = _player.stamina
-	if _player.is_bandaging:
-		bandage_label.text = "Bandaging... %d %%" % roundi(_player.get_bandage_progress() * 100.0)
-	else:
-		bandage_label.text = "Bandages: %d   [B]" % _player.bandages
-	if _player.molotov.count > 0:
-		bandage_label.text += "      Molotovs: %d   [G]" % _player.molotov.count
-	if TouchControls.active:
-		bandage_label.text = "" # MB2: no bandages or bottles on the phone's gun – and no keys to name
+	# MP1: a label is given its text once per frame – every CHANGE makes Godot lay the text out again.
+	var text: String = ""
+	if not TouchControls.active: # MB2: no bandages or bottles on the phone's gun – and no keys to name
+		if _player.is_bandaging:
+			text = "Bandaging... %d %%" % roundi(_player.get_bandage_progress() * 100.0)
+		else:
+			text = "Bandages: %d   [B]" % _player.bandages
+		if _player.molotov.count > 0:
+			text += "      Molotovs: %d   [G]" % _player.molotov.count
+	bandage_label.text = text
+
+
+## MP1: a label's colour, set only when it really changes (setting it rebuilds the label's theme, even
+## with the same colour and even while it is hidden).
+func _set_label_color(label: Label, color: Color) -> void:
+	if label.get_theme_color("font_color") != color:
+		label.add_theme_color_override("font_color", color)
 
 
 func _update_weapon() -> void:
@@ -270,9 +279,8 @@ func _update_weapon() -> void:
 	if w:
 		weapon_name.text = w.display_name
 		var reserve: int = weapons.get_reserve_ammo()
-		ammo_label.text = "%d / %s" % [weapons.get_mag_ammo(), "∞" if reserve < 0 else str(reserve)]
-		if w.is_melee:
-			ammo_label.text = "" # MC3: the puukko has no ammo
+		# (MC3: the puukko has no ammo)
+		ammo_label.text = "" if w.is_melee else "%d / %s" % [weapons.get_mag_ammo(), "∞" if reserve < 0 else str(reserve)]
 	reload_label.visible = weapons.is_reloading_now()
 	reload_label.text = "NEW BELT" if weapons.get_mounted_gun() else "RELOADING"
 	reload_label.modulate = Color.WHITE
@@ -342,9 +350,13 @@ func _update_heat(gun: MountedGun) -> void:
 	if not shown:
 		return
 	heat_bar.value = gun.heat
-	var col: Color = Color(0.95, 0.95, 0.95).lerp(Color(1.0, 0.6, 0.2), smoothstep(0.3, 0.6, gun.heat))
-	col = col.lerp(Color(0.95, 0.2, 0.12), smoothstep(0.75, 1.0, gun.heat))
-	(heat_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = col
+	# MP1: the colour goes in 2 % steps – changing a StyleBox redraws the bar.
+	var h: float = snappedf(gun.heat, 0.02)
+	var col: Color = Color(0.95, 0.95, 0.95).lerp(Color(1.0, 0.6, 0.2), smoothstep(0.3, 0.6, h))
+	col = col.lerp(Color(0.95, 0.2, 0.12), smoothstep(0.75, 1.0, h))
+	var fill := heat_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	if fill.bg_color != col:
+		fill.bg_color = col
 	overheat_label.modulate.a = 0.6 + 0.4 * sin(Time.get_ticks_msec() / 120.0)
 
 
@@ -369,20 +381,21 @@ func _update_waves(delta: float) -> void:
 		trench_label.visible = _director.got_past > 0
 		trench_label.text = "GOT PAST: %d / %d" % [_director.got_past, _director.trench_limit]
 		var last: bool = _director.got_past >= _director.trench_limit - 1
-		trench_label.add_theme_color_override("font_color", TRENCH_URGENT if last else TRENCH_ALERT)
+		_set_label_color(trench_label, TRENCH_URGENT if last else TRENCH_ALERT)
 		trench_label.modulate.a = 0.75 + 0.25 * sin(Time.get_ticks_msec() / (60.0 if last else 110.0))
 	elif waves.retaking:
 		# L3: the Soviets hold the west half of the trench – take it back.
 		trench_label.text = "RETAKE THE TRENCH – SOVIETS LEFT: %d" % waves.alive_count
 		trench_label.modulate.a = 0.85
 	elif inside > 0:
-		trench_label.text = "SOVIETS IN THE TRENCH: %d / %d" % [inside, _director.trench_limit]
+		var trench_text: String = "SOVIETS IN THE TRENCH: %d / %d" % [inside, _director.trench_limit]
 		var left: float = _director.breach_time_left
 		var urgent: bool = left >= 0.0 and left <= 10.0
 		if left >= 0.0:
 			# TC1: the trench is full – kill them below the limit before the time runs out.
-			trench_label.text += " – CLEAR IT: %d s" % ceili(left)
-		trench_label.add_theme_color_override("font_color", TRENCH_URGENT if urgent else TRENCH_ALERT)
+			trench_text += " – CLEAR IT: %d s" % ceili(left)
+		trench_label.text = trench_text
+		_set_label_color(trench_label, TRENCH_URGENT if urgent else TRENCH_ALERT)
 		trench_label.modulate.a = 0.65 + 0.35 * sin(Time.get_ticks_msec() / (60.0 if urgent else 110.0))
 	enemies_label.text = "Enemies: %d" % waves.alive_count
 	test_tag.visible = _director != null and _director.test_wave > 0
@@ -480,7 +493,7 @@ func _update_artillery() -> void:
 func _show_artillery(text: String, color: Color, alpha: float) -> void:
 	artillery_label.visible = not end_screen.visible
 	artillery_label.text = text
-	artillery_label.add_theme_color_override("font_color", color)
+	_set_label_color(artillery_label, color)
 	artillery_label.modulate.a = alpha
 
 

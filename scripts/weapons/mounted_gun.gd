@@ -11,6 +11,9 @@ extends StaticBody3D
 ## The parts of the imported model that turn with the aim get a new parent, `TurnPivot`, at
 ## start; it follows `Pivot` (the aim) every frame. The model's own belt-feed animation is
 ## re-pointed at the moved parts and played while firing.
+## MP1: the imported model is 27 separate parts = 27 draw calls. At start the parts that never move
+## against each other are joined (`_join_parts`), and the belt's cartridges / empty cases are drawn
+## as two MultiMeshes that copy the animated parts (`_update_belt`) – 6 draw calls, the same picture.
 ## Water cooling: every shot heats the water jacket (`heat`, synced). Long bursts make it
 ## steam, and at full heat the gun is OVERHEATED until it has cooled down to about half.
 ## Children used: Pivot/Muzzle, Pivot/SightEye (right mouse = look through the sights),
@@ -53,6 +56,7 @@ var _reload_started: float = -10.0
 var _turn_pivot: Node3D
 var _turn_offset: Transform3D # TurnPivot relative to Pivot (includes the model's scale)
 var _belt_anim: AnimationPlayer
+var _belt_groups: Array = [] # MP1: [MultiMesh, the animated parts it draws], full cartridges and empty cases
 var _steam: CPUParticles3D
 var _steam_mat: StandardMaterial3D
 
@@ -129,6 +133,112 @@ func _prepare_model() -> void:
 			part.reparent(_turn_pivot, true)
 	_turn_offset = pivot.global_transform.affine_inverse() * _turn_pivot.global_transform
 	_setup_belt_animation(model)
+	_simplify_model(parts_parent)
+
+
+## MP1: fewer draw calls for the same picture. The parts' nodes stay (the belt animation moves
+## them); only what draws them changes.
+func _simplify_model(parts_parent: Node3D) -> void:
+	var fixed: Array[MeshInstance3D] = []
+	var turning: Array[MeshInstance3D] = []
+	var full: Array[MeshInstance3D] = []
+	var empty: Array[MeshInstance3D] = []
+	for node in parts_parent.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var part_name: String = mi.get_parent().name
+		if not _turn_pivot.is_ancestor_of(mi):
+			fixed.append(mi)
+		elif part_name.begins_with("pociskpusty"):
+			empty.append(mi) # an empty case
+		elif part_name.begins_with("pocisk"):
+			full.append(mi) # a cartridge
+		else:
+			turning.append(mi)
+	_join_parts(fixed, parts_parent, "JoinedMount")
+	_join_parts(turning, _turn_pivot, "JoinedGun")
+	_draw_as_belt(full, "BeltCartridges")
+	_draw_as_belt(empty, "BeltCases")
+	if _belt_anim:
+		_belt_anim.mixer_applied.connect(_update_belt) # each time the animation has moved the parts
+	_update_belt()
+
+
+## Joins parts that never move against each other into one mesh with one surface per material.
+## (Not with SurfaceTool.append_from: some parts are stretched, and it bends their normals – the light
+## on the gun changed.)
+func _join_parts(list: Array[MeshInstance3D], parent: Node3D, node_name: String) -> void:
+	if list.is_empty():
+		return
+	var surfaces := {} # material -> the joined arrays
+	for mi in list:
+		var to_parent: Transform3D = parent.global_transform.affine_inverse() * mi.global_transform
+		for i in mi.mesh.get_surface_count():
+			var mat: Material = mi.get_active_material(i)
+			if not surfaces.has(mat):
+				surfaces[mat] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "t": PackedFloat32Array(),
+						"uv": PackedVector2Array(), "i": PackedInt32Array()}
+			_append_surface(surfaces[mat], mi.mesh.surface_get_arrays(i), to_parent)
+		mi.visible = false
+	var joined := ArrayMesh.new()
+	for mat: Material in surfaces:
+		var d: Dictionary = surfaces[mat]
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = d.v
+		arrays[Mesh.ARRAY_NORMAL] = d.n
+		arrays[Mesh.ARRAY_TANGENT] = d.t
+		arrays[Mesh.ARRAY_TEX_UV] = d.uv
+		arrays[Mesh.ARRAY_INDEX] = d.i
+		joined.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		joined.surface_set_material(joined.get_surface_count() - 1, mat)
+	var out := MeshInstance3D.new()
+	out.name = node_name
+	out.mesh = joined
+	parent.add_child(out)
+
+
+## Adds one part's surface, moved to its place, to the joined arrays.
+func _append_surface(d: Dictionary, src: Array, xf: Transform3D) -> void:
+	var first: int = (d.v as PackedVector3Array).size()
+	d.v.append_array(xf * (src[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+	d.uv.append_array(src[Mesh.ARRAY_TEX_UV])
+	var normal_basis: Basis = xf.basis.inverse().transposed() # right for stretched parts too
+	for n: Vector3 in (src[Mesh.ARRAY_NORMAL] as PackedVector3Array):
+		d.n.append((normal_basis * n).normalized())
+	var t: PackedFloat32Array = src[Mesh.ARRAY_TANGENT]
+	for k in range(0, t.size(), 4):
+		var dir: Vector3 = (xf.basis * Vector3(t[k], t[k + 1], t[k + 2])).normalized()
+		d.t.append_array([dir.x, dir.y, dir.z, t[k + 3]])
+	for index: int in (src[Mesh.ARRAY_INDEX] as PackedInt32Array):
+		d.i.append(first + index)
+
+
+## The belt's cartridges (or empty cases) all have the same mesh: one MultiMesh draws them all.
+func _draw_as_belt(list: Array[MeshInstance3D], node_name: String) -> void:
+	if list.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = list[0].mesh
+	mm.instance_count = list.size()
+	var out := MultiMeshInstance3D.new()
+	out.name = node_name
+	out.multimesh = mm
+	_turn_pivot.add_child(out)
+	for mi in list:
+		mi.visible = false
+	_belt_groups.append([mm, list])
+
+
+## The drawn belt follows the animated parts.
+func _update_belt() -> void:
+	for group: Array in _belt_groups:
+		var mm := group[0] as MultiMesh
+		var list := group[1] as Array[MeshInstance3D]
+		for i in list.size():
+			mm.set_instance_transform(i, (list[i].get_parent() as Node3D).transform * list[i].transform)
 
 
 ## The glTF's animation feeds the belt: cartridges move in, empty cases drop out.

@@ -261,7 +261,7 @@ func _show_in_page(text: String) -> void:
 	var js := """(function(t){
 var d=document.getElementById('labdips'); if(d){d.remove();}
 d=document.createElement('div'); d.id='labdips';
-d.style.cssText='position:fixed;left:8px;top:8px;right:8px;max-height:70%;z-index:99999;background:rgba(0,0,0,0.92);color:#eee;font:12px monospace;padding:8px;border:1px solid #fff;display:flex;flex-direction:column;gap:6px;';
+d.style.cssText='position:fixed;left:8px;top:8px;right:8px;max-height:70%%;z-index:99999;background:rgba(0,0,0,0.92);color:#eee;font:12px monospace;padding:8px;border:1px solid #fff;display:flex;flex-direction:column;gap:6px;';
 var h=document.createElement('div'); h.textContent='LAB – slow moments: Copy, then paste into the chat'; h.style.cssText='font:bold 14px sans-serif;';
 var ta=document.createElement('textarea'); ta.value=t; ta.readOnly=true; ta.style.cssText='flex:1;min-height:150px;background:#111;color:#eee;font:11px monospace;';
 var row=document.createElement('div');

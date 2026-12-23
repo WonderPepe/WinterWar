@@ -165,3 +165,9 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   in the air (the warm-up's 8 m smoke puffs hung in front of the gunner for ~7 s, cutting the snow in a hard line).
   To really empty one: `emitting = false`, then change `amount` (n + 1, then n) – Godot rebuilds the particle list.
   `ArtilleryBarrage.clear_particles(p)`.
+- (MP1) `Performance.TIME_PHYSICS_PROCESS` / `TIME_PROCESS` are the SLOWEST step of the last second, not an average
+  (about twice too high in the cloud check) – don't add them up per frame. The MB0b "physics ~20 ms" came from that.
+- (MP1) `add_theme_color_override` every frame rebuilds the label's theme each time, even with the same colour and
+  even while hidden; the same for changing a StyleBox or a label's text twice in a frame. Set only on a change
+  (`HUD._set_label_color`): HUD script 453 → 171 µs per frame in the cloud.
+- (MP1) Headless Godot keeps no MultiMesh transforms (`get_instance_transform` gives nothing useful).

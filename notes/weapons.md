@@ -284,3 +284,14 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - Tests: `test_melee.gd` (keys, no ammo text, no aiming, fire stabs, 70 front, no stagger, blood, 1.65 m
   out of reach, one stab from behind kills); `test_bayonet.gd` (a stab stops a charge); `check_web_pack.gd`.
   Screenshots: `shots_melee.gd` now also slot 2.
+
+## MP1: the Maxim in 6 draw calls (23 Dec 2026)
+- The imported model is 27 visible parts = 27 draw calls. `MountedGun._simplify_model` (at start, everywhere the
+  gun is used) joins the parts that never move against each other – `JoinedMount` (3 materials) and `JoinedGun`
+  (under TurnPivot) – and draws the belt as two MultiMeshes, `BeltCartridges` (11) + `BeltCases` (7). The parts'
+  nodes stay, hidden: the belt animation still moves them, `_update_belt` copies them on `mixer_applied` (only
+  while firing).
+- The picture is the same (compared before / after: 3 views × 3 belt positions; only single pixels on the cartridges'
+  edges differ). Join with `_append_surface`, NOT `SurfaceTool.append_from`: some parts are stretched and it bends their
+  normals (the light on the gun changed).
+- Test: `tools/test_mp1.gd`.

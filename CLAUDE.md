@@ -223,6 +223,10 @@ you work on. Update this file and the right note at the end of every milestone.
   WU2 (owner: "unrealistic smog with a hard line in the first 5 s"): the warm-up blast's smoke column (FG2/WU1) was
   never cleared – `restart()` + `emitting = false` doesn't empty a CPUParticles3D; `ArtilleryBarrage.clear_particles`
   changes `amount` (n+1, n), which does. Also the Maxim's warm-up smoke. Campaign had it too since FG2.
+  MP1 (23 Dec; review `claude/review-mobile-performance-2026-12-23.md`, owner picked two items): the Maxim is drawn in
+  6 draw calls instead of 27, same picture (`MountedGun._simplify_model`: joined parts, belt as MultiMesh), and the
+  HUD changes a label's colour / text only when it really changes (HUD script −62 % in the cloud). Campaign too.
+  "Physics ~20 ms" above was a wrong reading (Godot's monitor = the slowest step of a second, see gotchas).
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
