@@ -288,7 +288,7 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 ## MP1: the Maxim in 6 draw calls (23 Dec 2026)
 - The imported model is 27 visible parts = 27 draw calls. `MountedGun._simplify_model` (at start, everywhere the
   gun is used) joins the parts that never move against each other – `JoinedMount` (3 materials) and `JoinedGun`
-  (under TurnPivot) – and draws the belt as two MultiMeshes, `BeltCartridges` (11) + `BeltCases` (7). The parts'
+  (under TurnPivot) – and draws the belt as two MultiMeshes, `BeltCartridges` (11) + `BeltEmpty` (7). The parts'
   nodes stay, hidden: the belt animation still moves them, `_update_belt` copies them on `mixer_applied` (only
   while firing).
 - The picture is the same (compared before / after: 3 views × 3 belt positions; only single pixels on the cartridges'
@@ -310,3 +310,7 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   gun's node in `levels/test_level.tscn` (the level keeps its own copy of the list and wins).
 - `PlatformCollision` now ends at the table's top (-0.13); same footprint, so no navmesh bake. Gun, sights, hands, seat
   and limits unchanged. Gun + mount = 5 draw calls (before W4: 8; before MP1: 29).
+- W4b (owner: "bullets are still in the belt when it has been fired"): a Maxim pulls the cartridges out, so the left
+  side of the belt is EMPTY – `BeltEmpty` draws `maxim_belt_empty.res` (the model's fired piece without its brass, made by
+  the same builder; `MountedGun.empty_belt_mesh`). On the right only the rounds that are left hang (`_show_belt_left`: the
+  last 11 run up into the gun, 0 = none; the new belt appears half-way through the reload).

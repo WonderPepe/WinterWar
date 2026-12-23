@@ -6,6 +6,7 @@ extends Node
 ## Writes two meshes (used by scenes/weapons/maxim_mg.tscn), one material for both = 2 draw calls:
 ##   maxim_mount.res   table, tripod, boxes, step (stands still; the gun's own space, 0 = the gun's place)
 ##   maxim_cradle.res  the cradle, the band round the water jacket, the elevating screw (turns with `Pivot`)
+##   maxim_belt_empty.res  W4b: one empty loop of the belt (the model's own fired piece without its brass case)
 ## The front wall's inner face is at z = -0.10 and the firing slit's sill at y = 0.238: everything that stands
 ## still must stay behind / below them. Sizes in metres.
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_save("maxim_mount", true)
 	_cradle()
 	_save("maxim_cradle", false)
+	_empty_belt()
 	get_tree().quit()
 
 
@@ -148,6 +150,39 @@ func _cradle() -> void:
 	for k in 4:
 		var d := Vector3(cos(k * PI / 2.0), 0, sin(k * PI / 2.0)) * 0.038
 		_rod(o + Vector3(0, 0.114, 0.342) + d, o + Vector3(0, 0.124, 0.342) + d, 0.007, 0.006, STEEL, 6)
+
+
+## W4b (owner: "bullets are still in the belt when it has been fired"): a Maxim pulls every cartridge out of
+## the belt, so on the left the belt comes out EMPTY. The model's fired piece has a brass case in its loop: only the
+## grey loop is kept (told apart by the texture's colour under each triangle). The gun gives it the material.
+func _empty_belt() -> void:
+	var model: Node = load("res://assets/models/weapons/maxim/model.gltf").instantiate()
+	var piece := model.find_child("pociskpusty_23", true, false).get_child(0) as MeshInstance3D
+	var src: Array = piece.mesh.surface_get_arrays(0)
+	var img: Image = ((piece.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture as Texture2D).get_image()
+	if img.is_compressed():
+		img.decompress()
+	var uvs: PackedVector2Array = src[Mesh.ARRAY_TEX_UV]
+	var index: PackedInt32Array = src[Mesh.ARRAY_INDEX]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var kept: int = 0
+	for t in range(0, index.size(), 3):
+		var uv: Vector2 = (uvs[index[t]] + uvs[index[t + 1]] + uvs[index[t + 2]]) / 3.0
+		var c: Color = img.get_pixelv(Vector2i(uv.posmod(1.0) * Vector2(img.get_size() - Vector2i.ONE)))
+		if c.r - c.b > 0.12:
+			continue # brass
+		kept += 1
+		for k in 3:
+			var i: int = index[t + k]
+			st.set_normal(src[Mesh.ARRAY_NORMAL][i])
+			st.set_uv(uvs[i])
+			st.add_vertex(src[Mesh.ARRAY_VERTEX][i])
+	st.index()
+	st.generate_tangents()
+	var err: int = ResourceSaver.save(st.commit(), OUT + "maxim_belt_empty.res", ResourceSaver.FLAG_COMPRESS)
+	print("maxim_belt_empty: %d of %d triangles kept, saved %s" % [kept, index.size() / 3, error_string(err)])
+	model.free()
 
 
 # ------------------------------------------------------------------ shapes

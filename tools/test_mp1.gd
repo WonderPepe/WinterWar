@@ -37,7 +37,7 @@ func run() -> void:
 		if not (node as Node3D).is_visible_in_tree():
 			continue
 		draws += (node as MeshInstance3D).mesh.get_surface_count() if node is MeshInstance3D else 1
-	check(draws == 3, "the Maxim's model is drawn in 3 pieces: gun, cartridges, cases (%d)" % draws)
+	check(draws == 3, "the Maxim's model is drawn in 3 pieces: gun, cartridges, empty belt (%d)" % draws)
 	for part_name in ["kolo_P_25", "kolo_P_001_29", "Belka_26", "potpurka_27", "podpurkapodkarabin_28", "Pojemnik_13", "pojemnikPokrywa_14"]:
 		check(not (model.find_child(part_name, true, false) as Node3D).is_visible_in_tree(), "W4: no carriage part in the bunker: " + part_name)
 	# --- W4: the tripod, table and shelf (one mesh) and the cradle that turns with the gun ---
@@ -51,8 +51,9 @@ func run() -> void:
 	var shape := gun.get_node("PlatformCollision") as CollisionShape3D
 	check(absf(shape.position.y + (shape.shape as BoxShape3D).size.y / 2.0 + 0.13) < 0.001, "the table's collision ends at its top")
 	var cartridges := gun._turn_pivot.get_node("BeltCartridges") as MultiMeshInstance3D
-	var cases := gun._turn_pivot.get_node("BeltCases") as MultiMeshInstance3D
-	check(cartridges.multimesh.instance_count == 11 and cases.multimesh.instance_count == 7, "11 cartridges and 7 empty cases on the belt")
+	var cases := gun._turn_pivot.get_node("BeltEmpty") as MultiMeshInstance3D
+	check(cartridges.multimesh.instance_count == 11 and cases.multimesh.instance_count == 7, "11 cartridges and 7 empty loops on the belt")
+	check(cases.multimesh.mesh == gun.empty_belt_mesh and gun.empty_belt_mesh.surface_get_array_index_len(0) / 3 == 144, "W4b: the belt comes out empty on the left (no brass in it)")
 	check(gun._turn_pivot.has_node("JoinedGun") and not gun._turn_pivot.has_node("JoinedMount"), "the gun turns, the mount stays")
 	var body := (gun._turn_pivot.get_node("JoinedGun") as MeshInstance3D).mesh as ArrayMesh
 	check(body.surface_get_array_index_len(0) / 3 == 2242 + 400, "nothing lost from the gun's body")
@@ -79,6 +80,20 @@ func run() -> void:
 	told[0] = 0
 	await frames(10)
 	check(told[0] == 0, "no belt work while the gun is silent (%d)" % told[0])
+
+	# --- W4b: the belt's end shows with the last rounds ---
+	for pair: Array in [[250, 11], [11, 11], [4, 4], [0, 0]]:
+		gun.ammo = pair[0]
+		await frames(2)
+		check(cartridges.multimesh.visible_instance_count == pair[1], "%d rounds left: %d on the belt" % pair)
+	var top: Node3D = (list[0] as Node3D).get_parent()
+	var bottom: Node3D = (list[10] as Node3D).get_parent()
+	check(top.position.y > bottom.position.y + 10.0, "the belt runs out from the box, the last round is at the gun")
+	gun.start_reload()
+	await get_tree().create_timer(gun.data.reload_time * 0.5 + 0.4).timeout
+	check(gun.is_reloading and cartridges.multimesh.visible_instance_count == 11, "a new belt hangs there half-way through the reload")
+	gun.is_reloading = false
+	gun.ammo = 250
 
 	# --- The HUD: no theme change on a label whose colour stays the same ---
 	var hud := game.get_node("HUD") as HUD

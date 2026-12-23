@@ -13,7 +13,8 @@ extends StaticBody3D
 ## re-pointed at the moved parts and played while firing.
 ## MP1: the imported model is 27 separate parts = 27 draw calls. At start the parts that never move
 ## against each other are joined (`_join_parts`), and the belt's cartridges / empty cases are drawn
-## as two MultiMeshes that copy the animated parts (`_update_belt`) – 6 draw calls, the same picture.
+## as two MultiMeshes that copy the animated parts (`_update_belt`).
+## W4b: the belt comes out EMPTY on the left, and its end shows on the right with the last rounds.
 ## Water cooling: every shot heats the water jacket (`heat`, synced). Long bursts make it
 ## steam, and at full heat the gun is OVERHEATED until it has cooled down to about half.
 ## Children used: Pivot/Muzzle, Pivot/SightEye (right mouse = look through the sights),
@@ -29,6 +30,7 @@ extends StaticBody3D
 ## Names of the imported model's parts that turn with the gun (everything else stays put).
 @export var turning_part_names: PackedStringArray = PackedStringArray()
 @export var hidden_part_names: PackedStringArray = PackedStringArray()
+@export var empty_belt_mesh: Mesh ## W4b: one empty loop of the belt – what comes out on the left (no case in it).
 @export var flash_duration: float = 0.05
 @export_range(0.0, 1.0) var sight_kick_share: float = 0.25 ## How much of the recoil push the aiming eye follows.
 ## AR2: the Maxim is fired with both thumbs on the trigger between the spade grips – how far
@@ -56,6 +58,7 @@ var _reload_started: float = -10.0
 var _turn_pivot: Node3D
 var _turn_offset: Transform3D # TurnPivot relative to Pivot (includes the model's scale)
 var _belt_anim: AnimationPlayer
+var _belt_left: MultiMesh # W4b: the belt's part that still has cartridges
 var _belt_groups: Array = [] # MP1: [MultiMesh, the animated parts it draws], full cartridges and empty cases
 var _steam: CPUParticles3D
 var _steam_mat: StandardMaterial3D
@@ -158,8 +161,13 @@ func _simplify_model(parts_parent: Node3D) -> void:
 			turning.append(mi)
 	_join_parts(fixed, parts_parent, "JoinedMount")
 	_join_parts(turning, _turn_pivot, "JoinedGun")
-	_draw_as_belt(full, "BeltCartridges")
-	_draw_as_belt(empty, "BeltCases")
+	# From the feed block down into the box, so the belt's end can be left out (`_show_belt_left`).
+	full.sort_custom(func(a: MeshInstance3D, b: MeshInstance3D) -> bool:
+		var pa: Vector3 = (a.get_parent() as Node3D).position
+		var pb: Vector3 = (b.get_parent() as Node3D).position
+		return pa.x - pa.y < pb.x - pb.y)
+	_belt_left = _draw_as_belt(full, "BeltCartridges")
+	_draw_as_belt(empty, "BeltEmpty", empty_belt_mesh)
 	if _belt_anim:
 		_belt_anim.mixer_applied.connect(_update_belt) # each time the animation has moved the parts
 	_update_belt()
@@ -216,20 +224,37 @@ func _append_surface(d: Dictionary, src: Array, xf: Transform3D) -> void:
 
 
 ## The belt's cartridges (or empty cases) all have the same mesh: one MultiMesh draws them all.
-func _draw_as_belt(list: Array[MeshInstance3D], node_name: String) -> void:
+## `mesh_instead`: draw this in their places (W4b: the empty loops).
+func _draw_as_belt(list: Array[MeshInstance3D], node_name: String, mesh_instead: Mesh = null) -> MultiMesh:
 	if list.is_empty():
-		return
+		return null
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = list[0].mesh
+	mm.mesh = mesh_instead if mesh_instead else list[0].mesh
 	mm.instance_count = list.size()
 	var out := MultiMeshInstance3D.new()
 	out.name = node_name
 	out.multimesh = mm
+	if mesh_instead:
+		out.material_override = list[0].get_active_material(0)
 	_turn_pivot.add_child(out)
 	for mi in list:
 		mi.visible = false
 	_belt_groups.append([mm, list])
+	return mm
+
+
+## W4b: only the rounds that are left hang on the right: the last ones run up into the gun, an empty gun has
+## none. A new belt appears half-way through the reload, while the hand works at the feed block.
+func _show_belt_left() -> void:
+	if _belt_left == null:
+		return
+	var rounds: int = ammo
+	if is_reloading and data and Time.get_ticks_msec() / 1000.0 - _reload_started > data.reload_time * 0.5:
+		rounds = _belt_left.instance_count
+	var shown: int = clampi(rounds, 0, _belt_left.instance_count)
+	if _belt_left.visible_instance_count != shown:
+		_belt_left.visible_instance_count = shown
 
 
 ## The drawn belt follows the animated parts.
@@ -375,6 +400,7 @@ func _process(delta: float) -> void:
 	pivot.position = _pivot_rest + pivot.basis.z * _kick # recoil pushes the gun back
 	if _turn_pivot:
 		_turn_pivot.global_transform = pivot.global_transform * _turn_offset
+	_show_belt_left()
 	_update_steam()
 	var flashing: bool = Time.get_ticks_msec() / 1000.0 < _flash_until
 	flash.visible = flashing

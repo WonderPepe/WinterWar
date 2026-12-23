@@ -6,6 +6,7 @@
 [ext_resource type="Material" path="res://resources/materials/muzzle_flash.tres" id="4_pvbpq"]
 [ext_resource type="ArrayMesh" path="res://assets/models/weapons/maxim_mount/maxim_mount.res" id="7_mount"]
 [ext_resource type="ArrayMesh" path="res://assets/models/weapons/maxim_mount/maxim_cradle.res" id="8_cradle"]
+[ext_resource type="ArrayMesh" path="res://assets/models/weapons/maxim_mount/maxim_belt_empty.res" id="9_belt"]
 [ext_resource type="AudioStream" path="res://assets/audio/steam_hiss.wav" id="6_ldrfo"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_s6dld"]
@@ -51,6 +52,7 @@ elevation_min_deg = -7.0
 elevation_max_deg = 4.0
 turning_part_names = PackedStringArray("karabin_001_3", "Zapatka_4", "Cube_0", "pocisk_5", "pocisk_001_7", "pocisk_002_8", "pocisk_003_9", "pocisk_004_6", "pocisk_005_11", "pocisk_006_10", "pocisk_007_12", "pocisk_008_15", "pocisk_009_16", "pocisk_010_24", "pociskpusty_23", "pociskpusty_001_22", "pociskpusty_002_17", "pociskpusty_003_18", "pociskpusty_004_19", "pociskpusty_005_20", "pociskpusty_006_21")
 hidden_part_names = PackedStringArray("Cube_0", "Pojemnik_13", "pojemnikPokrywa_14", "kolo_P_25", "Belka_26", "potpurka_27", "podpurkapodkarabin_28", "kolo_P_001_29")
+empty_belt_mesh = ExtResource("9_belt")
 thumb_press_right_deg = Vector3(-10, 0, -25)
 thumb_press_left_deg = Vector3(-10, 0, 25)
 metadata/surface = "wood"
