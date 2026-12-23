@@ -75,7 +75,7 @@ func run() -> void:
 					on_spine = on_spine or bones[i * 4 + j] == B.SPINE
 					on_head = on_head or bones[i * 4 + j] == B.HEAD
 			neck_blend = neck_blend or (on_spine and on_head)
-		check(face_front > 30, "kind %d: the face is mapped onto the face texture (%d corners)" % [k, face_front])
+		check(face_front > 20, "kind %d: the face is mapped onto the face texture (%d corners)" % [k, face_front])
 		check(face_back_ok, "kind %d: nothing painted on the back of the head" % k)
 		check(on_bone.has(B.HAND_L) and on_bone.has(B.HAND_R) and on_bone.has(B.FOOT_L) and on_bone.has(B.FOOT_R),
 				"kind %d: hands and feet move with their own bones" % k)
@@ -136,8 +136,7 @@ func run() -> void:
 
 	# --- A body is still baked (V10c) with the new bones ---
 	var src: Array = SoldierMesh.get_mesh(0).surface_get_arrays(0)
-	var vcount: int = (src[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if src[Mesh.ARRAY_INDEX] != null \
-			else (src[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var vcount: int = (src[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() # (MP2b: alike corners stored once)
 	vis.become_body(170.0, false) # (the BodyKeeper does this first)
 	vis.bake_body()
 	check(vis.baked.size() == Mesh.ARRAY_MAX and (vis.baked[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == vcount,
@@ -164,12 +163,18 @@ func _toe_dir(vis: SoldierVisual, bone: int) -> Vector3:
 
 ## Lowest point of the boot soles as he is posed now (world height).
 func _lowest_boot(vis: SoldierVisual) -> float:
-	var posed: ArrayMesh = vis._pose_on_cpu()
-	var verts: PackedVector3Array = posed.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var bones: PackedInt32Array = vis._mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_BONES]
+	var src: Array = SoldierVisual.source_arrays(vis._mesh.mesh)
+	var verts: PackedVector3Array = src[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = src[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = src[Mesh.ARRAY_WEIGHTS]
+	var sk: Skeleton3D = vis._skeleton
 	var xf: Transform3D = vis._mesh.global_transform
 	var low := INF
 	for i in verts.size():
 		if bones[i * 4] == B.FOOT_L or bones[i * 4] == B.FOOT_R:
-			low = minf(low, (xf * verts[i]).y)
+			var v := Vector3.ZERO
+			for k in 4:
+				var b: int = bones[i * 4 + k]
+				v += (sk.get_bone_global_pose(b) * sk.get_bone_global_rest(b).affine_inverse() * verts[i]) * weights[i * 4 + k]
+			low = minf(low, (xf * v).y)
 	return low

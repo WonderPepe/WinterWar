@@ -231,6 +231,10 @@ you work on. Update this file and the right note at the end of every milestone.
   boxes + water can on the shelf), no wheels; cradle turns with the gun; built by `tools/build_maxim_mount.gd`, 5 draw
   calls for gun + mount. Campaign too. W4b / W4c: the belt really runs (`gun_belt.gd`): one step per round, empty on the
   left, growing into a pile on the table; a reload clears it away and brings a new one. Details `notes/weapons.md` W4.
+  MP2b (23 Dec, owner's dip lists; plan `claude/plan-mp2b-smoother-battle.md`): the fallen are put away one small job per
+  frame, a group of Soviets comes out one man per frame, officer / machine gunner / the mobile battle's sounds are
+  prepared while loading, soldiers' alike corners stored once (a third of the corners, same picture). Details
+  `notes/soldiers-effects-sound.md` "MP2b".
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc

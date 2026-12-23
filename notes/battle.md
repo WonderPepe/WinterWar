@@ -430,3 +430,7 @@ Plan + all owner decisions: project doc `claude/plan-mobile-bunker-battle.md` (s
 - FG2 (owner, 22 Dec): the campaign's `ShaderWarmup` draws one blast too (flash, its light, clouds, scorch). Cloud
   measurement (Low, trench and on the Maxim): the campaign's first blast did NOT freeze before (~165–195 ms frames
   either way, same as later blasts) – the warm-up is a cheap safety net for other drivers / spots, not a measured fix.
+
+### MP2b – the group comes out one by one (23 Dec 2026)
+- `WaveSpawner._send_out` decides the group (counted in `alive_count` at once), `_bring_out_next` makes one man per frame; a
+  DP-27 gunner and his helper are linked when both are out (`_link_mg_team`). Campaign too.

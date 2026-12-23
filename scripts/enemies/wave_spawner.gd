@@ -72,6 +72,8 @@ var _phase: Phase = Phase.WAITING
 var _timer: float = 0.0
 var _left_to_spawn: int = 0
 var _queue: Array = [] # groups still to come out of the forest: each an Array of "R"/"O"/"MG"
+var _coming: Array[Dictionary] = [] # MP2b: men of the last group(s), one comes out per frame (already counted in alive_count)
+var _last_gunner: Enemy # MP2b: the DP-27 gunner whose helper comes next
 var _mg_count: int = 0
 var _spawned_total: int = 0
 var _rng := RandomNumberGenerator.new()
@@ -106,6 +108,7 @@ func _process(delta: float) -> void:
 	if _phase != Phase.WAITING:
 		_wave_clock += delta
 		_send_tanks()
+	_bring_out_next()
 	match _phase:
 		Phase.WAITING:
 			if _timer <= 0.0:
@@ -303,7 +306,7 @@ func _launch_wave(w: WaveData) -> void:
 ## the forest), the DP-27 teams get up and go for the trench like riflemen (owner) – nobody has
 ## to hunt for a gun team lying far out in the snow. Returns how many teams were sent.
 func release_mg_teams_if_alone() -> int:
-	if _left_to_spawn > 0:
+	if _left_to_spawn > 0 or not _coming.is_empty():
 		return 0
 	var gunners: Array[Enemy] = []
 	for node in get_tree().get_nodes_in_group("enemies"):
@@ -402,11 +405,11 @@ func _spawn_group() -> bool:
 		match kind:
 			"R":
 				var target: Node3D = targets[_spawned_total % targets.size()]
-				_spawn_enemy(spawn.global_position, target.global_position)
+				_send_out(spawn.global_position, target.global_position)
 			"O":
 				# Between his men's attack points, a few metres behind them.
 				var target: Node3D = targets[_spawned_total % targets.size()]
-				_spawn_enemy(spawn.global_position, target.global_position + Vector3(0, 0, -4), officer_scene)
+				_send_out(spawn.global_position, target.global_position + Vector3(0, 0, -4), officer_scene)
 			"MG":
 				_spawn_mg_team(spawn.global_position, targets)
 	_left_to_spawn -= size
@@ -418,35 +421,64 @@ func _spawn_mg_team(near: Vector3, targets: Array) -> void:
 	var target: Node3D = targets[(_mg_count * 3 + 1) % targets.size()]
 	_mg_count += 1
 	var gun_goal: Vector3 = target.global_position + Vector3(0, 0, -_rng.randf_range(mg_position_back_min_m, mg_position_back_max_m))
-	var gunner: Enemy = _spawn_enemy(near, gun_goal, mg_gunner_scene)
-	var helper: Enemy = _spawn_enemy(near + Vector3(1.5, 0, -1.0), gun_goal + Vector3(1.3, 0, 0.5))
-	if gunner and helper:
-		gunner.mg_assistant = helper
-		helper.mg_gunner = gunner
-		var home: Vector3 = target.global_position
-		var terrain := get_tree().get_first_node_in_group("terrain") as TerrainGenerator
-		if terrain:
-			home.y = terrain.get_height(home.x, home.z)
-		helper.home_point = home
-		gunner.home_point = home + Vector3(-1.5, 0.0, 0.0) # where he goes if the team is sent forward
+	_send_out(near, gun_goal, mg_gunner_scene, {"gunner": true})
+	_send_out(near + Vector3(1.5, 0, -1.0), gun_goal + Vector3(1.3, 0, 0.5), null, {"helper": true, "home": target.global_position})
 
 
-func _spawn_enemy(near: Vector3, goal: Vector3, scene: PackedScene = null) -> Enemy:
+## The gunner and his helper belong together (once both are out).
+func _link_mg_team(gunner: Enemy, helper: Enemy, home: Vector3) -> void:
+	if not is_instance_valid(gunner) or gunner.state == Enemy.State.DEAD:
+		return
+	gunner.mg_assistant = helper
+	helper.mg_gunner = gunner
+	var terrain := get_tree().get_first_node_in_group("terrain") as TerrainGenerator
+	if terrain:
+		home.y = terrain.get_height(home.x, home.z)
+	helper.home_point = home
+	gunner.home_point = home + Vector3(-1.5, 0.0, 0.0) # where he goes if the team is sent forward
+
+
+## MP2b: a man of the group that has just been decided. He counts as alive from now on (the limit, the HUD and
+## the end of the battle see the whole group at once), but he comes out in his own frame: making 4–5
+## soldiers in one frame made the picture jerk on a phone.
+func _send_out(near: Vector3, goal: Vector3, scene: PackedScene = null, team: Dictionary = {}) -> void:
+	alive_count += 1
+	_spawned_total += 1
+	_coming.append({"near": near, "goal": goal, "scene": scene, "team": team, "number": _spawned_total})
+
+
+func _bring_out_next() -> void:
+	if _coming.is_empty():
+		return
+	var man: Dictionary = _coming.pop_front()
+	var enemy: Enemy = _spawn_enemy(man.near, man.goal, man.scene, man.number)
+	var team: Dictionary = man.team
+	if team.has("gunner"):
+		_last_gunner = enemy
+	elif team.has("helper"):
+		_link_mg_team(_last_gunner, enemy, team.home)
+		_last_gunner = null
+
+
+## `number` > 0: a man of a group, counted already (`_send_out`).
+func _spawn_enemy(near: Vector3, goal: Vector3, scene: PackedScene = null, number: int = 0) -> Enemy:
 	var terrain := get_tree().get_first_node_in_group("terrain") as TerrainGenerator
 	var pos: Vector3 = near + Vector3(_rng.randf_range(-spawn_spread_m, spawn_spread_m), 0.0, _rng.randf_range(-spawn_spread_m, spawn_spread_m))
 	goal += Vector3(_rng.randf_range(-3.0, 3.0), 0.0, _rng.randf_range(-2.0, 2.0)) # don't all stand on one spot
 	if terrain:
 		pos.y = terrain.get_height(pos.x, pos.z) + 0.1
 		goal.y = terrain.get_height(goal.x, goal.z)
-	_spawned_total += 1
+	if number <= 0:
+		_spawned_total += 1
+		number = _spawned_total
+		alive_count += 1
 	var enemy: Enemy = (scene if scene else enemy_scene).instantiate()
-	enemy.name = "Enemy_%d" % _spawned_total
+	enemy.name = "Enemy_%d" % number
 	enemy.position = pos
 	enemy.rotation.y = PI # face north, towards the trench
 	enemy.attack_point = goal
 	enemy.died.connect(_on_enemy_died)
 	enemies_root.add_child(enemy, true)
-	alive_count += 1
 	return enemy
 
 

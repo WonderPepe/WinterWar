@@ -281,6 +281,8 @@ func run() -> void:
 		var aim: Node3D = points[(spawner._mg_count * 3 + 1) % points.size()]
 		var count0: int = spawner.alive_count
 		spawner._spawn_mg_team(ground(0, -100), points)
+		while not spawner._coming.is_empty():
+			spawner._bring_out_next() # (MP2b: one man per frame)
 		var g: Enemy = spawner.enemies_root.get_child(spawner.enemies_root.get_child_count() - 2) as Enemy # gunner, then helper
 		var back: float = aim.global_position.z - g.attack_point.z # (± 2 m random spread per soldier)
 		near_ok = near_ok and g.data.kind == EnemyData.Kind.MG_GUNNER and back >= 3.0 and back <= 12.0

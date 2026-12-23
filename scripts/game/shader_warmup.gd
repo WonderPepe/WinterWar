@@ -8,6 +8,9 @@ extends CanvasLayer
 ## once in front of the camera. When the real fight starts, everything is ready.
 
 @export var frames: int = 10 ## How many frames to keep the effects on screen (at least).
+const SOLDIERS: PackedStringArray = ["res://scenes/enemies/soviet_rifleman.tscn", "res://scenes/enemies/soviet_officer.tscn",
+		"res://scenes/enemies/soviet_mg_gunner.tscn"]
+static var _kept_sounds: Array[AudioStream] = [] ## MP2b: kept, or they would have to be unpacked again.
 const MAX_FRAMES: int = 120 ## WU1: …and at most, however slow the device is.
 
 ## 0..1 while warming up (shown by the LoadingScreen's progress bar).
@@ -61,16 +64,21 @@ func _warm_up() -> void:
 	for vm in weapons._view_models:
 		vm.visible = true
 		vm._flash_until = Time.get_ticks_msec() / 1000.0 + 10.0
-	# A soldier model (just its meshes, without the AI).
-	var enemy_scene: PackedScene = load("res://scenes/enemies/soviet_rifleman.tscn")
-	var enemy: Node = enemy_scene.instantiate()
-	var visual: Node3D = enemy.get_node("Visual")
-	enemy.remove_child(visual)
-	enemy.free()
-	player.get_parent().add_child(visual)
-	visual.global_position = cam.global_position - cam.global_basis.z * 4.0 - Vector3.UP * 1.2
-	_temp.append(visual)
-	_places[visual] = Vector3(0.0, -1.2, 4.0)
+	# The soldier models (just the meshes, without the AI). MP2b: the officer and the machine gunner too – their
+	# shapes are built when the first one is made, and that froze the start of wave 2 / wave 3 on a phone.
+	for i in SOLDIERS.size():
+		var enemy: Enemy = (load(SOLDIERS[i]) as PackedScene).instantiate()
+		var visual := enemy.get_node("Visual") as SoldierVisual
+		visual.kind = enemy.data.kind
+		enemy.remove_child(visual)
+		enemy.free()
+		player.get_parent().add_child(visual)
+		var place := Vector3((i - 1) * 1.1, -1.2, 4.0)
+		visual.global_position = cam.global_position - cam.global_basis.z * place.z + cam.global_basis.x * place.x + Vector3.UP * place.y
+		_temp.append(visual)
+		_places[visual] = place
+		SoldierVisual.source_arrays(SoldierMesh.get_mesh(visual.kind)) # MP2b: for freezing the fallen
+	BodyKeeper.prepare()
 	# The Maxim's own model (its materials are only seen once you enter the bunker).
 	var maxim_model: Node3D = load("res://assets/models/weapons/maxim/model.gltf").instantiate()
 	player.get_parent().add_child(maxim_model)
@@ -97,6 +105,19 @@ func _warm_up() -> void:
 	grenade.global_position = cam.global_position - cam.global_basis.z * 1.5 - cam.global_basis.x * 0.3
 	_temp.append(grenade)
 	_places[grenade] = Vector3(-0.3, 0.0, 1.5)
+
+	# MP2b: the mobile battle's sounds, a few seconds of sound per frame (see battle_sounds).
+	if MobileBattle.active:
+		var unpacked: float = 0.0
+		for stream in battle_sounds(get_tree()):
+			if not _kept_sounds.has(stream):
+				_kept_sounds.append(stream)
+			if OS.has_feature("web") and stream.can_be_sampled() and not AudioServer.is_stream_registered_as_sample(stream):
+				AudioServer.register_stream_as_sample(stream)
+				unpacked += stream.get_length()
+				if unpacked >= 5.0:
+					unpacked = 0.0
+					await get_tree().process_frame
 
 	# MB4d / FG2 (owner): a shell / bomb / grenade blast (flash, its light, earth/snow/smoke clouds, scorch) –
 	# the first real one froze the picture (cloud: 1.4 s) while the browser prepared it.
@@ -190,6 +211,39 @@ func _show_short_effects(effects: ImpactEffects, cam: Camera3D, front: Vector3, 
 	for g in guns:
 		g._smoke.emitting = true
 		g._smoke.global_position = front
+
+
+## MP2b: every sound the mobile battle can play. In a browser Godot unpacks a WHOLE recording the first time it
+## is played, in one frame (the barrage is 28 s long, the plane 39 s): the picture stopped at the artillery's
+## warning and first shots. Behind the loading screen nobody sees it. Not for the campaign yet: unpacked
+## sound takes ~0.4 MB of memory per second.
+static func battle_sounds(tree: SceneTree) -> Array[AudioStream]:
+	var out: Array[AudioStream] = []
+	var add := func(stream: AudioStream) -> void:
+		if stream and not out.has(stream):
+			out.append(stream)
+	var arty := tree.get_first_node_in_group("artillery") as ArtilleryBarrage
+	if arty:
+		add.call(arty.warning_sound)
+		add.call(arty.sound)
+		add.call(arty.close_sound)
+	for node in tree.get_nodes_in_group("mounted_guns"):
+		var gun := node as MountedGun
+		if gun and gun.data:
+			add.call(gun.data.fire_sound)
+			add.call(gun.data.get_reload_sound())
+			add.call(gun.steam_audio.stream)
+	for path in ["mosin_shot", "officer_whistle_placeholder", "bullet_crack_1", "bullet_crack_2", "empty_click",
+			"artillery_far_1", "artillery_far_2", "mg_far_1", "mg_far_2", "background/plane_flyover_viima"]:
+		for ending in [".wav", ".ogg"]:
+			if ResourceLoader.exists("res://assets/audio/" + path + ending):
+				add.call(load("res://assets/audio/" + path + ending))
+	for prefix in ["dp27", "officer_whistle", "grenade_boom", "raid_boom", "grenade_land", "ricochet", "mg_cover", "hurt", "death"]:
+		for stream in RecordedSounds.get_sounds(prefix):
+			add.call(stream)
+	for stream in FootstepSounds.get_sounds("snow"):
+		add.call(stream)
+	return out
 
 
 func _local_player() -> Player:

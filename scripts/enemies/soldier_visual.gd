@@ -110,6 +110,12 @@ var _hand_grenade: Node3D # GR1: the F-1 in his right hand during the wind-up (m
 var _rng := RandomNumberGenerator.new()
 var _tint: Color = Color(1, 1, 1) # his coat tint
 var _snow_cover: float = 0.0 # V10b/V10c: snow on the body
+static var _sources: Dictionary = {} # MP2b: ArrayMesh -> its arrays (see source_arrays)
+var _bake_bones: Array[Transform3D] = [] # MP2b: freezing the pose, step by step (bake_step)
+var _bake_verts: PackedVector3Array
+var _bake_normals: PackedVector3Array
+var _bake_colors: PackedColorArray
+var _bake_at: int = 0
 var _pose_wait: int = 0 # V10c: frames left before the next pose (far away)
 var _pose_delta: float = 0.0 # V10c: time gathered since the last pose
 
@@ -319,36 +325,84 @@ func get_material() -> ShaderMaterial:
 	return (_mesh.material_override as ShaderMaterial) if _mesh else null
 
 
-## V10c: freezes the body as it lies now into a plain shape and frees the skeleton (and the
-## rifle marker, a grenade in the hand…). Fills `baked` with the shape's arrays in this node's
-## space: positions, normals, colours (coat tint already in them) and UV – no bones, no indices
-## (every triangle has its own 3 corners, so bodies can be glued together without renumbering).
-## Called by the BodyKeeper; after this the node draws nothing itself.
+## V10c: freezes the pose he lies in into a plain shape (`baked`), all at once (the tests; the BodyKeeper
+## does it in small steps: `bake_step`).
 func bake_body() -> void:
+	while not bake_step(INF):
+		pass
+	drop_picture()
+
+
+## MP2b: works on freezing the pose for at most `budget_ms`, then goes on at the next call. True = done, the
+## shape is in `baked`. Every corner of the soldier's shape is moved by the bones it hangs on. (Godot's own
+## `bake_mesh_from_current_skeleton_pose` reads the shape back from the graphics card, twice per body: on a
+## phone the processor then waits for the whole picture – a jerk at every fallen soldier.)
+func bake_step(budget_ms: float) -> bool:
 	if not baked.is_empty() or _mesh == null:
-		return
-	# Godot freezes the pose itself (fast). Without a real renderer (the tests run "headless") it
-	# can't, so then the script does the same: `_pose_on_cpu`.
-	var posed: ArrayMesh = _mesh.bake_mesh_from_current_skeleton_pose() if RenderingServer.get_video_adapter_name() != "" else null
-	if posed == null:
-		posed = _pose_on_cpu()
-	var st := SurfaceTool.new()
-	st.create_from(posed, 0)
-	st.deindex()
-	var src: Array = st.commit_to_arrays()
+		return true
+	var src: Array = source_arrays(_mesh.mesh as ArrayMesh)
+	var verts: PackedVector3Array = src[Mesh.ARRAY_VERTEX]
+	if _bake_bones.is_empty():
+		for b in _skeleton.get_bone_count():
+			_bake_bones.append(_skeleton.get_bone_global_pose(b) * _skeleton.get_bone_global_rest(b).affine_inverse())
+		_bake_verts = PackedVector3Array()
+		_bake_verts.resize(verts.size())
+		_bake_normals = _bake_verts.duplicate()
+		_bake_colors = (src[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
+		_bake_at = 0
+	var normals: PackedVector3Array = src[Mesh.ARRAY_NORMAL]
+	var bones: PackedInt32Array = src[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = src[Mesh.ARRAY_WEIGHTS]
+	var per: int = bones.size() / maxi(verts.size(), 1) # 4 bones per corner
+	var tinted: bool = _tint != Color(1, 1, 1)
+	var started: int = Time.get_ticks_usec()
+	var total: int = verts.size()
+	while _bake_at < total:
+		var until: int = mini(_bake_at + 64, total)
+		for i in range(_bake_at, until):
+			var at: int = i * per
+			var w: float = weights[at]
+			var t: Transform3D = _bake_bones[bones[at]]
+			if w > 0.999: # hangs on one bone only (most corners)
+				_bake_verts[i] = t * verts[i]
+				_bake_normals[i] = t.basis * normals[i]
+			else:
+				var v := Vector3.ZERO
+				var n := Vector3.ZERO
+				for k in per:
+					w = weights[at + k]
+					if w > 0.0:
+						t = _bake_bones[bones[at + k]]
+						v += (t * verts[i]) * w
+						n += (t.basis * normals[i]) * w
+				_bake_verts[i] = v
+				_bake_normals[i] = n.normalized()
+			if tinted:
+				var c: Color = _bake_colors[i]
+				if c.a > 0.75: # greatcoat (see soldier.gdshader)
+					_bake_colors[i] = Color(c.r * _tint.r, c.g * _tint.g, c.b * _tint.b, c.a)
+		_bake_at = until
+		if _bake_at < total and (Time.get_ticks_usec() - started) / 1000.0 >= budget_ms:
+			return false
 	var xf: Transform3D = global_transform.affine_inverse() * _mesh.global_transform
 	var nxf := Transform3D(xf.basis.inverse().transposed(), Vector3.ZERO)
-	var colors: PackedColorArray = src[Mesh.ARRAY_COLOR]
-	if _tint != Color(1, 1, 1):
-		for i in colors.size():
-			var c: Color = colors[i]
-			if c.a > 0.75: # greatcoat (see soldier.gdshader)
-				colors[i] = Color(c.r * _tint.r, c.g * _tint.g, c.b * _tint.b, c.a)
 	baked.resize(Mesh.ARRAY_MAX)
-	baked[Mesh.ARRAY_VERTEX] = xf * (src[Mesh.ARRAY_VERTEX] as PackedVector3Array)
-	baked[Mesh.ARRAY_NORMAL] = nxf * (src[Mesh.ARRAY_NORMAL] as PackedVector3Array)
-	baked[Mesh.ARRAY_COLOR] = colors
+	baked[Mesh.ARRAY_VERTEX] = xf * _bake_verts
+	baked[Mesh.ARRAY_NORMAL] = nxf * _bake_normals
+	baked[Mesh.ARRAY_COLOR] = _bake_colors
 	baked[Mesh.ARRAY_TEX_UV] = src[Mesh.ARRAY_TEX_UV]
+	baked[Mesh.ARRAY_INDEX] = src[Mesh.ARRAY_INDEX]
+	_bake_bones.clear()
+	_bake_verts = PackedVector3Array()
+	_bake_normals = PackedVector3Array()
+	_bake_colors = PackedColorArray()
+	return true
+
+
+## MP2b: the soldier's own picture (skeleton, mesh) goes – once his batch draws him.
+func drop_picture() -> void:
+	if _mesh == null:
+		return
 	for c in get_children():
 		c.queue_free()
 	_skeleton = null
@@ -357,40 +411,12 @@ func bake_body() -> void:
 	muzzle = null
 
 
-## V10c: the soldier mesh as it is posed now, worked out in the script: every corner is moved
-## by the bones it hangs on (up to 4, weighted) from where it is in the rest pose. Same result
-## as `bake_mesh_from_current_skeleton_pose`, just slower (once per body, a few ms).
-func _pose_on_cpu() -> ArrayMesh:
-	var src: Array = _mesh.mesh.surface_get_arrays(0)
-	var bone_xf: Array[Transform3D] = []
-	for b in _skeleton.get_bone_count():
-		bone_xf.append(_skeleton.get_bone_global_pose(b) * _skeleton.get_bone_global_rest(b).affine_inverse())
-	var verts: PackedVector3Array = src[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = src[Mesh.ARRAY_NORMAL]
-	var bones: PackedInt32Array = src[Mesh.ARRAY_BONES]
-	var weights: PackedFloat32Array = src[Mesh.ARRAY_WEIGHTS]
-	var per: int = bones.size() / maxi(verts.size(), 1) # 4 bones per corner
-	for i in verts.size():
-		var p := Vector3.ZERO
-		var n := Vector3.ZERO
-		for k in per:
-			var w: float = weights[i * per + k]
-			if w > 0.0:
-				var t: Transform3D = bone_xf[bones[i * per + k]]
-				p += (t * verts[i]) * w
-				n += (t.basis * normals[i]) * w
-		verts[i] = p
-		normals[i] = n.normalized()
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = src[Mesh.ARRAY_COLOR]
-	arrays[Mesh.ARRAY_TEX_UV] = src[Mesh.ARRAY_TEX_UV]
-	arrays[Mesh.ARRAY_INDEX] = src[Mesh.ARRAY_INDEX]
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+## MP2b: a soldier shape's numbers, read from the graphics card once per kind (behind the loading screen:
+## ShaderWarmup) and kept.
+static func source_arrays(mesh: ArrayMesh) -> Array:
+	if not _sources.has(mesh):
+		_sources[mesh] = mesh.surface_get_arrays(0)
+	return _sources[mesh]
 
 
 func _is_near_camera() -> bool:

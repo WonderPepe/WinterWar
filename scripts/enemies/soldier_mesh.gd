@@ -225,6 +225,7 @@ static func _build(kind: int = 0) -> ArrayMesh:
 	else:
 		_build_mosin(r)
 
+	_st.index() # MP2b: corners that are exactly alike are stored once (4 600 -> 1 400 for a soldier) – same picture, a third of the work
 	var mesh := _st.commit()
 	_st = null
 	return mesh
@@ -652,6 +653,7 @@ static func begin_build() -> void:
 
 
 static func finish_build() -> ArrayMesh:
+	_st.index() # MP2b: corners that are exactly alike are stored once (4 600 -> 1 400 for a soldier) – same picture, a third of the work
 	var mesh := _st.commit()
 	_st = null
 	_color_fn = Callable()

@@ -1,6 +1,6 @@
 """MB0 lab: finish the "Web Lab" export for the separate WinterWar-lab repository (never the production docs/).
 
-    python3 lab/finish_lab_build.py export/lab <WinterWar-lab folder>
+    python3 lab/finish_lab_build.py export/lab <WinterWar-lab folder> "<build name, e.g. MP2b>"
 
 - GODOT_CONFIG gets "persistentPaths": [] - the lab never reads or writes the browser storage (IndexedDB) it would
   otherwise share with the real game (same site, wonderpepe.github.io), so it can't touch a saved run or settings.
@@ -9,9 +9,10 @@
   of the page's flow (position: fixed) – on iPhone Safari a canvas left at its upright size made the page itself
   that big, so the browser's window size never turned sideways and Godot (which sizes the canvas from it every
   frame) kept the upright picture. After a turn the size is read again a few times (iOS reports it late).
+- MP2b: window.LAB_BUILD = the build's name (3rd argument) + date + pck size: the dip list shows which build was played.
 - copies the build + an empty .nojekyll into the lab repository folder.
 """
-import os, shutil, sys
+import json, os, shutil, sys, time
 
 src, dst = sys.argv[1], sys.argv[2]
 html = open(os.path.join(src, "index.html"), encoding="utf-8").read()
@@ -23,6 +24,10 @@ IPHONE = ("<style>html, body { width: 100%; height: 100%; } #canvas { position: 
           "<script>window.addEventListener('orientationchange', function () { [150, 400, 900, 1600].forEach("
           "function (ms) { setTimeout(function () { window.scrollTo(0, 0); window.dispatchEvent(new Event('resize')); }, ms); }); });</script>")
 assert "</head>" in html
+name = sys.argv[3] if len(sys.argv) > 3 else "no name"
+stamp = time.strftime("%d %b %Y %H:%M", time.gmtime()) + " UTC"
+build = "%s, %s, %d bytes" % (name, stamp, os.path.getsize(os.path.join(src, "index.pck")))
+html = html.replace("</head>", "<script>window.LAB_BUILD = %s;</script></head>" % json.dumps(build).replace("<", ""), 1)
 html = html.replace("</head>", IPHONE + "\n\t</head>", 1)
 os.makedirs(dst, exist_ok=True)
 for name in os.listdir(src):

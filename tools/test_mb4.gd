@@ -108,7 +108,7 @@ func run() -> void:
 	add_child(dips)
 	await frames(10)
 	var text: String = dips.results_text()
-	check(text.begins_with("MB4 dip-finder") and text.contains("Seconds below 20 fps"), "dip-finder makes its list")
+	check(text.begins_with("Build:") and text.contains("MB4 dip-finder") and text.contains("Seconds below 20 fps"), "dip-finder makes its list")
 	director()._on_wave_cleared(5)
 	await get_tree().create_timer(4.0).timeout
 	check(game.get_node_or_null("HUD/EndScreen/LabDips") != null, "the list + Copy on the end screen")

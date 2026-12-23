@@ -33,6 +33,10 @@ var _shots: int = -1
 var _overheated: bool = false
 var _got_past: int = -1
 var _loading: bool = true
+var _body_job: String = "" # MP2b
+var _body_text: String = ""
+var _kinds: Dictionary = {} # MP2b: kinds of soldiers seen (first officer, first machine gunner)
+var _flyover: bool = false
 var _director_id: int = 0 ## MB4e: a new battle (Play again, MB2 again) starts a fresh list
 
 
@@ -107,6 +111,10 @@ func _reset() -> void:
 	_overheated = false
 	_got_past = -1
 	_loading = true
+	_body_job = ""
+	_body_text = ""
+	_kinds.clear()
+	_flyover = false
 
 
 func _note(text: String) -> void:
@@ -136,6 +144,19 @@ func _watch() -> void:
 		if _batches >= 0 and b != _batches:
 			_note("body batches %d -> %d (baked)" % [_batches, b])
 		_batches = b
+		if keeper.last_job != "" and keeper.last_job != _body_job:
+			_note("body work: %s" % keeper.last_job)
+		_body_job = keeper.last_job
+		_body_text = "Body work, longest: pose %.1f ms, glue %.1f ms, sink %.1f ms" % [keeper.worst_pose_ms, keeper.worst_glue_ms, keeper.worst_sink_ms]
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var e := node as Enemy
+		if e and e.data and not _kinds.has(e.data.kind):
+			_kinds[e.data.kind] = true
+			_note("first " + ["rifleman", "officer", "machine gunner"][clampi(e.data.kind, 0, 2)])
+	var plane: bool = get_tree().current_scene != null and get_tree().current_scene.get_node_or_null("BackgroundSounds/Flyover0") != null
+	if plane and not _flyover:
+		_note("the plane's sound starts")
+	_flyover = plane
 	var art := get_tree().get_first_node_in_group("artillery") as ArtilleryBarrage
 	if art:
 		if int(art.phase) != _art_phase:
@@ -173,6 +194,8 @@ func _watch() -> void:
 
 func results_text() -> String:
 	var lines := PackedStringArray()
+	var build: Variant = JavaScriptBridge.eval("window.LAB_BUILD || ''", true) if OS.has_feature("web") else ""
+	lines.append("Build: %s" % (str(build) if build else "not named"))
 	var avg: float = _frames / maxf(_frame_time, 0.001)
 	lines.append("MB4 dip-finder – %d frames, average %.1f fps, lowest second %.1f fps, %d slow frames (> %d ms)" % [
 		_frames, avg, _lowest_second if _lowest_second < 999.0 else 0.0, _dips.size(), int(SLOW_MS)])
@@ -181,6 +204,8 @@ func results_text() -> String:
 		if f < 20.0:
 			below20 += 1
 	lines.append("Seconds below 20 fps: %d of %d" % [below20, _seconds.size()])
+	if _body_text != "":
+		lines.append(_body_text)
 	# what shows up most often around a slow frame
 	var counts := {}
 	for d: Dictionary in _dips:

@@ -257,3 +257,18 @@ landing puffs reuse the bullet-hit snow spray.
   knocked off aim, left hand lets go, soft knees; aimed like BODY), `reel_blow_time` 0.8 s,
   `reel_blow_step_m` 0.5. No blood spray / stain (`Enemy.causes_bleeding`). A kill by a blow uses the
   normal HR3 falls (STAGGER away from the blow, …). Player side: `notes/weapons.md` "Rifle-butt blow (MC1)".
+
+## MP2b: fewer jerks (23 Dec 2026)
+- Plan: project doc `claude/plan-mp2b-smoother-battle.md`. Test: `tools/test_mp2b.gd`.
+- **Bodies** (`BodyKeeper`): at most ONE job per frame – freeze a part of a pose (`SoldierVisual.bake_step`, 3 ms at a time),
+  glue one batch, or let the oldest sink. A waiting body keeps his own picture until his batch draws him
+  (`drop_picture`). The day change does everything at once (`finish_work`). Godot's
+  `bake_mesh_from_current_skeleton_pose` is not used any more: it reads the shape back from the graphics card (twice per
+  body) and the processor waits for the picture. The shape's numbers are read once per kind (`source_arrays`).
+- **Welded corners** (`SoldierMesh`, `_st.index()`): corners that are exactly alike are stored once – a soldier 4 593 -> 1 410
+  corners, every triangle unchanged (`test_net2b` unfolds them and compares with the old sums); also the co-op Finns and
+  the first-person arms. Cloud, per body: pose 2.3 -> 0.45 ms, gluing six 3.1 -> 1.3 ms.
+- **Loading** (`ShaderWarmup`): officer + machine gunner are shown too (their shapes were built in the battle: 7 / 11 ms in the
+  cloud), and in the mobile battle its sounds are unpacked (`battle_sounds`, 20 recordings, 114 s ≈ 42 MB): in a browser
+  Godot unpacks a WHOLE recording at its first play, in one frame. New sound in the mobile battle -> add it there.
+- Known, not changed: the browser makes a copy of the recording at every play (`library_godot_audio.js`).

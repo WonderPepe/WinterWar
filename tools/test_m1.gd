@@ -39,6 +39,7 @@ func run() -> void:
 	p.input.set_process(false) # headless: drive input from the test
 	check(p.name == "1", "player named after peer id 1")
 	check(p.camera.current, "local camera is current")
+	p.god_mode = true # (he walks about in the open: now and then a Soviet of the first wave shot him dead mid-test)
 	await frames(60)
 	check(p.is_on_floor(), "player standing on trench floor")
 	check(absf(p.global_position.y + 1.4) < 0.15, "spawn y on trench floor (y=%.2f)" % p.global_position.y)

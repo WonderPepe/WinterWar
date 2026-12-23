@@ -36,11 +36,19 @@ func _ready() -> void:
 	run()
 
 
+## (MP2b: alike corners are stored once now – unfolded again, every triangle's corners must be the very same.)
 func _sum(m: ArrayMesh) -> String:
 	var a: Array = m.surface_get_arrays(0)
+	var index: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 	var s := ""
 	for i in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
-		s += str(var_to_bytes(a[i]).size()) + ":" + str(hash(var_to_bytes(a[i]))) + " "
+		var per: int = 4 if i in [Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS] else 1
+		var all: Variant = a[i].duplicate()
+		all.resize(index.size() * per)
+		for n in index.size():
+			for k in per:
+				all[n * per + k] = a[i][index[n] * per + k]
+		s += str(var_to_bytes(all).size()) + ":" + str(hash(var_to_bytes(all))) + " "
 	return s
 
 
@@ -67,7 +75,7 @@ func run() -> void:
 		check(_sum(SoldierMesh.get_mesh(k)) == SOVIET_SUMS[k], "Soviet soldier mesh %d is exactly as before" % k)
 	for g in [FinnMesh.Gun.MOSIN, FinnMesh.Gun.SUOMI]:
 		var m: ArrayMesh = FinnMesh.get_mesh(g)
-		var tris: int = (m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+		var tris: int = (m.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		check(m.get_surface_count() == 1, "Finn mesh %d is one surface (one draw call)" % g)
 		check(tris > 400 and tris < 1450, "Finn mesh %d is low-poly (%d triangles, SV1b: ≤ 1 450)" % [g, tris])
 	check(FinnMesh.get_mesh(0) != FinnMesh.get_mesh(1), "Mosin and Suomi versions are different meshes")
