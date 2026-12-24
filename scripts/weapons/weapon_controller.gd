@@ -43,7 +43,7 @@ var head_shots: int = 0 ## MB3: hits on a Soviet's head (host; the mobile battle
 var _aim_t: float = 0.0           # 0 = hip, 1 = fully aimed
 var _next_fire_time: float = 0.0  # owner: when the trigger may fire again
 ## AR2 (local picture only): the right trigger finger, 0 = outside the guard … 1 = on the
-## trigger (see _trigger_finger_target); on the Maxim how far the thumbs press.
+## trigger (see _trigger_finger_target).
 var trigger_finger: float = 0.6
 var _last_shot_time: float = -10.0 # owner: for the trigger finger
 var _raised_until: float = 0.0 # owner: the gun is being raised (finger outside the guard)
@@ -142,6 +142,20 @@ func get_hand_grips() -> Array[Transform3D]:
 	return _current_view_model().get_hand_grips()
 
 
+## W5: the Maxim, when both hands are really on it (FirstPersonArms closes the mittens round its grips).
+func get_spade_gun() -> MountedGun:
+	if player.is_dead or (player.bayonet_death and player.bayonet_death.is_active()):
+		return null
+	return get_mounted_gun()
+
+
+## W5: the gunner's thumbs hold the Maxim's trigger down: the button is held and the gun can fire.
+func is_pressing_spade_trigger() -> bool:
+	var gun := get_mounted_gun()
+	return gun != null and ((input.fire_held and not _fire_blocked) or gun.shot_waiting) and not gun.is_overheated and gun.ammo > 0 and not gun.is_reloading \
+			and not player.is_dead and not player.is_crouching and not player.is_bayoneted and not player.is_bandaging
+
+
 ## MC4: where the hand weapon's grips are now (world), whatever else the hands are doing.
 func get_view_grips() -> Array[Transform3D]:
 	if get_mounted_gun() or current_slot >= _view_models.size():
@@ -155,13 +169,9 @@ func _hands_busy() -> bool:
 
 
 ## How the mittens' fingers are turned [right thumb, left thumb, right trigger finger]
-## (FirstPersonArms). Hand weapons: per gun (ViewModel, AR1b/AR2); the Maxim: both thumbs
-## press its trigger while firing; the bottle: the mitten as it is built.
+## (FirstPersonArms). Hand weapons: per gun (ViewModel, AR1b/AR2); the bottle: the mitten as it is
+## built. (On the Maxim the thumbs follow its trigger: FirstPersonArms.update_spade_pose, W5.)
 func get_finger_turns() -> Array[Basis]:
-	var gun := get_mounted_gun()
-	if gun:
-		var t: float = clampf(trigger_finger, 0.0, 1.0)
-		return [Basis.IDENTITY.slerp(gun.thumb_press_turn(true), t), Basis.IDENTITY.slerp(gun.thumb_press_turn(false), t), Basis.IDENTITY]
 	if not _hands_busy() and current_slot < _view_models.size():
 		return _current_view_model().get_finger_turns(trigger_finger)
 	return [Basis.IDENTITY, Basis.IDENTITY, Basis.IDENTITY]
@@ -170,13 +180,9 @@ func get_finger_turns() -> Array[Basis]:
 ## AR2 (local picture only): where the right trigger finger should be this frame –
 ## 0 = straight along the side, outside the trigger guard (sprinting, reloading, bandaging,
 ## climbing, raising the gun, cocking); 0.6 = resting on the guard (hip, walking); 1 = on the
-## trigger (aiming, firing), squeezed a little further at each shot. On the Maxim: how far the
-## thumbs press its trigger (1 while firing).
+## trigger (aiming, firing), squeezed a little further at each shot.
 func _trigger_finger_target() -> float:
-	var gun := get_mounted_gun()
-	if gun:
-		return 1.0 if input.fire_held and not gun.is_overheated and gun.ammo > 0 else 0.0
-	if player.is_dead or _hands_busy():
+	if player.is_dead or _hands_busy() or get_mounted_gun():
 		return 0.0
 	var vm: ViewModel = _current_view_model() if current_slot < _view_models.size() else null
 	var busy: bool = is_reloading_now() or player.is_sprinting or player.is_bandaging or player.is_climbing \
@@ -249,7 +255,12 @@ func _owner_process(delta: float, w: WeaponData) -> void:
 		camera.fov = base_fov
 		input.look_sensitivity_scale = 1.0
 		return
-	if not input.fire_held:
+	# W5: the Maxim fires when the thumbs have pushed its button in, not at the click; a click shorter than that still
+	# fires its one round (shot_waiting).
+	var gun := get_mounted_gun()
+	if gun:
+		gun.shot_waiting = is_pressing_spade_trigger() and (gun.shot_waiting or gun.trigger_press < 1.0)
+	if not input.fire_held and not (gun and gun.shot_waiting):
 		_trigger_ready = true
 		_fire_blocked = false
 	elif _fire_blocked:
@@ -262,6 +273,8 @@ func _owner_process(delta: float, w: WeaponData) -> void:
 		if _trigger_ready: # MC3: the puukko – the fire button stabs (the Melee child does it)
 			_trigger_ready = false
 			player.melee.press()
+	elif gun and gun.ammo > 0 and gun.trigger_press < 1.0:
+		pass # the thumbs are on their way
 	elif _can_fire_now() and (w.fire_mode == WeaponData.FireMode.FULL_AUTO or _trigger_ready):
 		_trigger_ready = false
 		if get_mag_ammo() > 0:
@@ -297,6 +310,7 @@ func _fire(w: WeaponData) -> void:
 	var gun := get_mounted_gun()
 	if gun:
 		gun.server_fire.rpc_id(1, camera.global_position, direction) # ask the host to fire
+		gun.shot_waiting = false
 		gun.play_local_fire()
 		_add_recoil(w)
 		return

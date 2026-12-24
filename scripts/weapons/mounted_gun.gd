@@ -16,7 +16,7 @@ extends StaticBody3D
 ## Water cooling: every shot heats the water jacket (`heat`, synced). Long bursts make it
 ## steam, and at full heat the gun is OVERHEATED until it has cooled down to about half.
 ## Children used: Pivot/Muzzle, Pivot/SightEye (right mouse = look through the sights),
-## Pivot/GripR, Pivot/GripL, Pivot/BeltGrip (hands), Pivot/SteamPoint.
+## Pivot/GripR, Pivot/GripL, Pivot/BeltGrip (hands), Pivot/SteamPoint, Pivot/Trigger (thumb trigger, W5).
 
 const GunBelt = preload("res://scripts/weapons/gun_belt.gd")
 
@@ -33,10 +33,19 @@ const GunBelt = preload("res://scripts/weapons/gun_belt.gd")
 @export var empty_belt_mesh: Mesh ## W4b: one empty loop of the belt – what comes out on the left (no case in it).
 @export var flash_duration: float = 0.05
 @export_range(0.0, 1.0) var sight_kick_share: float = 0.25 ## How much of the recoil push the aiming eye follows.
-## AR2: the Maxim is fired with both thumbs on the trigger between the spade grips – how far
-## each mitten's thumb turns to press it while firing (degrees, Euler, hand space).
-@export var thumb_press_right_deg: Vector3 = Vector3.ZERO
-@export var thumb_press_left_deg: Vector3 = Vector3.ZERO
+## W5: the imported model's own block grips and trigger (every triangle that reaches further back than this, metres in
+## Pivot's space) are left out; `Pivot/Handgrip` and `Pivot/Trigger` take their place. 0 = keep everything.
+@export var model_ends_at_z: float = 0.0
+@export_group("Thumb trigger (W5)")
+@export var trigger_turn_deg: float = 11.0 ## How far the lever turns on its hinge (the button moves about 1 cm).
+@export var trigger_press_time: float = 0.06 ## Seconds from rest to fully pressed – the first shot waits for this...
+@export var trigger_release_time: float = 0.22 ## ...and back.
+## Middle of the right thumb's tip in Pivot's space (left: mirrored): at rest, and touching the button.
+@export var thumb_rest: Vector3 = Vector3(0.029, 0.0905, 0.5)
+@export var thumb_on_button: Vector3 = Vector3(0.0165, 0.0725, 0.4755)
+@export var thumb_push: Vector3 = Vector3(0.0, -0.001, -0.0095) ## How it moves on with the button.
+
+const TOUCH_AT: float = 0.65 ## The thumbs reach the button after this share of the press; the rest pushes it in.
 
 # --- Synced from the host by GunSync ---
 var user_id: int = 0 ## Peer id of the player on the gun, 0 = free.
@@ -56,6 +65,10 @@ var _smoke_until: float = 0.0
 var _last_shot_time: float = -10.0 # host: slower cooling while firing
 var _reload_started: float = -10.0
 var _turn_pivot: Node3D
+var trigger_press: float = 0.0 ## W5: 0 = thumbs at rest ... 1 = trigger pressed (picture only, worked out on every computer).
+var right_hand_off: float = 0.0 ## W5: how far the right hand has left its grip for the new belt (0..1).
+var shot_waiting: bool = false ## W5, the gunner's computer: clicked, the thumbs are on their way, the round comes when the button is in.
+var _pressed_until: float = 0.0 # another player's gun: pressed until his next shot
 var _turn_offset: Transform3D # TurnPivot relative to Pivot (includes the model's scale)
 var _belt: GunBelt # W4c: the running belt
 var _steam: CPUParticles3D
@@ -74,6 +87,7 @@ var _steam_mat: StandardMaterial3D
 @onready var grip_r: Node3D = $Pivot/GripR
 @onready var grip_l: Node3D = $Pivot/GripL
 @onready var belt_grip: Node3D = $Pivot/BeltGrip
+@onready var trigger_lever: Node3D = get_node_or_null("Pivot/Trigger")
 
 
 func _ready() -> void:
@@ -167,6 +181,19 @@ func _simplify_model(parts_parent: Node3D) -> void:
 			mi.visible = false
 
 
+## W5: a part's triangles without the model's own grips and trigger (see model_ends_at_z).
+func _cut_index(src: Array, to_pivot: Transform3D) -> PackedInt32Array:
+	var index: PackedInt32Array = src[Mesh.ARRAY_INDEX]
+	if model_ends_at_z <= 0.0:
+		return index
+	var points: PackedVector3Array = to_pivot * (src[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	var kept := PackedInt32Array()
+	for t in range(0, index.size(), 3):
+		if maxf(points[index[t]].z, maxf(points[index[t + 1]].z, points[index[t + 2]].z)) < model_ends_at_z:
+			kept.append_array([index[t], index[t + 1], index[t + 2]])
+	return kept
+
+
 ## Joins parts that never move against each other into one mesh with one surface per material.
 ## (Not with SurfaceTool.append_from: some parts are stretched, and it bends their normals – the light
 ## on the gun changed.)
@@ -181,7 +208,10 @@ func _join_parts(list: Array[MeshInstance3D], parent: Node3D, node_name: String)
 			if not surfaces.has(mat):
 				surfaces[mat] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "t": PackedFloat32Array(),
 						"uv": PackedVector2Array(), "i": PackedInt32Array()}
-			_append_surface(surfaces[mat], mi.mesh.surface_get_arrays(i), to_parent)
+			var src: Array = mi.mesh.surface_get_arrays(i)
+			if parent == _turn_pivot:
+				src[Mesh.ARRAY_INDEX] = _cut_index(src, pivot.global_transform.affine_inverse() * mi.global_transform)
+			_append_surface(surfaces[mat], src, to_parent)
 		mi.visible = false
 	var joined := ArrayMesh.new()
 	for mat: Material in surfaces:
@@ -287,17 +317,39 @@ func get_sight_eye_position() -> Vector3:
 ## While a new belt goes in, the right hand works the feed block.
 func get_hand_grips() -> Array[Transform3D]:
 	var r: Transform3D = grip_r.global_transform
+	right_hand_off = 0.0
 	if is_reloading and data:
 		var t: float = Time.get_ticks_msec() / 1000.0 - _reload_started
 		var w: float = smoothstep(0.0, 0.6, t) * (1.0 - smoothstep(data.reload_time - 0.7, data.reload_time - 0.1, t))
+		right_hand_off = w
 		r = r.interpolate_with(belt_grip.global_transform, w)
 	return [r, grip_l.global_transform]
 
 
-## AR2: a thumb pressing the trigger (FirstPersonArms via WeaponController.get_finger_turns).
-func thumb_press_turn(right: bool) -> Basis:
-	var d: Vector3 = thumb_press_right_deg if right else thumb_press_left_deg
-	return Basis.from_euler(Vector3(deg_to_rad(d.x), deg_to_rad(d.y), deg_to_rad(d.z)))
+## W5: where the middle of the right thumb's tip is now (Pivot's space; the left thumb is its mirror image).
+func get_thumb_tip() -> Vector3:
+	var reach: float = smoothstep(0.0, 1.0, minf(trigger_press / TOUCH_AT, 1.0))
+	return thumb_rest.lerp(thumb_on_button, reach) + thumb_push * _button_in()
+
+
+## How far the button is pushed in (0..1): only once the thumbs touch it.
+func _button_in() -> float:
+	return clampf((trigger_press - TOUCH_AT) / (1.0 - TOUCH_AT), 0.0, 1.0)
+
+
+## W5: the thumbs and the trigger follow the mouse button; on the other computers the gun's own shots.
+func _update_trigger(delta: float, user: Player) -> void:
+	if trigger_lever == null:
+		return
+	var now: float = Time.get_ticks_msec() / 1000.0
+	var pressed: bool = now < _pressed_until
+	if user and user.is_local_player():
+		pressed = user.weapons.is_pressing_spade_trigger()
+	if pressed:
+		trigger_press = minf(trigger_press + delta / trigger_press_time, 1.0)
+	elif trigger_press > 0.0:
+		trigger_press = maxf(trigger_press - delta / trigger_release_time, 0.0)
+	trigger_lever.rotation.x = -deg_to_rad(trigger_turn_deg) * _button_in()
 
 
 ## Left/right direction the gun points when centred (radians, like PlayerInput.look_yaw).
@@ -335,6 +387,7 @@ func _process(delta: float) -> void:
 	if user:
 		var look: Vector2 = clamp_look(user.input.look_yaw, user.input.look_pitch)
 		pivot.rotation = Vector3(look.y, wrapf(look.x - get_base_yaw(), -PI, PI), 0.0)
+	_update_trigger(delta, user)
 	_kick = lerpf(_kick, 0.0, clampf(delta * 18.0, 0.0, 1.0))
 	pivot.position = _pivot_rest + pivot.basis.z * _kick # recoil pushes the gun back
 	if _turn_pivot:
@@ -457,6 +510,9 @@ func play_local_fire() -> void:
 func _show_fire(local: bool) -> void:
 	_flash_until = Time.get_ticks_msec() / 1000.0 + flash_duration
 	_smoke_until = Time.get_ticks_msec() / 1000.0 + 0.3
+	if not local:
+		_pressed_until = Time.get_ticks_msec() / 1000.0 + 0.2
+		trigger_press = 1.0 # (his button is in at the very moment of the shot)
 	flash.rotation.z = randf() * TAU
 	_kick = 0.025 if local else 0.015
 	if data and data.fire_sound:

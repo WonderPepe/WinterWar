@@ -7,6 +7,8 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/weapons/maxim_mount/maxim_mount.res" id="7_mount"]
 [ext_resource type="ArrayMesh" path="res://assets/models/weapons/maxim_mount/maxim_cradle.res" id="8_cradle"]
 [ext_resource type="ArrayMesh" path="res://assets/models/weapons/maxim_mount/maxim_belt_empty.res" id="9_belt"]
+[ext_resource type="ArrayMesh" path="res://assets/models/weapons/maxim_mount/maxim_handgrip.res" id="10_handgrip"]
+[ext_resource type="ArrayMesh" path="res://assets/models/weapons/maxim_mount/maxim_trigger.res" id="11_trigger"]
 [ext_resource type="AudioStream" path="res://assets/audio/steam_hiss.wav" id="6_ldrfo"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_s6dld"]
@@ -53,8 +55,7 @@ elevation_max_deg = 4.0
 turning_part_names = PackedStringArray("karabin_001_3", "Zapatka_4", "Cube_0", "pocisk_5", "pocisk_001_7", "pocisk_002_8", "pocisk_003_9", "pocisk_004_6", "pocisk_005_11", "pocisk_006_10", "pocisk_007_12", "pocisk_008_15", "pocisk_009_16", "pocisk_010_24", "pociskpusty_23", "pociskpusty_001_22", "pociskpusty_002_17", "pociskpusty_003_18", "pociskpusty_004_19", "pociskpusty_005_20", "pociskpusty_006_21")
 hidden_part_names = PackedStringArray("Cube_0", "Pojemnik_13", "pojemnikPokrywa_14", "kolo_P_25", "Belka_26", "potpurka_27", "podpurkapodkarabin_28", "kolo_P_001_29")
 empty_belt_mesh = ExtResource("9_belt")
-thumb_press_right_deg = Vector3(-10, 0, -25)
-thumb_press_left_deg = Vector3(-10, 0, 25)
+model_ends_at_z = 0.3855
 metadata/surface = "wood"
 
 [node name="Model" type="Node3D" parent="." unique_id=1272906248 instance=ExtResource("3_tinhd")]
@@ -66,6 +67,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28755, 0)
 [node name="Cradle" type="MeshInstance3D" parent="Pivot" unique_id=974349913]
 cast_shadow = 0
 mesh = ExtResource("8_cradle")
+
+[node name="Handgrip" type="MeshInstance3D" parent="Pivot" unique_id=974349914]
+cast_shadow = 0
+mesh = ExtResource("10_handgrip")
+
+[node name="Trigger" type="MeshInstance3D" parent="Pivot" unique_id=974349915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.022, 0.405)
+cast_shadow = 0
+mesh = ExtResource("11_trigger")
 
 [node name="Muzzle" type="Marker3D" parent="Pivot" unique_id=485869112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.050449997, -0.73305)
@@ -89,11 +99,11 @@ omni_range = 7.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16942501, 0.68850005)
 
 [node name="GripR" type="Marker3D" parent="Pivot" unique_id=1845865761]
-transform = Transform3D(0.95463604, 0.29777503, 0, -0.046441764, 0.14888752, -0.9877629, -0.29413116, 0.9429542, 0.15596259, 0.071550004, 0.054, 0.405)
+transform = Transform3D(0.882948, -0.446494, 0.145075, 0, -0.309017, -0.951057, 0.469472, 0.839733, -0.272846, 0.0904834, 0.043, 0.463094)
 gizmo_extents = 0.03
 
 [node name="GripL" type="Marker3D" parent="Pivot" unique_id=108412550]
-transform = Transform3D(0.95463604, -0.29777503, 0, 0.046441764, 0.14888752, -0.9877629, 0.29413116, 0.9429542, 0.15596259, -0.071550004, 0.054, 0.405)
+transform = Transform3D(0.882948, 0.446494, -0.145075, 0, -0.309017, -0.951057, -0.469472, 0.839733, -0.272846, -0.0904834, 0.043, 0.463094)
 gizmo_extents = 0.03
 
 [node name="BeltGrip" type="Marker3D" parent="Pivot" unique_id=897190074]

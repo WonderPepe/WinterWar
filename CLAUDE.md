@@ -231,6 +231,9 @@ you work on. Update this file and the right note at the end of every milestone.
   boxes + water can on the shelf), no wheels; cradle turns with the gun; built by `tools/build_maxim_mount.gd`, 5 draw
   calls for gun + mount. Campaign too. W4b / W4c: the belt really runs (`gun_belt.gd`): one step per round, empty on the
   left, growing into a pile on the table; a reload clears it away and brings a new one. Details `notes/weapons.md` W4.
+  W5 (24 Dec, owner's picture + mockup): the Maxim's real handgrip – checkered dark brown grips, steel plate, hinged thumb
+  trigger both thumbs press while firing and let go of on release; own closed mittens (second arms mesh) on the gun, open
+  right hand for a new belt; built by `tools/build_maxim_grip.gd`, +3 draw calls. Campaign too. Details `notes/weapons.md` W5.
   MP2b (23 Dec, owner's dip lists; plan `claude/plan-mp2b-smoother-battle.md`): the fallen are put away one small job per
   frame, a group of Soviets comes out one man per frame, officer / machine gunner / the mobile battle's sounds are
   prepared while loading, soldiers' alike corners stored once (a third of the corners, same picture). Details
@@ -314,7 +317,7 @@ you work on. Update this file and the right note at the end of every milestone.
 - `coop-issues.md` – co-op: what works, what breaks, status (NET2)
 - `architecture.md` – multiplayer architecture, co-op connection + load gate (NET1) + retry / day-screen hold (NET2), conventions, groups, physics layers, map coordinates
 - `graphics-and-web.md` – web export limits, quality presets, P1 graphics (sky, snow, forest LOD), weather per battle (B3), motion: spruce sway + cloud drift (V10a), ground tiles (TR1)
-- `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1), puukko (MC3), Maxim draw calls (MP1), tripod + table (W4)
+- `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1), puukko (MC3), Maxim draw calls (MP1), tripod + table (W4), handgrip + thumb trigger (W5)
 - `soldiers-effects-sound.md` – soldier mesh/poses, impact effects, audio buses, background sounds, bodies that stay (V10b) + baked body batches (V10c), Finnish soldier body for the other players (NET2b), hit information (HR1), wound reactions + blood (HR2), death falls (HR3) + settle / puffs / last cry (HR4)
 - `battle.md` – MatchDirector, assault, ammo/bandages, dusk, waves, suppression, officers, MGs, artillery, air raid (A1), saved run / retry / continue (D1), hand grenades (GR1) + throwing them back (GR2) + round a corner in the trench (GR3), trench countdown (TC1), bayonet charge (MC2) + death scene (MC4)
 - `day-screen.md` – main menu (UX5), battle briefings (B1), photos, day screen

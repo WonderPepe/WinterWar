@@ -122,8 +122,7 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   sits far back (for the thumb, AR1b), so its finger only reaches the blade's back edge (5 cm
   finger, 6.6 cm to the front) – seen from the side it looks right.
 - `WeaponController.get_finger_turns()` → [right thumb, left thumb, right index] (replaces
-  AR1b's `get_thumb_turns`). Maxim: both thumbs press its trigger while firing –
-  `MountedGun.thumb_press_right_deg` / `_left_deg` (−10, 0, ∓25), blended by `trigger_finger`.
+  AR1b's `get_thumb_turns`). The Maxim's thumbs: W5 at the end of this file.
 - No mitten "compression" (bone scale) – not needed in the close-ups.
 - Tests (`test_w2.gd`): finger 0.6 at the hip / 1 aiming / 0 sprinting, tip within 2 cm of the
   trigger when aiming, >100 elbow vertices shared, forearm roll between upper arm and hand,
@@ -322,3 +321,24 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   top fold is reused); reload (share of the 6 s): 0.08–0.30 old belt out, 0.30–0.44 it slides off the table, 0.46–0.66 the
   new one rises out of the box, 0.66–0.78 its end comes out on the left. No work while the belt is still.
 - Lesson: MP1's test only saw the hidden animated parts move, not the drawn belt – check what is DRAWN.
+
+## W5: the Maxim's real handgrip and thumb trigger (24 Dec 2026)
+- Owner's picture ("Handgrip" of the Finnish Maxim) + mockup approved: two checkered dark brown wooden grips with
+  knurled caps, steel plate with catch and safety strip, oval ringed button on a hinged lever; BOTH thumbs press.
+- `tools/build_maxim_grip.gd` (uses the shapes of `build_maxim_mount.gd`) writes `maxim_handgrip.res` (steel + wood) and
+  `maxim_trigger.res` = 3 draw calls, ~7 400 triangles; `… build_maxim_grip.gd textures` paints the wood's two pictures
+  (then `--import`). Nodes `Pivot/Handgrip`, `Pivot/Trigger` (its origin = the hinge) in `maxim_mg.tscn`.
+- The model's own block grips are part of its body mesh: `MountedGun.model_ends_at_z` (0.3855) leaves out every triangle
+  that reaches further back (346) when the parts are joined; a plate behind the steel one closes the holes.
+- Press: `trigger_press` 0..1 (picture only, on every computer): 0.06 s down, 0.22 s back; the lever turns 11° only
+  after the thumbs touch it (`TOUCH_AT`). Gunner's computer: `WeaponController.is_pressing_spade_trigger()` (button held, not
+  overheated / empty / reloading / ducked); others: the gun's shots.
+- Owner (24 Dec): the shot came just before the button was in. Now the first round WAITS for the button (`trigger_press` = 1,
+  ~0.06 s after the click, `WeaponController._owner_process`); a click shorter than that still fires one round (`shot_waiting`).
+- Hands: `FirstPersonArms` has a second mesh (`SpadeArmsMesh`, `_mitten_spade`): mittens closed round an upright bar,
+  thumbs with two joints (`spade_thumb_turns` works the joints out from the tip point `get_thumb_tip()`); 6 more bones, own
+  shoulders / elbow direction on the gun. Only one of the two meshes is ever drawn. During a new belt the right mitten is an
+  OPEN one in the same mesh (the closed one shrunk to nothing): a closed fist can't leave a bar without going through it.
+- Lesson: the mockup's grips were see-through (triangles wound the wrong way – you saw the inside of the far wall and the
+  bracket behind). `test_w5.gd` checks the winding of every triangle, and every corner of the drawn arms against grips,
+  plate, brackets, button and the other thumb. Pictures: `tools/shots_w5.gd`.

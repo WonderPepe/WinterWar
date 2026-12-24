@@ -1328,9 +1328,7 @@ func _build_maxim(mats: Dictionary) -> Node:
 		"pociskpusty_23", "pociskpusty_001_22", "pociskpusty_002_17", "pociskpusty_003_18",
 		"pociskpusty_004_19", "pociskpusty_005_20", "pociskpusty_006_21"]))
 	gun.set("hidden_part_names", PackedStringArray(["Cube_0"])) # the model's own muzzle flash
-	# AR2: both thumbs press the trigger between the spade grips while firing.
-	gun.set("thumb_press_right_deg", Vector3(-10, 0, -25))
-	gun.set("thumb_press_left_deg", Vector3(-10, 0, 25))
+	# (W5: handgrip, thumb trigger and the hands' places live only in maxim_mg.tscn – see tools/build_maxim_grip.gd)
 
 	var model: Node3D = _add(gun, load("res://assets/models/weapons/maxim/model.gltf").instantiate(), "Model")
 	model.scale = Vector3.ONE * MAXIM_SCALE

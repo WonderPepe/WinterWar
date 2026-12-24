@@ -55,7 +55,7 @@ func run() -> void:
 	check(cases.multimesh.mesh == gun.empty_belt_mesh and gun.empty_belt_mesh.surface_get_array_index_len(0) / 3 == 144, "W4b: the belt comes out empty on the left (no brass in it)")
 	check(gun._turn_pivot.has_node("JoinedGun") and not gun._turn_pivot.has_node("JoinedMount"), "the gun turns, the mount stays")
 	var body := (gun._turn_pivot.get_node("JoinedGun") as MeshInstance3D).mesh as ArrayMesh
-	check(body.surface_get_array_index_len(0) / 3 == 2242 + 400, "nothing lost from the gun's body")
+	check(body.surface_get_array_index_len(0) / 3 == 2242 + 400 - 346, "nothing lost from the gun's body but its old grips and trigger (W5: 346 triangles)")
 	var unit := true
 	for n: Vector3 in (body.surface_get_arrays(0)[Mesh.ARRAY_NORMAL] as PackedVector3Array):
 		unit = unit and absf(n.length() - 1.0) < 0.02

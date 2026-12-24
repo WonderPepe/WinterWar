@@ -377,8 +377,7 @@ func run() -> void:
 		await frames(1)
 		ran = ran or gun._belt._feed > 0.0
 	await seconds(0.3)
-	var press: Array[Basis] = wc.get_finger_turns()
-	check(not press[0].is_equal_approx(Basis.IDENTITY) and not press[1].is_equal_approx(Basis.IDENTITY), "AR2: both thumbs press the Maxim's trigger while firing")
+	check(gun.trigger_press > 0.99, "both thumbs hold the Maxim's trigger down while firing (W5: test_w5.gd)")
 	p.input.fire_held = false
 	await frames(2)
 	check(ran and gun.ammo < belt_ammo, "belt moves while firing")
