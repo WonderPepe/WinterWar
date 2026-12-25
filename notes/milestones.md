@@ -894,3 +894,10 @@ computer. Owner's texts: battle name "Defend soviets attack, survive the waves",
 survived, Summa will hold." (as written); photo `assets_source/SA_Kuva_144604.jpg`. Plan + all decisions: project
 doc `claude/plan-mobile-bunker-battle.md` (MB0–MB4). The full touch-controls plan `claude/plan-mobile-touch.md`
 is parked.
+
+## UX9 – the controls picture (2026-12-25)
+Owner: a picture of the controls on the loading screen (computer version). Mockups A (keyboard + mouse) and B (slim strip):
+A chosen, a bit lower, "Suomi-kp" on key 3, only for a new campaign, also when Controls is opened in the menu, and a Close
+button so the background photo can be seen (Show controls brings it back). It replaced the text list on computers; the two
+details it doesn't tell (1 / 2 / 3 put an unlit bottle away; aim for the engine deck) were left out. Details:
+`notes/day-screen.md` "UX9".

@@ -17,6 +17,8 @@ extends CanvasLayer
 ## he has read the briefing; in a browser the same click locks the mouse. Co-op: as before (starts
 ## by itself when the mouse is already locked). The start fades in from black. The benchmark (no
 ## click) keeps the old plain layout: title, status line, bar, tip.
+## UX9: a new campaign on a computer also shows the controls (`ControlsPicture`) on the right, with a
+## Close button – then the whole photo is seen – and "Show controls" to bring them back.
 ## (Before UX7: B1 briefing beside a small photo, B2 marching soldier, P4 briefing faded at the click.)
 ##
 ## P4: in the web build (no threads) the battle's files are loaded one by one with a drawn frame
@@ -81,6 +83,9 @@ var _starting: bool = false ## START was pressed: fading in to the battle.
 var line_fill: ColorRect ## UX7: the thin bar's filled part.
 var start_button: Button ## UX7: START BATTLE n (shown when ready, single player / click).
 var left_column: VBoxContainer ## UX7: kicker, date, weather, briefing, run line, START.
+var controls_box: PanelContainer ## UX9: the controls picture (null when it isn't a new campaign).
+var close_controls: Button ## UX9: its Close button.
+var show_controls: Button ## UX9: brings it back.
 var fade_black: ColorRect ## UX7: black over everything for the fade into the battle.
 
 @onready var bar: ProgressBar = $Root/Center/VBox/Bar
@@ -140,6 +145,14 @@ static func kicker_text(battle: int, total: int) -> String:
 	elif RunSave.active and battle > 1:
 		what = "CONTINUING YOUR RUN"
 	return "%s · BATTLE %d OF %d" % [what, battle, total]
+
+
+## UX9: true for a fresh campaign on a computer – not for Continue, a retried battle, co-op, Test
+## Mode, the benchmark or a phone.
+static func is_new_campaign() -> bool:
+	return click_to_start and RunSave.active and RunSave.battle <= 1 and RunSave.retries == 0 \
+			and MatchDirector.test_start_wave <= 0 and not NetworkManager.coop_battle \
+			and not MobileBattle.active and not PhoneLayout.is_phone()
 
 
 ## UX7: photo, fades, the left column and the loading row along the bottom (all made in code; the
@@ -253,6 +266,8 @@ func _build_briefing_layout() -> void:
 	credit.offset_right = -28
 	credit.offset_bottom = -20
 	status.text = phrase_for(0.0)
+	if is_new_campaign():
+		_build_controls(root)
 	fade_black = ColorRect.new()
 	fade_black.name = "FadeBlack"
 	fade_black.color = Color.BLACK
@@ -260,6 +275,79 @@ func _build_briefing_layout() -> void:
 	fade_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade_black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(fade_black)
+
+
+## UX9: the controls picture at the right edge, level with the weather line.
+func _build_controls(root: Control) -> void:
+	controls_box = PanelContainer.new()
+	controls_box.name = "Controls"
+	controls_box.mouse_filter = Control.MOUSE_FILTER_STOP
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color(0.024, 0.031, 0.04, 0.74)
+	frame.border_color = Color(CREAM, 0.28)
+	frame.set_border_width_all(1)
+	frame.set_corner_radius_all(3)
+	frame.content_margin_left = 18
+	frame.content_margin_right = 18
+	frame.content_margin_top = 16
+	frame.content_margin_bottom = 16
+	controls_box.add_theme_stylebox_override("panel", frame)
+	root.add_child(controls_box)
+	controls_box.add_child(ControlsPicture.new())
+	_pin_top_right(controls_box, 72, 124)
+	# A plain Control between: a PanelContainer would stretch the button over the whole picture.
+	var layer_over := Control.new()
+	layer_over.name = "Over"
+	layer_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	controls_box.add_child(layer_over)
+	close_controls = _small_button("CloseButton", "Close  ×")
+	layer_over.add_child(close_controls)
+	_pin_top_right(close_controls, -6, -6)
+	close_controls.pressed.connect(_set_controls_open.bind(false))
+	show_controls = _small_button("ShowControlsButton", "Show controls")
+	(show_controls.get_theme_stylebox("normal") as StyleBoxFlat).bg_color = Color(0.024, 0.031, 0.04, 0.74)
+	show_controls.visible = false
+	root.add_child(show_controls)
+	_pin_top_right(show_controls, 72, 124)
+	show_controls.pressed.connect(_set_controls_open.bind(true))
+
+
+func _set_controls_open(open: bool) -> void:
+	controls_box.visible = open
+	show_controls.visible = not open
+
+
+## UX9: is this point on the controls picture or its buttons? (A click there must not start the battle.)
+func _on_controls(point: Vector2) -> bool:
+	for c: Control in [controls_box, show_controls]:
+		if c and c.is_visible_in_tree() and c.get_global_rect().has_point(point):
+			return true
+	return false
+
+
+func _small_button(n: String, text: String) -> Button:
+	var b := Button.new()
+	b.name = n
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE # Space / Enter always mean START
+	b.custom_minimum_size.y = 44
+	SettingsMenu.white_button(b)
+	for st in ["normal", "hover", "pressed", "hover_pressed"]:
+		var box := b.get_theme_stylebox(st) as StyleBoxFlat
+		box.content_margin_left = 14
+		box.content_margin_right = 14
+	b.add_theme_font_size_override("font_size", 14)
+	return b
+
+
+## Fixed to the parent's top right corner; grows to the left and down with its content.
+func _pin_top_right(c: Control, right: float, top: float) -> void:
+	c.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	c.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	c.offset_left = -right
+	c.offset_right = -right
+	c.offset_top = top
+	c.offset_bottom = top
 
 
 func _add_gradient(parent: Control, n: String, stops: Array, dir: Vector2) -> void:
@@ -339,6 +427,9 @@ func _process(delta: float) -> void:
 	_elapsed += delta
 	if _briefing_on:
 		_update_march(delta)
+	if controls_box and not _starting and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		# UX9: the battle locks the mouse while it is still being prepared – Close needs it free.
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 ## The phrases and the line never get ahead of the real loading, nor of the minimum time.
@@ -359,6 +450,8 @@ func _input(event: InputEvent) -> void:
 	var mouse_click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed
 	var key := event is InputEventKey and (event as InputEventKey).pressed \
 			and (event as InputEventKey).keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
+	if mouse_click and _on_controls((event as InputEventMouseButton).position):
+		return # UX9: Close / Show controls (the button itself gets the click)
 	if mouse_click or key:
 		get_viewport().set_input_as_handled()
 		start_now()

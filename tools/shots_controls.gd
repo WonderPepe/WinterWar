@@ -19,9 +19,6 @@ func _ready() -> void:
 	menu.controls_button.pressed.emit()
 	await get_tree().create_timer(0.3).timeout
 	await _shot("controls_panel")
-	menu.controls_panel.scroll.scroll_vertical = 10000
-	await get_tree().create_timer(0.2).timeout
-	await _shot("controls_panel_bottom")
 	menu.queue_free()
 	await get_tree().process_frame
 

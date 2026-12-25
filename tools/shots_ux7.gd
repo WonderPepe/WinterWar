@@ -17,7 +17,7 @@ func seconds(s: float) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	MatchDirector.test_start_wave = 0
-	RunSave.active = false
+	RunSave.start_new(1) # UX9: a new campaign shows the controls picture
 	NetworkManager.start_single_player()
 	LoadingScreen.go(get_tree(), "res://scenes/game.tscn")
 	await seconds(1.2)
@@ -30,6 +30,10 @@ func _ready() -> void:
 			break
 	await seconds(0.3)
 	await snap("2_ready_new")
+	if ls.controls_box:
+		ls._set_controls_open(false)
+		await seconds(0.2)
+		await snap("2b_controls_closed")
 	ls.start_now()
 	await seconds(0.35)
 	await snap("3_fade_in")

@@ -33,13 +33,12 @@ func wait_for(cond: Callable, limit: float) -> bool:
 
 func run() -> void:
 	# --- Every action in the list exists in the Input Map and has a readable key.
-	for row in ControlsPanel.ROWS + ControlsPanel.DEBUG_ROWS:
-		if row is String:
-			continue
-		var actions: Array = row[0] if row[0] is Array else [row[0]]
-		for a in actions:
-			var k: String = ControlsPanel.key_text(a)
-			check(k != "?" and k != "", "%s → '%s'" % [a, k])
+	var actions: Array = ControlsPicture.ACTIONS.keys()
+	for row: Array in ControlsPanel.DEBUG_ROWS:
+		actions.append(row[0])
+	for a: String in actions:
+		var k: String = ControlsPanel.key_text(a)
+		check(k != "?" and k != "", "%s → '%s'" % [a, k])
 	check(ControlsPanel.key_text("move_forward") == "W", "W moves forward")
 	check(ControlsPanel.key_text("fire") == "Left mouse", "left mouse fires")
 	check(ControlsPanel.key_text("pause") == "Esc", "Esc pauses")
@@ -51,7 +50,8 @@ func run() -> void:
 	check(not menu.controls_panel.visible, "main menu: controls hidden at start")
 	menu.controls_button.pressed.emit()
 	check(menu.controls_panel.visible and not menu.menu_box.visible, "main menu: Controls opens the list")
-	check(menu.controls_panel.grid.get_child_count() >= 40, "the list has rows (%d cells)" % menu.controls_panel.grid.get_child_count())
+	check(menu.controls_panel.picture != null and menu.controls_panel.picture.is_visible_in_tree() and not menu.controls_panel.scroll.visible,
+			"…the keyboard and mouse picture, no list (UX9)")
 	menu.controls_panel.back.pressed.emit()
 	check(not menu.controls_panel.visible and menu.menu_box.visible, "main menu: Back closes the list")
 	menu.controls_button.pressed.emit()
@@ -73,6 +73,7 @@ func run() -> void:
 	pm.open()
 	pm.controls_button.pressed.emit()
 	check(pm.controls_panel.visible and not pm.panel.visible, "pause menu: Controls opens the list")
+	check(pm.controls_panel.picture != null and pm.controls_panel.picture.is_visible_in_tree(), "…the picture there too (UX9)")
 	Input.parse_input_event(esc)
 	await seconds(0.1)
 	check(not pm.controls_panel.visible and pm.panel.visible and pm.is_open, "pause menu: Esc closes only the list, the menu stays")

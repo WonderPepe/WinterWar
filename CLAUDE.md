@@ -242,6 +242,10 @@ you work on. Update this file and the right note at the end of every milestone.
   list splits a slow frame into physics / scripts / drawing / browser and names a new shader; the loading warm-up draws
   one tiny sample of EVERY material, with and without a lamp (`ShaderWarmup._make_samples`, node `ShaderSamples`) – the
   spruces beside a muzzle flash had been missing; no tank in the mobile battle's warm-up. Campaign too.
+  UX9 (25 Dec, owner-approved mockup): the controls picture – a drawn keyboard + mouse (`ControlsPicture`, made in code, key →
+  action read from the Input Map) on the loading screen of a NEW campaign only (`LoadingScreen.is_new_campaign`; Close / Show
+  controls, clicks on it never start the battle) and in Controls (main + pause menu) instead of the text list; phones keep the
+  touch list. Details `notes/day-screen.md` "UX9".
   Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
@@ -320,7 +324,7 @@ you work on. Update this file and the right note at the end of every milestone.
 - `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1), puukko (MC3), Maxim draw calls (MP1), tripod + table (W4), handgrip + thumb trigger (W5)
 - `soldiers-effects-sound.md` – soldier mesh/poses, impact effects, audio buses, background sounds, bodies that stay (V10b) + baked body batches (V10c), Finnish soldier body for the other players (NET2b), hit information (HR1), wound reactions + blood (HR2), death falls (HR3) + settle / puffs / last cry (HR4)
 - `battle.md` – MatchDirector, assault, ammo/bandages, dusk, waves, suppression, officers, MGs, artillery, air raid (A1), saved run / retry / continue (D1), hand grenades (GR1) + throwing them back (GR2) + round a corner in the trench (GR3), trench countdown (TC1), bayonet charge (MC2) + death scene (MC4)
-- `day-screen.md` – main menu (UX5), battle briefings (B1), photos, day screen
+- `day-screen.md` – main menu (UX5), controls picture (UX9), battle briefings (B1), photos, day screen
 - `tank-and-molotov.md` – T-26 tank (T1), Molotov cocktail (T2), tanks in the waves (T3), turret feel (T4), armour stops enemy fire (T5), climbing out of the trench (C1), tank tracks (V10b), running tracks + turning wheels (T6)
 - `gotchas.md` – full list of lessons learned
 - `tools.md` – helper tools and tests

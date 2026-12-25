@@ -30,6 +30,24 @@ the top block (battle n / 10, enemies, kills / deaths) waits until the banner is
   until UX2).
 - Tests `test_b1` (rewritten), `test_ux7`; screenshots `shots_ux7.gd`.
 
+## UX9 – the controls picture (2026-12-25)
+Plan: project doc `claude/plan-controls-picture.md`; owner-approved mockup (design canvas, row "Controls picture").
+Owner decisions: version A (keyboard + mouse, not the slim strip); key 3 = "Suomi-kp"; only for a new campaign; also in the
+menu's Controls; a Close button so the photo can be seen.
+- `ControlsPicture` (`scripts/ui/controls_picture.gd`, a VBoxContainer made in code, 585 px wide): boxes + texts, no image
+  file. `ACTIONS` = action → [short text, text on a wide key]; `KEY_ROWS` = the keys drawn. Which key does what comes from
+  the Input Map. **A new action needs a line in `ACTIONS`; a key outside the drawn part needs a place in `KEY_ROWS`**
+  (`test_ux9` checks that every key of every listed action is on the picture and that the texts fit their keys).
+  The mouse is made of rounded boxes: two corner radii may not add up to the whole width of a see-through box with a border
+  (a hairline shows across it at 1280 × 720).
+- `LoadingScreen`: `is_new_campaign()` = a run at battle 1 with 0 retries, not Test Mode / co-op / benchmark / mobile battle /
+  phone. `Controls` (72 px from the right, top 124) with `CloseButton`; closed → `ShowControlsButton` in the same corner.
+  A click on the picture or these buttons never starts the battle (`_on_controls`); Space / Enter always do (the buttons take
+  no focus). While the picture exists the mouse is kept free during loading (PlayerInput locks it when the battle is made).
+- `ControlsPanel`: computer = the picture (+ a small line of test keys in the editor), title left, Back right, the menu's dark
+  frame; phone / mobile battle = the list (`TOUCH_ROWS`) as before. The old key list (`ROWS`) is gone.
+- Tests `test_ux9`, `test_controls`; screenshots `shots_ux7.gd` (new campaign, closed), `shots_controls.gd`.
+
 # Main menu (UX5, 2026-12-11)
 
 Plan: project doc `claude/plan-ui-polish.md` (UX5); review `claude/review-ui-2026-12-11.md` (UI6–UI11);

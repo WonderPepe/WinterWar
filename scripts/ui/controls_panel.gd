@@ -1,38 +1,12 @@
 class_name ControlsPanel
 extends Control
-## "Controls": a list of every key and what it does (main menu and pause menu).
-## The key names are read from the Input Map (Project Settings → Input Map), so the list
-## stays right if a key is changed there. Back or Esc closes it.
+## "Controls" (main menu and pause menu). UX9: on a computer the drawn keyboard and mouse
+## (`ControlsPicture`); on a phone and in the mobile battle a list of the touch controls.
+## Back or Esc closes it.
 
 signal closed
 
-## The list: a section title (a String) or a row [actions, what it does]. `actions` is one
-## action name or several (their keys are shown side by side, e.g. W A S D).
-const ROWS: Array = [
-	"MOVEMENT",
-	[["move_forward", "move_left", "move_back", "move_right"], "Move"],
-	["jump", "Jump"],
-	["sprint", "Sprint (hold)"],
-	["crouch", "Crouch (hold)"],
-	"WEAPONS",
-	["fire", "Fire"],
-	["aim", "Aim down the sights (hold)"],
-	["reload", "Reload"],
-	["melee", "Hit with the rifle butt (close combat; with the puukko: stab)"],
-	["weapon_1", "Puukko knife (Fire = stab)"],
-	["weapon_2", "Mosin-Nagant rifle"],
-	["weapon_3", "Suomi submachine gun"],
-	"MOLOTOV COCKTAIL",
-	["molotov", "Take a bottle in your hand (1 / 2 / 3 put an unlit bottle away)"],
-	["aim", "Hold about 1 s to light the rag – then hold to aim"],
-	["fire", "Throw – aim for the engine deck at the back of the tank"],
-	"OTHER",
-	["interact", "Pick up ammo or Molotov cocktails, use / leave the Maxim gun"],
-	["interact", "Grab a live grenade at your feet and throw it back (its icon shows [F])"],
-	["bandage", "Bandage your wounds"],
-	["pause", "Pause menu"],
-]
-## MB3: on a phone (and in the mobile battle) the touch controls are listed instead of keys:
+## MB3: the list on a phone (and in the mobile battle): a section title (a String) or a row
 ## [what to touch, what it does].
 const TOUCH_ROWS: Array = [
 	"AIMING",
@@ -47,15 +21,16 @@ const TOUCH_ROWS: Array = [
 	"OTHER",
 	["II", "Pause menu"],
 ]
-## Test keys: only listed when the game runs from the Godot editor.
+## Test keys: a small line under the picture, only when the game runs from the Godot editor.
 const DEBUG_ROWS: Array = [
-	"TEST KEYS (EDITOR ONLY)",
 	["debug_god_mode", "God mode"],
 	["debug_enemy_labels", "Enemy labels"],
 	["debug_overlay", "Debug overlay"],
 	["debug_spawn_tank", "Bring a tank"],
 	["debug_destroy_tank", "Knock out the nearest tank"],
 ]
+
+var picture: ControlsPicture ## UX9: the keyboard and mouse (null on a phone: the list is shown).
 
 @onready var grid: GridContainer = $Center/Panel/VBox/Scroll/Grid
 @onready var scroll: ScrollContainer = $Center/Panel/VBox/Scroll
@@ -65,7 +40,10 @@ const DEBUG_ROWS: Array = [
 func _ready() -> void:
 	back.pressed.connect(close)
 	SettingsMenu.white_button(back) # UX5d
-	_fill()
+	if PhoneLayout.is_phone() or TouchControls.active or MobileBattle.active:
+		_fill_touch()
+	else:
+		_show_picture()
 
 
 func open() -> void:
@@ -85,26 +63,42 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _fill() -> void:
-	for child in grid.get_children():
-		child.queue_free()
-	if PhoneLayout.is_phone() or TouchControls.active or MobileBattle.active:
-		_fill_touch()
-		return
-	var rows: Array = ROWS.duplicate()
+## UX9: the picture instead of the list, in the menu's style (title left, Back right).
+func _show_picture() -> void:
+	var box: VBoxContainer = $Center/Panel/VBox
+	var title: Label = box.get_node("Title")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_constant_override("outline_size", 0)
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color("101317")
+	frame.border_color = Color(ControlsPicture.CREAM, 0.25)
+	frame.set_border_width_all(1)
+	frame.content_margin_left = 36
+	frame.content_margin_right = 36
+	frame.content_margin_top = 24
+	frame.content_margin_bottom = 26
+	($Center/Panel as PanelContainer).add_theme_stylebox_override("panel", frame)
+	scroll.visible = false
+	picture = ControlsPicture.new()
+	box.add_child(picture)
+	box.move_child(picture, title.get_index() + 1)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_END
+	back.custom_minimum_size = Vector2(100, 44)
 	if OS.has_feature("editor"):
-		rows.append_array(DEBUG_ROWS)
-	for row in rows:
-		if row is String:
-			_add_label(row, 16, Color(1.0, 0.86, 0.6), true) # section title on the left...
-			_add_label("", 16, Color.WHITE) # ...and an empty cell on the right
-		else:
-			var actions: Array = row[0] if row[0] is Array else [row[0]]
-			var keys: PackedStringArray = PackedStringArray()
-			for action in actions:
-				keys.append(key_text(action))
-			_add_label(" ".join(keys), 17, Color(1.0, 0.95, 0.8))
-			_add_label(row[1], 17, Color(0.92, 0.94, 0.97))
+		var keys := PackedStringArray()
+		for row: Array in DEBUG_ROWS:
+			keys.append("%s %s" % [key_text(row[0]), row[1]])
+		var test_keys := Label.new()
+		test_keys.name = "TestKeys"
+		test_keys.text = "Test keys (editor only): " + " · ".join(keys)
+		test_keys.add_theme_font_size_override("font_size", 11)
+		test_keys.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
+		test_keys.add_theme_constant_override("outline_size", 0)
+		test_keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		test_keys.custom_minimum_size.x = ControlsPicture.WIDTH
+		box.add_child(test_keys)
+		box.move_child(test_keys, picture.get_index() + 1)
 
 
 func _fill_touch() -> void:
