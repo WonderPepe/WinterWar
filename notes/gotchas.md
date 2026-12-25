@@ -15,8 +15,9 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - Shader warm-up effects must be hidden afterwards (`ImpactEffects.hide_all()`), or the warm-up
   smoke hangs in front of the camera when the game starts.
 - Editor re-imports: the owner's editor switched the imported weapon textures to VRAM compressed +
-  mipmaps (normal maps as normal maps). Keep those `.import` files. The Web preset exports only
-  desktop formats (`for_mobile=false`), otherwise the textures are stored twice.
+  mipmaps (normal maps as normal maps). Keep those `.import` files. Since v0.15.0 the Web preset
+  exports desktop AND phone formats (`for_mobile=true`): the textures are stored twice (+12 MB, ≈ +6 MB compressed), but a
+  phone would else unpack them all in memory – and the mobile battle was only tested on phones with these formats.
 - SurfaceTool: `set_skin_weight_count()` must be called BEFORE `begin()`.
 - A child's `_ready()` runs before its parent's `@onready` variables are set (PlayerFX can't use
   `player.camera` in `_ready`; use the node path).

@@ -239,8 +239,7 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   other's after enough movement. Turning only round the up/down line gives no information (stays on xyz_order).
   Simulated phone (6 400 runs, hand-shake noise, both gravity signs, interval in ms or s): 0 wrong, pitching decides
   in ~2 s, mixed aiming ~5 s.
-- Production (`docs/`) still has Godot's plain page: add the same CSS/script to the "Web" preset's head_include at
-  the next release.
+- Production has the same CSS/script since v0.15.0 (the "Web" preset's `html/head_include`).
 
 ## Shader warm-up that works on slow devices (WU1, 22 Dec 2026)
 - The owner's phone list showed 250–300 ms frames at first uses (wave 1, first Maxim burst, first shell, first enemy

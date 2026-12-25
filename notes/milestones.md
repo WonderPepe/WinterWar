@@ -901,3 +901,8 @@ A chosen, a bit lower, "Suomi-kp" on key 3, only for a new campaign, also when C
 button so the background photo can be seen (Show controls brings it back). It replaced the text list on computers; the two
 details it doesn't tell (1 / 2 / 3 put an unlit bottle away; aim for the engine deck) were left out. Details:
 `notes/day-screen.md` "UX9".
+
+## Public v0.15.0 (2026-12-25)
+The first public release with the mobile battle (MB1–MB4f), W4 / W5 (the Maxim's mount, belt, handgrip), the smoother loading
+and battle work (WU1, WU2, MP1–MP2d), FG1 and UX9. New in the export: the iPhone page fix (MB4c) and the phone texture
+formats (`for_mobile`), see `graphics-and-web.md` / `gotchas.md`.

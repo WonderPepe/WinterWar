@@ -202,8 +202,8 @@ you work on. Update this file and the right note at the end of every milestone.
   MB4c (iPhone tester: "Turn your phone sideways" stuck, picture turned behind it): lab page keeps the canvas out
   of the page flow (`#canvas` position fixed !important, `finish_lab_build.py`) + re-reads the size after a turn;
   TouchControls asks the browser (matchMedia portrait) instead of the canvas size; GyroInput learns the browser's
-  axis order from the first quick turns (turning speed vs gravity, `order_from`). Production page gets the same
-  fix at the next release (not yet confirmed on an iPhone).
+  axis order from the first quick turns (turning speed vs gravity, `order_from`). Production page has the same
+  fix since v0.15.0 (not yet confirmed on an iPhone).
   MB4d (owner: grenade blasts heavy on the phone; lowest second 15 fps): in the mobile battle a shell / grenade
   blast has no flash light (a light redraws everything lit around it; its first use stalled 1.4 s in the cloud),
   half the earth / snow / smoke puffs, and one blast is drawn in the shader warm-up (`ArtilleryBarrage.warm_up_blast`
@@ -246,7 +246,8 @@ you work on. Update this file and the right note at the end of every milestone.
   action read from the Input Map) on the loading screen of a NEW campaign only (`LoadingScreen.is_new_campaign`; Close / Show
   controls, clicks on it never start the battle) and in Controls (main + pause menu) instead of the text list; phones keep the
   touch list. Details `notes/day-screen.md` "UX9".
-  Next (owner): play the lab battle, paste the dip list → MB4 step 2 speed fixes; then a public release when he asks. Full touch controls (`claude/plan-mobile-touch.md`) parked.
+  Public v0.15.0 (25 Dec: the mobile battle MB1–MB4 + MP1–MP2d, W4, W5, UX9; Web preset now also with phone textures).
+  Next (owner): play the public version on his phone; MB4 step 2 speed fixes if the dip list shows any. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0
