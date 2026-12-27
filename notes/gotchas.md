@@ -176,3 +176,5 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   ground stands in front of the trench: near the trench measure heights with a ray (`Tank._surface`), and find the trench itself
   with rays too (`test_t7._in_trench`; in front of the bunker / middle route it lies at z ≈ 60–64).
 - T7: a `material_overlay` is drawn on the mesh as it is – not moved by the surface's own vertex shader (star patterns on wrecks).
+- QF1: a one-shot `CPUParticles3D` with `explosiveness` < 1 shows its late starters AGAIN at the starting point after `lifetime` (for
+  (1 − explosiveness) × lifetime seconds). Always 1.0 for one-shot effects; spread the speeds instead. `test_qf1` checks all of them.

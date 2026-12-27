@@ -911,3 +911,17 @@ formats (`for_mobile`), see `graphics-and-web.md` / `gotchas.md`.
 Owner: his SMK model in one battle only; "in battle 3, only 1 smk tank and one t-26. two molotovs will break it. it can go to mine
 where t-26 stop near trench. track breaks and it keeps shooting there." Details: `tank-and-molotov.md`
 "SMK heavy tank (T7)". T8 (27 Dec, owner: "lower turret did not move and shoot"): the front turret looks, turns and fires by itself.
+
+## QF1 – small fixes from the review of 26 Dec (2026-12-27)
+Owner: "fix: small fixes from the review on 26 December". Q1–Q6 (Q7 – battles 8 and 9 have the same briefing – is his text, waits for him).
+- Q1 ghost smoke: every one-shot `CPUParticles3D` now has `explosiveness` 1.0 (blasts, bullet hits, blood, gun smoke, breath; all of them
+  flashed up again at the end, the 8 s blast smoke for almost 2 s). The smoke's speeds are 0.6–5 instead of 1.5–4, so it still
+  stretches into a column.
+- Q2 scorch marks: `ArtilleryBarrage._scorch_that_fits()` – rays round the burst; the mark shrinks until it doesn't reach over a drop of
+  more than 0.6 m, right on an edge there is none.
+- Q3 `WeaponPanel` grows to the left (`grow_horizontal` 0); the Molotov text takes the guns' keys from the Input Map ([2/3]).
+- Q4 the trench alert pulses between 70 and 100 % (was 30–100).
+- Q5 (UI1, UI2) `HUD.PAUSE_HIDES` / `END_HIDES`, `_hide_behind_menus()`; the pause menu tells the HUD through the group "hud"
+  (`set_menu_open`) because in single player the HUD's `_process` stands still while paused.
+- Q6 `AmmoCrate` / `MolotovCrate.is_needed_by()`, `Player.find_ammo_crate(true)`: no prompt and no F at a crate with nothing for you.
+Test: `tools/test_qf1.gd`; pictures: `tools/shots_qf1.gd <folder>`.

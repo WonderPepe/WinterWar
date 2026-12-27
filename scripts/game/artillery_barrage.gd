@@ -52,6 +52,8 @@ var _warning_audio: AudioStreamPlayer
 var _close_audio: AudioStreamPlayer
 var _blasts: Array = [] # pooled [flash quad, light, earth, snow, smoke, plume]
 var _next_blast: int = 0
+const SCORCH_SIZE: float = 5.0 ## Metres across (before scaling).
+const SCORCH_MAX_DROP: float = 0.6 ## Q2: ground lying lower than this under its edge = a drop, not a slope.
 var _scorches: Array[MeshInstance3D] = []
 var _next_scorch: int = 0
 var _scorch_fade: float = -1.0
@@ -316,10 +318,12 @@ func show_explosion(pos: Vector3, strength: float, scale_mul: float = 1.0, shake
 	_next_scorch = (_next_scorch + 1) % _scorches.size()
 	scorch.global_position = pos + Vector3.UP * 0.07
 	scorch.rotation.y = randf() * TAU
-	scorch.scale = Vector3.ONE * size * randf_range(0.8, 1.2)
+	var wanted: float = size * randf_range(0.8, 1.2)
+	var fits: float = _scorch_that_fits(pos, wanted)
+	scorch.scale = Vector3.ONE * fits
 	var sm := scorch.material_override as StandardMaterial3D
 	sm.albedo_color.a = 0.75
-	scorch.visible = true
+	scorch.visible = fits >= wanted * 0.2 # (right on an edge: no mark at all)
 	if phase == Phase.IDLE:
 		_scorch_fade = scorch_fade_time
 	# Shake the camera of the player on this computer: stronger the closer it landed.
@@ -328,6 +332,24 @@ func show_explosion(pos: Vector3, strength: float, scale_mul: float = 1.0, shake
 		if pl.is_local_player():
 			var d: float = pl.global_position.distance_to(pos)
 			pl.add_shake(clampf(1.0 - d / shake_range, 0.0, 1.0) * (0.5 + strength) * scale_mul)
+
+
+## Q2: how big a scorch mark can be at `pos` without hanging over a drop (the open trench, a wall, a wreck): it is a
+## flat sheet, and from inside the trench it covered the view like a brown lid. Rays straight down round the burst.
+func _scorch_that_fits(pos: Vector3, wanted: float) -> float:
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	for step: float in [1.0, 0.75, 0.5, 0.3]:
+		var radius: float = SCORCH_SIZE * 0.5 * wanted * step * 0.8 # (the outer edge of the picture is see-through)
+		var drop: bool = false
+		for i in 12:
+			var at: Vector3 = pos + Vector3(cos(TAU * i / 12.0), 0.0, sin(TAU * i / 12.0)) * radius
+			var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.0, at + Vector3.DOWN * SCORCH_MAX_DROP, 1)
+			if space.intersect_ray(query).is_empty():
+				drop = true
+				break
+		if not drop:
+			return wanted * step
+	return 0.0
 
 
 ## A shell bursting close to the player on this computer: the loud explosion. The nearer, the louder.
@@ -397,8 +419,8 @@ func _make_pool() -> void:
 		snow.damping_min = 2.0
 		snow.damping_max = 3.5
 		# Smoke: a dark grey column that rises and drifts away with the wind.
-		var smoke := _burst(12, 8.0, Vector2(1.5, 4.0), 18.0, Vector3(0.7, 0.7, 0.3), 7.0, Color(0.3, 0.29, 0.28, 0.6), soft)
-		smoke.explosiveness = 0.75
+		# (Q1: the speeds are far apart, so the puffs stretch into a column although they all start together.)
+		var smoke := _burst(12, 8.0, Vector2(0.6, 5.0), 18.0, Vector3(0.7, 0.7, 0.3), 7.0, Color(0.3, 0.29, 0.28, 0.6), soft)
 		var grow := Curve.new()
 		grow.add_point(Vector2(0.0, 0.4))
 		grow.add_point(Vector2(1.0, 1.0))
@@ -423,7 +445,7 @@ func _make_pool() -> void:
 	for i in 30:
 		var s := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
-		pm.size = Vector2(5.0, 5.0)
+		pm.size = Vector2(SCORCH_SIZE, SCORCH_SIZE)
 		s.mesh = pm
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -482,7 +504,7 @@ func _burst(amount: int, lifetime: float, speed: Vector2, spread: float, gravity
 	p.lifetime = lifetime
 	p.set_meta("base_speed", speed) # show_explosion scales these for taller plumes
 	p.set_meta("base_life", lifetime)
-	p.explosiveness = 0.95
+	p.explosiveness = 1.0 # Q1: never less in a one-shot effect – late starters show up again at the spot when it ends
 	p.local_coords = false
 	p.direction = Vector3.UP
 	p.spread = spread

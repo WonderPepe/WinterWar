@@ -76,10 +76,19 @@ const SCENE_HIDES: PackedStringArray = ["Crosshair", "Vitals", "WeaponPanel", "W
 ## ...and these (which fade themselves with `modulate`) are hidden at once with `self_modulate`.
 const SCENE_HIDES_NOW: PackedStringArray = ["WaveBanner", "WaveBannerSub", "WaveBannerDate", "ArtilleryWarning", "TankHint"]
 var _scene_hid: bool = false
+## Q5: everything that must not show through the pause menu's panel...
+const PAUSE_HIDES: PackedStringArray = ["WaveBanner", "WaveBannerSub", "WaveBannerDate", "TankHint", "ArtilleryWarning",
+		"InteractPrompt", "Crosshair", "DeathScreen"]
+## ...and the end screen covers the whole battle display.
+const END_HIDES: PackedStringArray = ["WaveBanner", "WaveBannerSub", "WaveBannerDate", "TankHint", "ArtilleryWarning",
+		"InteractPrompt", "Crosshair", "DeathScreen", "WeaponPanel", "WavePanel", "Vitals", "GrenadeWarning", "HitMarker",
+		"DamageIndicator", "BayonetDark", "DamageFlash"]
+var _menu_open: bool = false
 var _bayonet_sound_played: bool = false
 
 
 func _ready() -> void:
+	add_to_group("hud") # (the pause menu tells it when it opens and closes)
 	grenade_warning = GrenadeWarning.new()
 	grenade_warning.name = "GrenadeWarning"
 	add_child(grenade_warning)
@@ -173,7 +182,7 @@ func _process(delta: float) -> void:
 	_update_death()
 	if _director and _director.is_over() and not end_screen.visible:
 		day_screen.close_now()
-		end_screen.open(_director, _player, front_reports)
+		end_screen.open(_director, _player, front_reports) # (single player: the game stands still from here)
 	_flash = maxf(_flash - delta / damage_flash_time, 0.0)
 	# MC2: on a bayonet the red edges stay and the picture slowly goes dark (no escape).
 	var dying: bool = _player.is_bayoneted and not _player.is_dead
@@ -206,6 +215,27 @@ func _process(delta: float) -> void:
 		bayonet_dark.modulate.a = move_toward(bayonet_dark.modulate.a, 0.0, delta * 2.0)
 	if not _player.is_bayoneted:
 		_bayonet_sound_played = false
+	_hide_behind_menus()
+
+
+## Q5: called by the pause menu (group "hud") when it opens and closes. In single player the game – and this script's
+## `_process` – stands still while it is open, so the hiding happens right here.
+func set_menu_open(open: bool) -> void:
+	_menu_open = open
+	if not open:
+		for n: String in ["WaveBanner", "WaveBannerSub", "WaveBannerDate", "InteractPrompt"]: # (the others are set every frame)
+			(get_node(n) as CanvasItem).visible = true
+	_hide_behind_menus()
+
+
+## Nothing of the battle display may show through the pause menu or the end screen. In co-op the game runs on behind
+## them, so this is repeated every frame.
+func _hide_behind_menus() -> void:
+	var hidden_parts: PackedStringArray = END_HIDES if end_screen.visible else (PAUSE_HIDES if _menu_open else PackedStringArray())
+	for n in hidden_parts:
+		var c := get_node_or_null(n) as CanvasItem
+		if c:
+			c.visible = false
 
 
 func _find_local_player() -> void:
@@ -301,8 +331,8 @@ func _update_weapon() -> void:
 		interact_prompt.text = "" # GR2: F now grabs the grenade – its icon shows the [F]
 	else:
 		var usable := _player.find_usable_gun()
-		var crate := _player.find_ammo_crate() if usable == null else null
-		var bottles := _player.find_molotov_crate() if usable == null else null
+		var crate := _player.find_ammo_crate(true) if usable == null else null
+		var bottles := _player.find_molotov_crate(true) if usable == null else null
 		if bottles and (crate == null or _player.global_position.distance_to(bottles.global_position) < _player.global_position.distance_to(crate.global_position)):
 			crate = null
 		if usable:
@@ -326,7 +356,8 @@ func _update_molotov(m: MolotovHandler) -> void:
 	reload_label.visible = true
 	match m.phase:
 		MolotovHandler.Phase.HELD:
-			reload_label.text = "HOLD RIGHT MOUSE TO LIGHT IT    [1/2] GUN"
+			# (Q3: the guns' keys come from the Input Map – they moved to 2 / 3 when the puukko got key 1)
+			reload_label.text = "HOLD RIGHT MOUSE TO LIGHT IT    [%s/%s] GUN" % [ControlsPanel.key_text("weapon_2"), ControlsPanel.key_text("weapon_3")]
 		MolotovHandler.Phase.IGNITING:
 			reload_label.text = "LIGHTING... %d %%" % roundi(m.get_ignite_progress() * 100.0)
 		MolotovHandler.Phase.LIT:
@@ -396,7 +427,8 @@ func _update_waves(delta: float) -> void:
 			trench_text += " – CLEAR IT: %d s" % ceili(left)
 		trench_label.text = trench_text
 		_set_label_color(trench_label, TRENCH_URGENT if urgent else TRENCH_ALERT)
-		trench_label.modulate.a = 0.65 + 0.35 * sin(Time.get_ticks_msec() / (60.0 if urgent else 110.0))
+		# (Q4: it pulsed down to 30 % – too faint to read against the snow by day)
+		trench_label.modulate.a = 0.85 + 0.15 * sin(Time.get_ticks_msec() / (60.0 if urgent else 110.0))
 	enemies_label.text = "Enemies: %d" % waves.alive_count
 	test_tag.visible = _director != null and _director.test_wave > 0
 	var next: float = waves.get_time_to_next_wave()

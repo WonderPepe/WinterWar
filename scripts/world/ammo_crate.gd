@@ -10,6 +10,11 @@ func _ready() -> void:
 	add_to_group("ammo_crates")
 
 
+## Q6: false when he already has all the spare ammunition and bandages he can carry (no prompt then).
+func is_needed_by(p: Player) -> bool:
+	return p.bandages < p.max_bandages or not p.weapons.is_reserve_full()
+
+
 ## Host: give the player full spare ammo and bandages.
 func resupply(p: Player) -> void:
 	if not multiplayer.is_server():

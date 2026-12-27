@@ -344,7 +344,7 @@ func _make_blood_spray() -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emitting = false
 	p.one_shot = true
-	p.explosiveness = 0.9
+	p.explosiveness = 1.0 # Q1 (see ArtilleryBarrage._burst)
 	p.local_coords = false
 	p.direction = Vector3.UP # turned to point along the bullet's way
 	p.amount = 14
@@ -606,7 +606,7 @@ func _make_spray(surface: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emitting = false
 	p.one_shot = true
-	p.explosiveness = 0.95
+	p.explosiveness = 1.0 # Q1 (see ArtilleryBarrage._burst)
 	p.local_coords = false
 	p.direction = Vector3.UP # turned to point along the surface normal
 	var q := QuadMesh.new()
@@ -712,7 +712,7 @@ static func make_smoke_emitter(tex: Texture2D) -> CPUParticles3D:
 	p.one_shot = true
 	p.amount = 6
 	p.lifetime = 1.8
-	p.explosiveness = 0.9
+	p.explosiveness = 1.0 # Q1 (see ArtilleryBarrage._burst)
 	p.local_coords = false
 	p.direction = Vector3.FORWARD
 	p.spread = 12.0

@@ -448,6 +448,14 @@ func start_reload_now() -> void:
 		_start_reload(w)
 
 
+## Q6: true when an ammo crate has nothing to add for any gun (magazines don't count – it doesn't fill them).
+func is_reserve_full() -> bool:
+	for i in mini(loadout.size(), reserve_ammo.size()):
+		if reserve_ammo[i] < loadout[i].starting_reserve:
+			return false
+	return true
+
+
 ## Host only: spare ammo back to the starting amount (ammo crate). Magazines stay as they are.
 func refill_reserve() -> void:
 	var reserves := PackedInt32Array()

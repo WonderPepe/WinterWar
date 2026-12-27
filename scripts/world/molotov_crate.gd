@@ -10,6 +10,11 @@ func _ready() -> void:
 	add_to_group("molotov_crates")
 
 
+## Q6: false when he already carries all the bottles he can (no prompt then).
+func is_needed_by(p: Player) -> bool:
+	return p.molotov.count < p.molotov.max_carry
+
+
 ## Host: fill up the player's bottles.
 func give(p: Player) -> void:
 	if multiplayer.is_server():

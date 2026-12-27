@@ -76,6 +76,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func open() -> void:
 	is_open = true
 	root.visible = true
+	get_tree().call_group("hud", "set_menu_open", true) # Q5: no banners behind the panel
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if NetworkManager.is_single_player():
 		get_tree().paused = true
@@ -93,6 +94,8 @@ func resume() -> void:
 func _close() -> void:
 	is_open = false
 	root.visible = false
+	if is_inside_tree():
+		get_tree().call_group("hud", "set_menu_open", false)
 	settings_menu.visible = false
 	controls_panel.visible = false
 	panel.visible = true

@@ -998,7 +998,7 @@ static func make_breath_emitter() -> CPUParticles3D:
 	p.one_shot = true
 	p.amount = 4
 	p.lifetime = 1.2
-	p.explosiveness = 0.6
+	p.explosiveness = 1.0 # Q1 (see ArtilleryBarrage._burst)
 	p.local_coords = false
 	p.direction = Vector3(0, -0.1, -1)
 	p.spread = 25.0

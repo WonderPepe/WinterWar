@@ -158,26 +158,27 @@ func get_mounted_gun() -> MountedGun:
 
 
 ## The nearest ammo crate within reach, or null (also used by the HUD prompt).
-func find_ammo_crate() -> AmmoCrate:
+## Q6: `only_needed` = skip a crate that has nothing for him (he is full).
+func find_ammo_crate(only_needed: bool = false) -> AmmoCrate:
 	var best: AmmoCrate = null
 	var best_dist: float = INF
 	for node in get_tree().get_nodes_in_group("ammo_crates"):
 		var crate := node as AmmoCrate
 		var dist: float = global_position.distance_to(crate.global_position)
-		if dist <= crate.use_distance and dist < best_dist:
+		if dist <= crate.use_distance and dist < best_dist and (not only_needed or crate.is_needed_by(self)):
 			best = crate
 			best_dist = dist
 	return best
 
 
 ## T2: the nearest box of Molotov cocktails within reach, or null (also used by the HUD prompt).
-func find_molotov_crate() -> MolotovCrate:
+func find_molotov_crate(only_needed: bool = false) -> MolotovCrate:
 	var best: MolotovCrate = null
 	var best_dist: float = INF
 	for node in get_tree().get_nodes_in_group("molotov_crates"):
 		var crate := node as MolotovCrate
 		var dist: float = global_position.distance_to(crate.global_position)
-		if dist <= crate.use_distance and dist < best_dist:
+		if dist <= crate.use_distance and dist < best_dist and (not only_needed or crate.is_needed_by(self)):
 			best = crate
 			best_dist = dist
 	return best
@@ -313,8 +314,8 @@ func _handle_mounted_gun() -> bool:
 			usable.mount(self)
 			gun = usable
 		elif usable == null:
-			var crate := find_ammo_crate()
-			var bottles := find_molotov_crate()
+			var crate := find_ammo_crate(true)
+			var bottles := find_molotov_crate(true)
 			if bottles and (crate == null or global_position.distance_to(bottles.global_position) < global_position.distance_to(crate.global_position)):
 				bottles.give(self)
 			elif crate:

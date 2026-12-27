@@ -251,6 +251,9 @@ you work on. Update this file and the right note at the end of every milestone.
   there and keeps shooting; two Molotovs on the engine deck stop it (`WaveData.heavy_tanks`, `Tank.mine_at_end`, `molotovs_needed`).
   T8 (27 Dec): its front turret looks, turns (±100°) and fires by itself – 45 mm (only standing) + machine gun (`SecondTurret`, SMK child
   `Turret2`); at least 2.5 s between any two shells. Details `notes/tank-and-molotov.md` "SMK heavy tank (T7)" / "front turret (T8)".
+  QF1 (27 Dec): the small bugs Q1–Q6 of the review of 26 Dec (project doc `claude/review-2026-12-26.md`): no smoke coming back after an
+  explosion, no scorch mark hanging over the trench, Molotov text inside the screen with the right keys, a readable trench alert, nothing
+  showing through the pause menu / end screen, no prompt at a crate when you are full. Details `notes/milestones.md` "QF1".
   Public v0.15.0 (25 Dec: the mobile battle MB1–MB4 + MP1–MP2d, W4, W5, UX9; Web preset now also with phone textures).
   Next (owner): play the public version on his phone; MB4 step 2 speed fixes if the dip list shows any. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end

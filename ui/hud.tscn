@@ -251,6 +251,7 @@ offset_left = -344.0
 offset_top = -140.0
 offset_right = -24.0
 offset_bottom = -24.0
+grow_horizontal = 0
 mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 2
