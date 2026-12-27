@@ -416,8 +416,8 @@ func _update_waves(delta: float) -> void:
 		# (UX7, owner: the banner no longer lists the enemies; it was shown when the battle began.)
 		if _announced < _last_wave and not (_director and _director.is_over()):
 			_announce(_last_wave, waves, total) # (no countdown before it, e.g. a test that starts it at once)
-		if waves.wave_tanks > 0 and not _tank_hint_shown:
-			_show_tank_hint()
+		if waves.wave_heavy_tanks > 0 or (waves.wave_tanks > 0 and not _tank_hint_shown):
+			_show_tank_hint(waves.wave_heavy_tanks > 0) # (T7: always for the SMK – it needs two bottles)
 	# UX7: announce battle n as soon as the player is in the trench for it (the start of the match
 	# after the loading screen, or when the between-battles briefing closes) – not when its attack begins.
 	var upcoming: int = waves.wave_number + (1 if waves.get_time_to_next_wave() > 0.0 else 0)
@@ -523,13 +523,15 @@ func _update_day_screen() -> void:
 
 ## The first battle with tanks: tells where the Molotov cocktails are and how to use them.
 ## The keys come from the Input Map (the same names as the Controls screen).
-func _show_tank_hint() -> void:
+func _show_tank_hint(heavy: bool = false) -> void:
 	_tank_hint_shown = true
 	_tank_hint_left = tank_hint_time
 	_tank_hint_wait = _banner_left
 	var k := ControlsPanel.key_text
 	tank_hint.text = "TANKS ARE COMING!\nMolotov cocktails are in boxes in the trench – walk up to one and press [%s]\n[%s] bottle in hand  ·  hold [%s] to light it\n[%s] throw – aim for the engine deck at the back" \
 			% [k.call("interact"), k.call("molotov"), k.call("aim"), k.call("fire")]
+	if heavy:
+		tank_hint.text += "\nThe big SMK tank needs TWO bottles on its engine deck"
 
 
 func _show_message(text: String) -> void:

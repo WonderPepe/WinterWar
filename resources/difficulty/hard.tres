@@ -18,7 +18,8 @@ mg_teams = 2
 script = ExtResource("2_itd1v")
 riflemen = 12
 officers = 1
-tanks = 2
+tanks = 1
+heavy_tanks = 1
 
 [sub_resource type="Resource" id="Resource_ui65m"]
 script = ExtResource("2_itd1v")

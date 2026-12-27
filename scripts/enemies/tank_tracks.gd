@@ -15,7 +15,7 @@ extends Node3D
 @export var pool_size: int = 640 ## Strips in the pool (640 × 1.5 m ≈ four tanks driving the whole field).
 @export var strip_length: float = 1.5 ## A new strip every this many metres.
 @export var strip_width: float = 2.6 ## Whole width of a strip (both ruts and the snow between).
-@export var rut_centre_m: float = 1.02 ## Each rut's middle is this far from the tank's centre line.
+@export var rut_centre_m: float = 1.02 ## Each rut's middle is this far from the tank's centre line (T7: a wider tank's strips are stretched).
 @export var rut_width_m: float = 0.34
 @export var lift: float = 0.05 ## Metres above the ground.
 @export var color: Color = Color(0.52, 0.57, 0.68) ## Pressed snow in the ruts (it is lit like the snow around it).
@@ -75,7 +75,7 @@ func _process(delta: float) -> void:
 		if driven < strip_length:
 			continue
 		if driven <= strip_length * 3.0: # (more = it was put somewhere else at once: no track)
-			_lay(from, pos)
+			_lay(from, pos, (tank as Tank).track_centre_m if tank is Tank else rut_centre_m)
 		_last[id] = pos
 	_check -= delta
 	if _check > 0.0:
@@ -109,8 +109,9 @@ func strip_transform(i: int) -> Transform3D:
 	return _placed[i]
 
 
-## One strip on the ground from `from` to `to`.
-func _lay(from: Vector3, to: Vector3) -> void:
+## One strip on the ground from `from` to `to`; `centre_m` = the tank's own distance from its centre line to
+## the middle of a track.
+func _lay(from: Vector3, to: Vector3, centre_m: float = rut_centre_m) -> void:
 	var terrain := get_tree().get_first_node_in_group("terrain") as TerrainGenerator
 	var mid: Vector3 = (from + to) * 0.5
 	var flat := Vector3(to.x - from.x, 0.0, to.z - from.z)
@@ -121,14 +122,14 @@ func _lay(from: Vector3, to: Vector3) -> void:
 	# The ground at the strip's front, back and under the two ruts.
 	var h_front: float = _ground(terrain, mid + dir * half_l, to.y)
 	var h_back: float = _ground(terrain, mid - dir * half_l, from.y)
-	var h_left: float = _ground(terrain, mid - right * rut_centre_m, mid.y)
-	var h_right: float = _ground(terrain, mid + right * rut_centre_m, mid.y)
+	var h_left: float = _ground(terrain, mid - right * centre_m, mid.y)
+	var h_right: float = _ground(terrain, mid + right * centre_m, mid.y)
 	var forward3: Vector3 = Vector3(dir.x * length, h_front - h_back, dir.z * length).normalized()
-	var right3: Vector3 = Vector3(right.x * rut_centre_m * 2.0, h_right - h_left, right.z * rut_centre_m * 2.0).normalized()
+	var right3: Vector3 = Vector3(right.x * centre_m * 2.0, h_right - h_left, right.z * centre_m * 2.0).normalized()
 	var up: Vector3 = right3.cross(forward3).normalized()
 	right3 = forward3.cross(up).normalized()
 	# Stretched a little along its length so it reaches exactly from `from` to `to` (no gaps).
-	var strip_basis := Basis(right3, up, -forward3 * (length / strip_length))
+	var strip_basis := Basis(right3 * (centre_m / rut_centre_m), up, -forward3 * (length / strip_length))
 	var y: float = (h_front + h_back + h_left + h_right) / 4.0 + lift
 	_placed[_next] = Transform3D(strip_basis, Vector3(mid.x, y, mid.z))
 	_mm.set_instance_transform(_next, _placed[_next])

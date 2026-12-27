@@ -172,3 +172,7 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   even while hidden; the same for changing a StyleBox or a label's text twice in a frame. Set only on a change
   (`HUD._set_label_color`): HUD script 453 → 171 µs per frame in the cloud.
 - (MP1) Headless Godot keeps no MultiMesh transforms (`get_instance_transform` gives nothing useful).
+- T7: `TerrainGenerator.get_height()` is −1.4 over the whole strip z ≈ 52.5–66 (cut away under the earthworks), also where solid
+  ground stands in front of the trench: near the trench measure heights with a ray (`Tank._surface`), and find the trench itself
+  with rays too (`test_t7._in_trench`; in front of the bunker / middle route it lies at z ≈ 60–64).
+- T7: a `material_overlay` is drawn on the mesh as it is – not moved by the surface's own vertex shader (star patterns on wrecks).

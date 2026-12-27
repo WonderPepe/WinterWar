@@ -163,7 +163,7 @@ func _lag_sim() -> void:
 
 func _scenes() -> void:
 	for path in ["res://scenes/enemies/soviet_rifleman.tscn", "res://scenes/enemies/soviet_officer.tscn",
-			"res://scenes/enemies/soviet_mg_gunner.tscn", "res://scenes/enemies/soviet_tank.tscn", "res://scenes/player.tscn"]:
+			"res://scenes/enemies/soviet_mg_gunner.tscn", "res://scenes/enemies/soviet_tank.tscn", "res://scenes/enemies/soviet_smk.tscn", "res://scenes/player.tscn"]:
 		var n: Node = load(path).instantiate()
 		var sm := n.get_node_or_null("Smoother") as NetSmoother
 		var cfg: SceneReplicationConfig = (n.get_node("StateSync") as MultiplayerSynchronizer).replication_config

@@ -1,4 +1,4 @@
-# T-26 tank and Molotov cocktail (T1, T2, T3), armour (T5), climbing out of the trench (C1), running tracks (T6)
+# T-26 tank and Molotov cocktail (T1, T2, T3), armour (T5), climbing out of the trench (C1), running tracks (T6), SMK heavy tank (T7, T8)
 
 Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to date.
 
@@ -289,3 +289,42 @@ close up they can – also in battle 6, where the lit snow patches show the move
   tank from the first camera spot). `check_web_pack.gd` T6 checks. `web_smoke_test.py` stops
   while the loading screen is still up (software WebGL is slow): to see the warm-up shaders
   compile in the browser, run a copy with the last wait raised to ~200 s.
+
+## SMK heavy tank (T7) – how it is built
+Owner 2026-12-26: his model, simplified, in ONE battle: battle 3 = one SMK + one T-26 (was two T-26s), every difficulty; two
+Molotovs break it; it runs onto a mine where the T-26 stops near the trench, the track breaks and it goes on shooting there.
+Plan: project doc `claude/plan-smk-tank.md`. The front turret: T8 below.
+- Same script: `scenes/enemies/soviet_smk.tscn` = `tank.gd` with other numbers. New exports (defaults = the T-26, unchanged):
+  `turret_part` / `gun_part` (mesh names), `stop_short_m` 2.1 (nose where a T-26's is, z ≈ 51.3), `track_centre_m` (ruts),
+  `front_block_deg` 25 / `front_block_min_deg` −14 (the gun can't be lowered into the front turret; else −19), `molotovs_needed` 2,
+  `mine_at_end`, `mine_*`, `shell_burst_strength`, `gun_sound_pitch` / `engine_sound_pitch` 0.8 (T-26 recordings, lower),
+  `crew_count` 4, `crew_exit_side_m`, `smoke_point`. 1.6 m/s, turret 3 / 6 / 10 °/s, shell 2 m deadly / 8 m harmful, 9–14 s.
+  The scene is written by hand (`build_scenes.gd` only knows its path). Six simple collision shapes.
+- In the battle: `WaveData.heavy_tanks` (battle 3: 1), synced `WaveSpawner.wave_heavy_tanks`; the T-26 first, the SMK
+  `tank_interval` later (`spawn_heavy_tank()`), always on the middle route (`heavy_route` 1), which `reserved_route` keeps free of
+  the T-26. An old wreck there is cleared first. HUD hint gets a last line ("needs TWO bottles").
+- Mine: at the end of the route the host sets `track_broken` (synced); every computer shows the bang (`_show_burst`), swaps
+  `track_L` for `broken_track_L` and lays `loose_track_L` on the ground ahead (rays, `_surface`: the terrain is cut away under
+  the earthworks from z ≈ 52.5). The hull swings 6° to the left and leans 2.5°, crew dazed 3 s, then AT_TRENCH as usual. No damage
+  to soldiers from the mine.
+- Two bottles: `deck_hits` (synced). The first makes the engine smoke for good (`DeckSmoke`) and blinds the crew 4 s; the second
+  → `ignite()`. Bottles elsewhere never count.
+- Model `assets/models/vehicles/smk/` (Sketchfab "Tank SMK ww2", lm9241221, CC-BY 4.0): 7,489 triangles / 9 meshes in use
+  (original 2,360,499 / 435, no textures) + 444 hidden ones for the broken track. One baked picture + normal map (1024 px),
+  a track link picture (118 repeats). Made by `tools/smk/` (README there). Rear machine gun = a DT, as in Finland.
+- `TrackAnimator` / its shaders unchanged but for numbers in the scene; **fix for both tanks:** a wreck's wheels go back to angle 0
+  (the dark overlay is drawn on the unturned wheels – star patterns).
+- Warm-up: the SMK too (`ShaderWarmup`; its normal map is a new kind of material). Loaded with the game scene like the T-26.
+- `tools/test_t7.gd`, `tools/shots_t7.gd <folder>` (needs `--fixed-fps 60`). For testing in the editor: Test Mode, battle 3.
+
+## The SMK's front turret (T8) – how it is built
+Owner 2026-12-27: "lower turret did not move and shoot."
+- `SecondTurret` (`scripts/enemies/second_turret.gd`, SMK child `Turret2`: Eye, GunPivot → Muzzle, DtMuzzle, GunSound, DtSound).
+  Host only: own senses 4×/s, own aim, own weapons; the tank still decides state, blindness, forest, end of battle.
+- Turns ±100° (never through the main turret, plain numbers, no wrapping), 10 °/s after a target, 5 °/s searching (±60°), reaction
+  0.5–1 s. With several players in sight it prefers one the main turret isn't aiming at. Gun −16° … +20°.
+- DT: bursts 4–9, pauses 1–2.2 s, also while driving. 45 mm: only while the tank stands, 9–14 s, T-26 burst (1.5 / 6 m).
+  `Tank.shell_gap_time` 2.5 s between any two shells of the tank, so there is always time to duck.
+- Shared with `tank.gd`: `fire_shell()`, `fire_dt_round()`, `show_dt_round()`, `may_fire_shell()` (cut out of the old functions; the
+  T-26 behaves as before). Synced: `Turret2:turret_yaw`, `Turret2:gun_pitch` (before `net_stamp`).
+- `tools/test_t8.gd`; co-op part in `test_coop.gd`; pictures in `shots_t7.gd` (`6b`, `6c_low_*`).

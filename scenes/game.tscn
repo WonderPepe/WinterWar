@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/weapons/impact_effects.gd" id="6_js0lu"]
 [ext_resource type="Script" path="res://scripts/enemies/tank_spawner.gd" id="7_gxtfn"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/soviet_tank.tscn" id="8_twgab"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/soviet_smk.tscn" id="8_smk01"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/soviet_rifleman.tscn" id="9_02fa5"]
 [ext_resource type="Script" path="res://scripts/enemies/body_keeper.gd" id="30_v10bk"]
 [ext_resource type="Script" path="res://scripts/enemies/tank_tracks.gd" id="31_v10tt"]
@@ -64,6 +65,9 @@ properties/7/replication_mode = 2
 properties/8/path = NodePath(".:waiting_for_readers")
 properties/8/spawn = true
 properties/8/replication_mode = 2
+properties/9/path = NodePath(".:wave_heavy_tanks")
+properties/9/spawn = true
+properties/9/replication_mode = 2
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_n8ral"]
 properties/0/path = NodePath(".:difficulty")
@@ -133,12 +137,13 @@ spawn_path = NodePath("../Enemies")
 [node name="Tanks" type="Node3D" parent="." unique_id=1422621001]
 
 [node name="TankNodeSpawner" type="MultiplayerSpawner" parent="." unique_id=127201748]
-_spawnable_scenes = PackedStringArray("res://scenes/enemies/soviet_tank.tscn")
+_spawnable_scenes = PackedStringArray("res://scenes/enemies/soviet_tank.tscn", "res://scenes/enemies/soviet_smk.tscn")
 spawn_path = NodePath("../Tanks")
 
 [node name="TankSpawner" type="Node" parent="." unique_id=1905857686 node_paths=PackedStringArray("tanks_root", "crew_root")]
 script = ExtResource("7_gxtfn")
 tank_scene = ExtResource("8_twgab")
+heavy_tank_scene = ExtResource("8_smk01")
 tanks_root = NodePath("../Tanks")
 crew_scene = ExtResource("9_02fa5")
 crew_root = NodePath("../Enemies")

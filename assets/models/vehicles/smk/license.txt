@@ -1,0 +1,11 @@
+Model Information:
+* title:	Tank SMK ww2
+* source:	https://sketchfab.com/3d-models/tank-smk-ww2-4a26c7e72cb046e9a5f1f28d22d4bc59
+* author:	lm9241221 (https://sketchfab.com/lm9241221)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Tank SMK ww2" (https://sketchfab.com/3d-models/tank-smk-ww2-4a26c7e72cb046e9a5f1f28d22d4bc59) by lm9241221 (https://sketchfab.com/lm9241221) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

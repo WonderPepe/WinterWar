@@ -56,6 +56,7 @@ var wave_riflemen: int = 0
 var wave_officers: int = 0
 var wave_mg_teams: int = 0
 var wave_tanks: int = 0 ## T3
+var wave_heavy_tanks: int = 0 ## T7: the SMK
 ## L3: true while the players must first clear the Soviets out of the trench (battle 6).
 var retaking: bool = false
 ## NET1 fix: whole seconds until the next wave (0 while a wave runs). The countdown itself
@@ -78,6 +79,7 @@ var _mg_count: int = 0
 var _spawned_total: int = 0
 var _rng := RandomNumberGenerator.new()
 var _tank_times: Array[float] = [] # T3: wave clock times when the next tanks set off
+var _heavy_to_come: int = 0 # T7: this many of them, the last ones, are SMKs
 var _wave_clock: float = 0.0
 var _release_timer: float = 0.0
 var _retake_cleared: bool = false # L3: the trench is ours again – waiting `retake_pause` for the wave
@@ -199,6 +201,7 @@ func _start_retake(w: WaveData) -> void:
 	wave_officers = w.occupy_officers
 	wave_mg_teams = w.occupy_mg_teams
 	wave_tanks = 0
+	wave_heavy_tanks = 0
 	_retake_cleared = false
 	retaking = true
 	_phase = Phase.RETAKE
@@ -288,12 +291,15 @@ func _launch_wave(w: WaveData) -> void:
 	wave_officers = w.officers
 	wave_mg_teams = w.mg_teams
 	wave_tanks = w.tanks
+	wave_heavy_tanks = w.heavy_tanks
 	var tank_spawner := get_tree().get_first_node_in_group("tank_spawner") as TankSpawner
 	if tank_spawner:
 		tank_spawner.clear_old_wrecks() # normally already done behind the black day screen
+		tank_spawner.reserved_route = tank_spawner.heavy_route if w.heavy_tanks > 0 else -1 # T7
 	_wave_clock = 0.0
 	_tank_times.clear()
-	for i in w.tanks:
+	_heavy_to_come = w.heavy_tanks
+	for i in w.tanks + w.heavy_tanks: # (T7: the T-26s first, then the SMK)
 		_tank_times.append(first_tank_delay + i * tank_interval)
 	_queue = _make_groups(w)
 	_left_to_spawn = w.total_soldiers()
@@ -343,7 +349,12 @@ func _send_tanks() -> void:
 		return
 	_tank_times.remove_at(0)
 	var spawner := get_tree().get_first_node_in_group("tank_spawner") as TankSpawner
-	if spawner:
+	if spawner == null:
+		return
+	if _tank_times.size() < _heavy_to_come: # T7: only heavy tanks are left in the list
+		_heavy_to_come -= 1
+		spawner.spawn_heavy_tank()
+	else:
 		spawner.spawn_wave_tank()
 
 

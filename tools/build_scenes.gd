@@ -892,9 +892,11 @@ func _build_game() -> Node:
 	var tank_node_spawner: MultiplayerSpawner = _add(g, MultiplayerSpawner.new(), "TankNodeSpawner")
 	tank_node_spawner.spawn_path = NodePath("../Tanks")
 	tank_node_spawner.add_spawnable_scene("res://scenes/enemies/soviet_tank.tscn")
+	tank_node_spawner.add_spawnable_scene("res://scenes/enemies/soviet_smk.tscn") # T7 (this scene is edited by hand)
 	var tank_spawner: Node = _add(g, Node.new(), "TankSpawner")
 	tank_spawner.set_script(load("res://scripts/enemies/tank_spawner.gd"))
 	tank_spawner.set("tank_scene", load("res://scenes/enemies/soviet_tank.tscn"))
+	tank_spawner.set("heavy_tank_scene", load("res://scenes/enemies/soviet_smk.tscn"))
 	tank_spawner.set("tanks_root", tanks)
 	tank_spawner.set("crew_scene", load("res://scenes/enemies/soviet_rifleman.tscn"))
 	tank_spawner.set("crew_root", enemies)
@@ -925,6 +927,7 @@ func _build_game() -> Node:
 		[".:wave_officers", true, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE],
 		[".:wave_mg_teams", true, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE],
 		[".:wave_tanks", true, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE],
+		[".:wave_heavy_tanks", true, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE],
 		[".:retaking", true, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE], # L3
 		[".:next_wave_seconds", true, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE], # NET1 fix
 		[".:waiting_for_readers", true, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE], # NET2
@@ -1457,11 +1460,11 @@ func _build_target_dummy(mats: Dictionary) -> Node:
 ## rebalanced by the owner 2026-11-09: tanks in battles 3 (2), 5 (1), 7 (2); barrages in 5–8 and 10;
 ## air raids in 4, 8 and 10; Normal = Easy + 1 rifleman, Hard = Easy + 2; the same on every difficulty).
 const WAVE_LISTS := {
-	"Easy": [[8, 1, 0, 0, 0], [10, 1, 2, 0, 0], [10, 1, 0, 0, 2], [14, 1, 2, 0, 0], [10, 1, 1, 1, 1],
+	"Easy": [[8, 1, 0, 0, 0], [10, 1, 2, 0, 0], [10, 1, 0, 0, 1, 1], [14, 1, 2, 0, 0], [10, 1, 1, 1, 1],
 		[14, 2, 1, 1, 0], [16, 2, 1, 1, 2], [18, 2, 0, 1, 0], [20, 2, 2, 0, 0], [22, 2, 2, 1, 0]],
-	"Normal": [[9, 1, 0, 0, 0], [11, 1, 2, 0, 0], [11, 1, 0, 0, 2], [15, 1, 2, 0, 0], [11, 1, 1, 1, 1],
+	"Normal": [[9, 1, 0, 0, 0], [11, 1, 2, 0, 0], [11, 1, 0, 0, 1, 1], [15, 1, 2, 0, 0], [11, 1, 1, 1, 1],
 		[15, 2, 1, 1, 0], [17, 2, 1, 1, 2], [19, 2, 0, 1, 0], [21, 2, 2, 0, 0], [23, 2, 2, 1, 0]],
-	"Hard": [[10, 1, 0, 0, 0], [12, 1, 2, 0, 0], [12, 1, 0, 0, 2], [16, 1, 2, 0, 0], [12, 1, 1, 1, 1],
+	"Hard": [[10, 1, 0, 0, 0], [12, 1, 2, 0, 0], [12, 1, 0, 0, 1, 1], [16, 1, 2, 0, 0], [12, 1, 1, 1, 1],
 		[16, 2, 1, 1, 0], [18, 2, 1, 1, 2], [20, 2, 0, 1, 0], [22, 2, 2, 0, 0], [24, 2, 2, 1, 0]],
 }
 ## L3: battles that start with the Soviets holding the west half of the trench: battle number ->
@@ -1490,7 +1493,7 @@ func _make_difficulty_data() -> void:
 		r.enemy_damage_multiplier = d[7]
 		var waves: Array[WaveData] = []
 		for w: Array in WAVE_LISTS[d[0]]:
-			var wd: WaveData = WaveData.new().make(w[0], w[1], w[2], w[3] == 1, w[4])
+			var wd: WaveData = WaveData.new().make(w[0], w[1], w[2], w[3] == 1, w[4], w[5] if w.size() > 5 else 0)
 			var occ: Array = RETAKE_LISTS[d[0]].get(waves.size() + 1, [])
 			if not occ.is_empty():
 				wd.occupy(occ[0], occ[1], occ[2])

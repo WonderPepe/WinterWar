@@ -45,6 +45,8 @@ func run() -> void:
 		[(load("res://resources/difficulty/normal.tres") as DifficultyData).waves[4].barrage, "barrage flags kept in the export"],
 		[(load("res://resources/difficulty/normal.tres") as DifficultyData).waves[6].tanks == 2, "T3: tanks per wave kept in the export"],
 		[ResourceLoader.exists("res://scenes/enemies/soviet_tank.tscn"), "T1: tank scene in the export"],
+		[(load("res://assets/models/vehicles/smk/model.gltf") as PackedScene).instantiate().find_child("broken_track_L", true, false) != null, "T7: SMK model with its broken track in the export"],
+		[(load("res://resources/difficulty/normal.tres") as DifficultyData).waves[2].heavy_tanks == 1, "T7: the SMK is in battle 3"],
 		[(load("res://assets/models/vehicles/t26/model.gltf") as PackedScene).instantiate().find_child("vertices_001", true, false) != null, "T1: T-26 turret part in the export"],
 		[(load("res://assets/audio/tank/engine_a.ogg") as AudioStreamOggVorbis).loop, "T1: tank engine loop in the export"],
 		[ResourceLoader.exists("res://assets/audio/tank/dt_shot.ogg") and ResourceLoader.exists("res://assets/audio/tank/gun_bang.ogg"), "T1: tank gun sounds in the export"],

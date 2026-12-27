@@ -246,6 +246,11 @@ you work on. Update this file and the right note at the end of every milestone.
   action read from the Input Map) on the loading screen of a NEW campaign only (`LoadingScreen.is_new_campaign`; Close / Show
   controls, clicks on it never start the battle) and in Controls (main + pause menu) instead of the text list; phones keep the
   touch list. Details `notes/day-screen.md` "UX9".
+  T7 (26 Dec, owner): the SMK heavy tank, battle 3 only (one SMK + one T-26): same `tank.gd`, scene `soviet_smk.tscn`, his Sketchfab
+  model rebuilt from 2.36 million to 7,489 triangles (`tools/smk/`); a mine at the end of its route breaks the left track, it stays
+  there and keeps shooting; two Molotovs on the engine deck stop it (`WaveData.heavy_tanks`, `Tank.mine_at_end`, `molotovs_needed`).
+  T8 (27 Dec): its front turret looks, turns (±100°) and fires by itself – 45 mm (only standing) + machine gun (`SecondTurret`, SMK child
+  `Turret2`); at least 2.5 s between any two shells. Details `notes/tank-and-molotov.md` "SMK heavy tank (T7)" / "front turret (T8)".
   Public v0.15.0 (25 Dec: the mobile battle MB1–MB4 + MP1–MP2d, W4, W5, UX9; Web preset now also with phone textures).
   Next (owner): play the public version on his phone; MB4 step 2 speed fixes if the dip list shows any. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
@@ -326,6 +331,6 @@ you work on. Update this file and the right note at the end of every milestone.
 - `soldiers-effects-sound.md` – soldier mesh/poses, impact effects, audio buses, background sounds, bodies that stay (V10b) + baked body batches (V10c), Finnish soldier body for the other players (NET2b), hit information (HR1), wound reactions + blood (HR2), death falls (HR3) + settle / puffs / last cry (HR4)
 - `battle.md` – MatchDirector, assault, ammo/bandages, dusk, waves, suppression, officers, MGs, artillery, air raid (A1), saved run / retry / continue (D1), hand grenades (GR1) + throwing them back (GR2) + round a corner in the trench (GR3), trench countdown (TC1), bayonet charge (MC2) + death scene (MC4)
 - `day-screen.md` – main menu (UX5), controls picture (UX9), battle briefings (B1), photos, day screen
-- `tank-and-molotov.md` – T-26 tank (T1), Molotov cocktail (T2), tanks in the waves (T3), turret feel (T4), armour stops enemy fire (T5), climbing out of the trench (C1), tank tracks (V10b), running tracks + turning wheels (T6)
+- `tank-and-molotov.md` – T-26 tank (T1), Molotov cocktail (T2), tanks in the waves (T3), turret feel (T4), armour stops enemy fire (T5), climbing out of the trench (C1), tank tracks (V10b), running tracks + turning wheels (T6), SMK heavy tank (T7) + its front turret (T8)
 - `gotchas.md` – full list of lessons learned
 - `tools.md` – helper tools and tests

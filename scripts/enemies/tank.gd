@@ -12,6 +12,11 @@ extends AnimatableBody3D
 ##   BURNING   – (T2) a Molotov cocktail on the engine deck: stops, stops firing, the engine
 ##               burns, the crew bail out and run; after `burn_time` s → DESTROYED.
 ##   DESTROYED – stops, goes dark, smokes for the rest of the game (also debug key F10).
+##
+## T7: the same script also drives the SMK heavy tank (scenes/enemies/soviet_smk.tscn, battle 3 only). What
+## differs is only numbers and switches in the Inspector: slower, a 76 mm gun, TWO Molotovs on the engine deck
+## (`molotovs_needed`), and a Finnish mine at the end of its route (`mine_at_end`): the left track breaks, the tank
+## is stuck there for good and goes on shooting (`track_broken`).
 ## Like the soldiers, all thinking, moving and shooting happens on the HOST. Other computers
 ## get the position, facing, turret/gun angles and state through StateSync and only draw it.
 
@@ -37,6 +42,13 @@ const BULLET_MASK := 0b10011 ## world + players + armour: what enemy bullets and
 @export var track_half_length: float = 1.8 ## Ground is sampled this far in front of / behind the centre...
 @export var track_half_width: float = 1.0 ## ...and this far to the sides (for tilting over bumps).
 
+@export var stop_short_m: float = 0.0 ## T7: stops this much before the route's end (a longer tank: its nose ends up where a T-26's does).
+@export var track_centre_m: float = 1.02 ## The middle of each track, from the centre line (the ruts in the snow: TankTracks).
+
+@export_group("Model parts (T7)")
+@export var turret_part: String = "vertices_001" ## Name of the turret mesh in the model...
+@export var gun_part: String = "gun_08Shape" ## ...and of the gun mesh.
+
 @export_group("Turret and sight")
 @export var turret_idle_deg: float = 4.0 ## Turret traverse (hand-cranked) while searching: deg/s.
 @export var turret_track_deg: float = 8.0 ## ...while following a target.
@@ -53,6 +65,9 @@ const BULLET_MASK := 0b10011 ## world + players + armour: what enemy bullets and
 @export var gun_speed_deg: float = 14.0 ## Gun elevation speed.
 @export var gun_min_deg: float = -14.0 ## (The real T-26 managed about -6°; more so it can fire into the trench from 3 m closer.)
 @export var gun_max_deg: float = 22.0
+## T7: with a second turret in front, the gun can't be lowered over it: turned less than this from straight ahead...
+@export var front_block_deg: float = 0.0 ## (0 = nothing in the way)
+@export var front_block_min_deg: float = -14.0 ## ...the gun goes no lower than this.
 @export var vision_range_m: float = 260.0 ## Players further than this are not noticed.
 @export var spot_time: float = 1.5 ## Seconds a player must be in sight before the crew opens fire.
 @export var crouch_spot_multiplier: float = 2.0 ## Crouching players take this much longer to notice.
@@ -73,7 +88,7 @@ const BULLET_MASK := 0b10011 ## world + players + armour: what enemy bullets and
 @export var dt_moving_spread_deg: float = 1.2 ## ...and wider while the tank drives.
 @export var dt_aim_tolerance_deg: float = 3.0 ## Fires once the turret points this close to the target.
 
-@export_group("45 mm gun")
+@export_group("Main gun (45 mm / SMK 76 mm)")
 @export var halt_interval_min: float = 15.0 ## Seconds between stops to fire the main gun...
 @export var halt_interval_max: float = 25.0
 @export var halt_min_distance_m: float = 20.0 ## ...only if the target is at least this far away.
@@ -86,6 +101,13 @@ const BULLET_MASK := 0b10011 ## world + players + armour: what enemy bullets and
 @export var shell_kill_radius_m: float = 1.5 ## This close to the burst = dead.
 @export var shell_harm_radius_m: float = 6.0 ## Hurt up to this far (if the blast can reach you).
 @export var shell_near_damage: float = 80.0 ## Just outside the kill radius (falls to 10 at the edge).
+@export_range(0.0, 1.0) var shell_burst_strength: float = 0.25 ## Look of the burst: size of the flash and clouds, camera shake.
+
+@export var shell_gap_time: float = 2.5 ## T8: at least this long between any two shells of this tank (it can have two guns).
+
+@export_group("Sound (T7)")
+@export var gun_sound_pitch: float = 1.0 ## Lower = a bigger gun (the shot and the burst).
+@export var engine_sound_pitch: float = 1.0 ## Lower = a bigger engine.
 
 @export_group("Trench edge")
 @export var sweep_angle_deg: float = 55.0 ## With nobody in sight, the turret searches this far left/right.
@@ -94,13 +116,26 @@ const BULLET_MASK := 0b10011 ## world + players + armour: what enemy bullets and
 ## The engine deck (model space, metres): a bottle bursting inside this box sets the tank on
 ## fire. T-26: the flat rear deck with the engine louvres, behind the turret.
 @export var engine_deck: AABB = AABB(Vector3(-1.15, 1.1, 0.9), Vector3(2.3, 0.8, 1.55))
+@export var molotovs_needed: int = 1 ## T7: bottles on the engine deck before it burns (SMK 2). The earlier ones make it smoke.
 @export var burn_time: float = 20.0 ## Seconds of fire before it is a wreck.
 @export var blind_time: float = 4.0 ## Fire on the armour elsewhere: the crew can't see / shoot.
 @export var crew_count: int = 3
+@export var crew_exit_side_m: float = 1.7 ## They climb down this far to the left / right of the centre line.
+@export var smoke_point: Vector3 = Vector3(0.0, 1.6, 1.3) ## Where the wreck's smoke rises (over the engine deck).
 @export var crew_delay_min: float = 2.0 ## The crew bail out this many seconds after it catches fire.
 @export var crew_delay_max: float = 4.0
 @export var crew_panic_min: float = 6.0 ## Then they run back towards the forest for this long.
 @export var crew_panic_max: float = 10.0
+
+@export_group("Mine (T7)")
+## A Finnish mine lies where the tank would stop at the trench: it breaks the left track. The tank can't move any
+## more, but its crew goes on shooting until it burns.
+@export var mine_at_end: bool = false
+@export var mine_point: Vector3 = Vector3(-1.36, 0.0, -2.9) ## Under the left track's front wheels (model space).
+@export var mine_strength: float = 0.5 ## Look of the explosion (see shell_burst_strength).
+@export var mine_daze_time: float = 3.0 ## The crew needs this long before it shoots again.
+@export var mine_slew_deg: float = 6.0 ## The hull swings this far towards the broken track...
+@export var mine_lean_deg: float = 2.5 ## ...and leans over on that side.
 
 # --- Synced from the host by StateSync ---
 var state: State = State.ADVANCE:
@@ -108,6 +143,11 @@ var state: State = State.ADVANCE:
 var turret_yaw: float = 0.0 ## Radians, relative to the hull (0 = straight ahead).
 var gun_pitch: float = 0.0 ## Radians, up = positive.
 var drive_speed: float = 0.0 ## m/s now (engine sound).
+
+var track_broken: bool = false: ## T7: the mine went off (synced: every computer shows it by itself).
+	set = _set_track_broken
+var deck_hits: int = 0: ## T7: Molotovs on the engine deck so far (synced: the engine smokes after the first).
+	set = _set_deck_hits
 
 ## Host: the route this tank follows (set by the TankSpawner before it is added).
 var route: Path3D = null
@@ -140,6 +180,7 @@ var _turret_hold_until: float = 0.0 # the crew is still reacting: no turning bef
 var _aimed_target: Player = null
 var _was_behind: bool = false
 var _next_gun_shot: float = 0.0
+var _next_shell_at: float = 0.0 # T8
 var _after_shot_until: float = -1.0
 var _dt_burst_left: int = 0
 var _dt_next_round: float = 0.0
@@ -152,6 +193,8 @@ var _blind_until: float = -1.0
 var _burn_until: float = 0.0
 var _next_crew: float = 0.0
 var _engine_fire: Node3D
+var _deck_smoke: CPUParticles3D # T7: after the first of two bottles
+var _slew_to: float = 0.0 # T7: heading after the mine (host)
 var _rng := RandomNumberGenerator.new()
 
 # --- Visuals (every computer) ---
@@ -193,17 +236,25 @@ func _ready() -> void:
 	_rng.randomize()
 	_dt_ammo = dt_magazine
 	_split_model()
+	for part_name: String in ["broken_track_L", "loose_track_L"]:
+		var hidden_part := model.find_child(part_name, true, false) as Node3D
+		if hidden_part:
+			hidden_part.visible = false # T7: only after the mine
 	_setup_sounds()
 	if multiplayer.is_server():
 		_next_halt = _rng.randf_range(halt_interval_min * 0.5, halt_interval_max * 0.5)
 		if route and route.curve:
-			_route_length = route.curve.get_baked_length()
+			_route_length = route.curve.get_baked_length() - stop_short_m
 			_distance = -maxf(forest_approach_m, 0.0)
 			var start: Vector3 = _route_point(_distance)
 			var ahead: Vector3 = _route_point(_distance + look_ahead_m)
 			_yaw = _heading_to(start, ahead)
 			_place_on_ground(start, 0.0)
 	_apply_pivots()
+	if track_broken:
+		_show_broken_track() # joined a game where the mine had already gone off
+	if deck_hits > 0:
+		_start_deck_smoke()
 	if state == State.BURNING:
 		_start_engine_fire() # joined a game where this one was already burning
 	if state == State.DESTROYED:
@@ -213,8 +264,8 @@ func _ready() -> void:
 ## The turret and the gun are separate parts of the glTF model. They are taken out of the
 ## model's own (scaled, rotated) node chain and made to follow TurretPivot / GunPivot instead.
 func _split_model() -> void:
-	_turret_mesh = model.find_child("vertices_001", true, false) as Node3D
-	_gun_mesh = model.find_child("gun_08Shape", true, false) as Node3D
+	_turret_mesh = model.find_child(turret_part, true, false) as Node3D
+	_gun_mesh = model.find_child(gun_part, true, false) as Node3D
 	for part in [_turret_mesh, _gun_mesh]:
 		if part == null:
 			push_warning("Tank: turret/gun part missing from the model")
@@ -233,6 +284,7 @@ func _setup_sounds() -> void:
 	gun_sound.stream = gun if gun else load(SOUNDS_DIR + "gun_bang.ogg")
 	var dt: AudioStream = RecordedSounds.pick("tank_dt")
 	dt_sound.stream = dt if dt else load(SOUNDS_DIR + "dt_shot.ogg")
+	gun_sound.pitch_scale = gun_sound_pitch
 	engine_sound.play(randf() * 5.0)
 	_setup_turret_sounds()
 
@@ -296,7 +348,7 @@ func _process(delta: float) -> void:
 		light.light_energy = 1.6 + randf() * 0.9 # flickering flames
 	# Engine: idles low when standing, revs up when driving.
 	var t: float = clampf(drive_speed / maxf(speed, 0.1), 0.0, 1.0)
-	engine_sound.pitch_scale = lerpf(0.82, 1.0, t)
+	engine_sound.pitch_scale = lerpf(0.82, 1.0, t) * engine_sound_pitch
 	engine_sound.volume_db = lerpf(-5.0, 0.0, t)
 
 
@@ -380,6 +432,8 @@ func _think(_delta: float) -> void:
 	match state:
 		State.ADVANCE, State.SUPPRESS:
 			if at_end:
+				if mine_at_end and not track_broken:
+					_hit_mine()
 				state = State.AT_TRENCH
 				_next_gun_shot = _clock + _rng.randf_range(2.0, 4.0)
 				return
@@ -410,7 +464,7 @@ func _distance_to_target() -> float:
 
 ## True once the gun has pointed steadily at a visible target for `gun_aim_time`.
 func _main_gun_ready() -> bool:
-	return _target_visible and _aim_steady >= gun_aim_time and not is_blinded()
+	return _target_visible and _aim_steady >= gun_aim_time and not is_blinded() and may_fire_shell()
 
 
 ## Fire on the armour in front of the vision slits: the crew can't aim for a moment.
@@ -437,6 +491,8 @@ func _drive(delta: float) -> void:
 	if here.distance_to(ahead) > 0.5:
 		var want_yaw: float = _heading_to(here, ahead)
 		_yaw = rotate_toward(_yaw, want_yaw, deg_to_rad(turn_speed_deg) * delta)
+	if track_broken: # T7: the right track pulls on for a moment, the hull swings round to the left
+		_yaw = rotate_toward(_yaw, _slew_to, deg_to_rad(turn_speed_deg) * delta)
 	_place_on_ground(here, delta)
 
 
@@ -471,6 +527,10 @@ func _place_on_ground(pos: Vector3, delta: float) -> void:
 	var pitch: float = atan2(h_front - h_back, track_half_length * 2.0)
 	var roll: float = atan2(h_right - h_left, track_half_width * 2.0)
 	var y: float = (h_front + h_back + h_left + h_right) / 4.0
+	if track_broken: # T7: leans on the side without a track, nose down a little
+		roll += deg_to_rad(mine_lean_deg)
+		pitch -= deg_to_rad(mine_lean_deg * 0.4)
+		y -= 0.03
 	var target := Vector3(pos.x, y, pos.z)
 	if delta > 0.0:
 		# Smooth out tiny steps between the 1 m terrain vertices.
@@ -516,11 +576,18 @@ func _aim(delta: float) -> void:
 		_aimed_target = null
 		_was_behind = false
 	_traverse(delta, want_yaw, top_deg, _clock < _turret_hold_until)
-	gun_pitch = move_toward(gun_pitch, clampf(want_pitch, deg_to_rad(gun_min_deg), deg_to_rad(gun_max_deg)), deg_to_rad(gun_speed_deg) * delta)
+	gun_pitch = move_toward(gun_pitch, clampf(want_pitch, deg_to_rad(_lowest_gun_deg()), deg_to_rad(gun_max_deg)), deg_to_rad(gun_speed_deg) * delta)
 	if has_point and _target_visible and _aim_error_deg(muzzle) < gun_aim_tolerance_deg:
 		_aim_steady += delta
 	else:
 		_aim_steady = 0.0
+
+
+## How far down the gun can point where the turret stands now (T7: not into the SMK's front turret).
+func _lowest_gun_deg() -> float:
+	if rad_to_deg(absf(wrapf(turret_yaw, -PI, PI))) < front_block_deg:
+		return front_block_min_deg
+	return gun_min_deg
 
 
 ## Top traverse speed (deg/s) against a target `dist` metres away: tracking speed, flat out when
@@ -655,13 +722,19 @@ func _fire_dt() -> void:
 
 func _shoot_dt() -> void:
 	dt_rounds_fired += 1
-	var origin: Vector3 = dt_muzzle.global_position
-	var distance: float = origin.distance_to(_last_known)
+	var hit: Dictionary = fire_dt_round(dt_muzzle.global_position, _last_known)
+	show_dt_effects.rpc(hit.position, hit.normal, hit.surface)
+
+
+## Host: one machine-gun round from `origin` towards `aim_at` (T8: the front turret's DT uses it too). Hurts whoever
+## it hits; returns what the effects need: position, normal, surface ("" = nothing solid was hit).
+func fire_dt_round(origin: Vector3, aim_at: Vector3) -> Dictionary:
+	var distance: float = origin.distance_to(aim_at)
 	var spread: float = dt_spread_deg + dt_spread_per_100m_deg * distance / 100.0
 	if drive_speed > 0.2:
 		spread += dt_moving_spread_deg
 	spread *= Enemy.spread_multiplier
-	var direction: Vector3 = _scatter((_last_known - origin).normalized(), spread)
+	var direction: Vector3 = _scatter((aim_at - origin).normalized(), spread)
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * dt_range_m, BULLET_MASK) # world + players + armour
 	query.exclude = [get_rid()]
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
@@ -680,7 +753,6 @@ func _shoot_dt() -> void:
 			surface = ImpactEffects.surface_of(hit.collider, hit.normal)
 			if ImpactEffects.is_cover(hit.collider): # DT bullets in sandbags / the bunker
 				surface = "cover:" + surface
-	show_dt_effects.rpc(hit_position, hit_normal, surface)
 	# Players the bullet flew close past hear its crack (like the soldiers' bullets).
 	var bullet_end: Vector3 = hit_position if not hit.is_empty() else origin + direction * dt_range_m
 	for node in get_tree().get_nodes_in_group("players"):
@@ -690,6 +762,7 @@ func _shoot_dt() -> void:
 		var closest: Vector3 = Geometry3D.get_closest_point_to_segment(p.head.global_position, origin, bullet_end)
 		if closest.distance_to(p.head.global_position) < 3.0 and closest.distance_to(origin) > 10.0:
 			bullet_passed.rpc_id(p.get_peer_id(), closest)
+	return {"position": hit_position, "normal": hit_normal, "surface": surface}
 
 
 ## A random direction inside a cone of `spread_deg` around `forward`.
@@ -703,13 +776,20 @@ func _scatter(forward: Vector3, spread_deg: float) -> Vector3:
 @rpc("authority", "call_local", "unreliable")
 func show_dt_effects(hit_position: Vector3, hit_normal: Vector3, surface: String) -> void:
 	dt_sound.play()
-	var effects := get_tree().get_first_node_in_group("impact_effects") as ImpactEffects
+	var smoke: bool = _clock - _last_smoke > 0.3
+	if smoke:
+		_last_smoke = _clock
+	show_dt_round(get_tree(), dt_muzzle, hit_position, hit_normal, surface, smoke)
+
+
+## The picture of one DT round on this computer: flash, a little smoke, the hit (T8: both turrets).
+static func show_dt_round(tree: SceneTree, from: Node3D, hit_position: Vector3, hit_normal: Vector3, surface: String, smoke: bool) -> void:
+	var effects := tree.get_first_node_in_group("impact_effects") as ImpactEffects
 	if effects == null:
 		return
-	effects.spawn_flash(dt_muzzle.global_position)
-	if _clock - _last_smoke > 0.3:
-		_last_smoke = _clock
-		effects.spawn_smoke(dt_muzzle.global_position, -dt_muzzle.global_basis.z)
+	effects.spawn_flash(from.global_position)
+	if smoke:
+		effects.spawn_smoke(from.global_position, -from.global_basis.z)
 	if surface != "":
 		var parts: Dictionary = ImpactEffects.split_cover(surface)
 		effects.spawn_impact(hit_position, hit_normal, parts.surface)
@@ -724,18 +804,86 @@ func bullet_passed(where: Vector3) -> void:
 		effects.play_crack(where)
 
 
-# ------------------------------------------------------------------ 45 mm gun (host)
+# ------------------------------------------------------------------ the mine (T7)
+## Host: the tank drove onto the mine at the end of its route. It stays there for good, but the crew
+## fights on once it has got over the shock.
+func _hit_mine() -> void:
+	drive_speed = 0.0
+	_slew_to = _yaw + deg_to_rad(mine_slew_deg)
+	_blind_until = maxf(_blind_until, _clock + mine_daze_time)
+	track_broken = true
+
+
+## Every computer (the setter also runs when the value arrives from the host).
+func _set_track_broken(value: bool) -> void:
+	var was: bool = track_broken
+	track_broken = value
+	if not value or was or not is_node_ready():
+		return
+	_show_broken_track()
+	_show_burst(global_transform * mine_point, mine_strength, 0.7)
+
+
+## The whole left belt is swapped for the torn one (hidden parts of the model): the upper half hangs down in
+## front, and a loose piece of track is thrown onto the snow ahead of the tank.
+func _show_broken_track() -> void:
+	var whole := model.find_child("track_L", true, false) as MeshInstance3D
+	var torn := model.find_child("broken_track_L", true, false) as MeshInstance3D
+	if whole == null or torn == null:
+		return
+	torn.set_surface_override_material(0, whole.get_active_material(0)) # the same snow and dirt on the links
+	whole.visible = false
+	torn.visible = true
+	var loose := model.find_child("loose_track_L", true, false) as MeshInstance3D
+	if loose == null:
+		return
+	loose.set_surface_override_material(0, whole.get_active_material(0))
+	loose.visible = true
+	# It lies on the ground where it fell, whatever the hull does afterwards: flat on the snow under it.
+	var at: Vector3 = loose.global_position
+	var along := Vector3(-sin(global_rotation.y), 0.0, -cos(global_rotation.y))
+	var ahead: Vector3 = along * 1.4
+	var across: Vector3 = along.cross(Vector3.UP) * 0.4
+	var slope := Vector3(ahead.x * 2.0, _surface(at + ahead) - _surface(at - ahead), ahead.z * 2.0).normalized()
+	var tilt := Vector3(across.x * 2.0, _surface(at + across) - _surface(at - across), across.z * 2.0).normalized()
+	at.y = (_surface(at) + _surface(at + ahead) + _surface(at - ahead)) / 3.0 + 0.03
+	# (Mesh axes: x = right, y = along the track, z = up.)
+	var up: Vector3 = tilt.cross(slope).normalized()
+	loose.top_level = true
+	loose.global_transform = Transform3D(Basis(slope.cross(up).normalized(), slope, up), at)
+
+
+## Height of the solid ground at `p`: a ray, because in front of the trench it is the earthworks' top, not the
+## terrain (which is cut away under them).
+func _surface(p: Vector3) -> float:
+	var query := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 4.0, 1)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		return hit.position.y
+	return _ground(get_tree().get_first_node_in_group("terrain") as TerrainGenerator, p)
+
+
+# ------------------------------------------------------------------ main gun (host)
 func _fire_main_gun() -> void:
 	shells_fired += 1
 	_aim_steady = 0.0
-	var origin: Vector3 = muzzle.global_position
-	var direction: Vector3 = _scatter((-muzzle.global_basis.z).normalized(), gun_spread_deg * Enemy.spread_multiplier)
+	show_gun_fire.rpc()
+	var burst: Dictionary = fire_shell(muzzle, gun_spread_deg, shell_kill_radius_m, shell_harm_radius_m)
+	if not burst.is_empty():
+		show_shell_burst.rpc(burst.position)
+
+
+## Host: one shell out of `from` (a gun's muzzle; T8: the front turret's 45 mm too). Hurts the players near the burst;
+## returns the hit (empty = it flew over everything).
+func fire_shell(from: Node3D, spread_deg: float, kill_radius_m: float, harm_radius_m: float) -> Dictionary:
+	_next_shell_at = _clock + shell_gap_time
+	var origin: Vector3 = from.global_position
+	var direction: Vector3 = _scatter((-from.global_basis.z).normalized(), spread_deg * Enemy.spread_multiplier)
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 600.0, BULLET_MASK)
 	query.exclude = [get_rid()]
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
-	show_gun_fire.rpc()
 	if hit.is_empty():
-		return # the shell flew over everything
+		return hit # the shell flew over everything
 	var pos: Vector3 = hit.position
 	var normal: Vector3 = hit.normal
 	# Who is hurt: everyone near the burst whom the blast can reach (a trench wall shields you).
@@ -745,17 +893,22 @@ func _fire_main_gun() -> void:
 		if p.is_dead:
 			continue
 		var d: float = minf(p.global_position.distance_to(pos), _chest_of(p).distance_to(pos))
-		if d > shell_harm_radius_m:
+		if d > harm_radius_m:
 			continue
 		if p != hit.collider and not _clear_line(blast_from, _chest_of(p)) and not _clear_line(blast_from, p.head.global_position):
 			continue
-		var dmg: float = 500.0 if d <= shell_kill_radius_m else lerpf(shell_near_damage, 10.0, (d - shell_kill_radius_m) / (shell_harm_radius_m - shell_kill_radius_m))
+		var dmg: float = 500.0 if d <= kill_radius_m else lerpf(shell_near_damage, 10.0, (d - kill_radius_m) / (harm_radius_m - kill_radius_m))
 		p.take_damage(dmg, -1, pos, normal)
 		p.notify_hurt.rpc_id(p.get_peer_id(), global_position)
-	show_shell_burst.rpc(pos)
+	return hit
 
 
-## Muzzle blast of the 45 mm gun on every computer.
+## T8: the two guns never fire at the same moment – there is always time to duck after a shell.
+func may_fire_shell() -> bool:
+	return _clock >= _next_shell_at
+
+
+## Muzzle blast of the main gun on every computer.
 @rpc("authority", "call_local", "reliable")
 func show_gun_fire() -> void:
 	gun_sound.play()
@@ -769,16 +922,21 @@ func show_gun_fire() -> void:
 ## The high-explosive shell bursts: the artillery's explosion (smaller) and its bang.
 @rpc("authority", "call_local", "reliable")
 func show_shell_burst(pos: Vector3) -> void:
+	_show_burst(pos, shell_burst_strength, 0.8 * gun_sound_pitch)
+
+
+## The look and sound of an explosion on this computer (the main gun's shell, T7: the mine).
+func _show_burst(pos: Vector3, strength: float, pitch: float) -> void:
 	var arty := get_tree().get_first_node_in_group("artillery") as ArtilleryBarrage
 	if arty:
-		arty.show_explosion(pos, 0.25)
+		arty.show_explosion(pos, strength)
 	else:
 		_shake_local(pos, 0.6, 40.0)
 	var bang := AudioStreamPlayer3D.new()
 	bang.stream = gun_sound.stream
 	bang.bus = &"SFX"
 	bang.unit_size = 45.0
-	bang.pitch_scale = 0.8
+	bang.pitch_scale = pitch
 	bang.attenuation_filter_cutoff_hz = 3000.0
 	get_parent().add_child(bang)
 	bang.global_position = pos
@@ -815,12 +973,15 @@ func is_knocked_out() -> bool:
 
 ## Host (MolotovManager): a bottle burst at `local_pos` (model space). On the engine deck the
 ## tank catches fire (returns true); anywhere else the burning fuel only blinds the crew.
+## T7: a heavy tank needs `molotovs_needed` bottles there; until then the engine only smokes.
 func molotov_hit(local_pos: Vector3) -> bool:
 	if not multiplayer.is_server() or state == State.DESTROYED or state == State.BURNING:
 		return false
 	if engine_deck.has_point(local_pos):
-		ignite()
-		return true
+		deck_hits += 1
+		if deck_hits >= molotovs_needed:
+			ignite()
+			return true
 	_blind_until = _clock + blind_time
 	return false
 
@@ -849,7 +1010,7 @@ func _bail_out(i: int) -> void:
 	if crew_scene == null or crew_root == null:
 		return
 	var side: float = -1.0 if i % 2 == 0 else 1.0
-	var spot: Vector3 = global_transform * Vector3(side * 1.7, 0.0, 0.6 - i * 0.9)
+	var spot: Vector3 = global_transform * Vector3(side * crew_exit_side_m, 0.0, 0.6 - i * 0.9)
 	var terrain := get_tree().get_first_node_in_group("terrain") as TerrainGenerator
 	spot.y = (terrain.get_height(spot.x, spot.z) if terrain else spot.y) + 0.1
 	var e: Enemy = crew_scene.instantiate()
@@ -911,12 +1072,33 @@ func _set_state(value: State) -> void:
 		_become_wreck()
 
 
+func _set_deck_hits(value: int) -> void:
+	deck_hits = value
+	if value > 0 and value < molotovs_needed and is_node_ready():
+		_start_deck_smoke()
+
+
+## T7, every computer: the first bottle burnt on the engine deck but didn't stop the tank – the engine
+## smokes from now on, so everybody sees that it was hit and one more will do.
+func _start_deck_smoke() -> void:
+	if _deck_smoke or is_knocked_out():
+		return
+	_deck_smoke = MolotovManager.make_black_smoke(16, 1.0, ImpactEffects.make_soft_texture())
+	_deck_smoke.name = "DeckSmoke"
+	add_child(_deck_smoke)
+	_deck_smoke.position = smoke_point
+	_deck_smoke.emitting = true
+
+
 ## Every computer: the engine deck is on fire – flames, thick black smoke and a flickering
 ## light (the only light a tank has; budget: see CLAUDE.md).
 func _start_engine_fire() -> void:
 	engine_sound.stop()
 	if _engine_fire:
 		return
+	if _deck_smoke:
+		_deck_smoke.queue_free() # the big fire has smoke of its own
+		_deck_smoke = null
 	var soft: Texture2D = ImpactEffects.make_soft_texture()
 	_engine_fire = Node3D.new()
 	_engine_fire.name = "EngineFire"
@@ -952,6 +1134,9 @@ func _start_engine_fire() -> void:
 func _become_wreck() -> void:
 	add_to_group("tank_wrecks")
 	engine_sound.stop()
+	if _deck_smoke:
+		_deck_smoke.queue_free()
+		_deck_smoke = null
 	if _engine_fire:
 		_engine_fire.queue_free() # the fire burns out; the wreck smokes on
 		_engine_fire = null
@@ -963,7 +1148,7 @@ func _become_wreck() -> void:
 		(mi as MeshInstance3D).material_overlay = dark
 	_wreck_smoke = _make_wreck_smoke()
 	add_child(_wreck_smoke)
-	_wreck_smoke.position = Vector3(0, 1.6, 1.3) # over the engine deck at the back
+	_wreck_smoke.position = smoke_point # over the engine deck at the back
 	_wreck_smoke.emitting = true
 
 

@@ -119,3 +119,4 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
 - MP2b: `finish_lab_build.py … "<name>"` writes the build's name + date into the page (`window.LAB_BUILD`); the dip list shows
   it on its first line, + the longest body job, the first officer / machine gunner, the plane's sound.
 - `test_m1`: the player has god mode since MP2b – before, a Soviet of the first wave sometimes shot him mid-test.
+- T7: `tools/smk/` makes the SMK model from the original (Blender as a Python module; README there). Not part of the game.

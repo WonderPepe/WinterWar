@@ -177,7 +177,7 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   start), `tools/shots_airraid.gd` (xvfb; aims at plane 1).
 
 ## Wave lists rebalanced (owner 2026-11-09)
-Easy [riflemen, officers, MG teams, barrage, tanks]: 1 [8,1,0,-,0]; 2 [10,1,2,-,0]; 3 [10,1,0,-,2]; 4 [14,1,2,-,0] + air raid;
+Easy [riflemen, officers, MG teams, barrage, tanks]: 1 [8,1,0,-,0]; 2 [10,1,2,-,0]; 3 [10,1,0,-,2] (T7, owner 26 Dec: now 1 T-26 + 1 SMK heavy tank); 4 [14,1,2,-,0] + air raid;
 5 [10,1,1,barrage,1]; 6 [14,2,1,barrage,0]; 7 [16,2,1,barrage,2]; 8 [18,2,0,barrage,0] + raid; 9 [20,2,2,-,0];
 10 [22,2,2,barrage,0] + raid. Normal = Easy + 1 rifleman per battle, Hard = Easy + 2. Barrages, tanks, officers, MGs and
 raids are the same on every difficulty. Wave sizes now exceed `max_alive` (16; V10c 2026-11-24: 24) (e.g. battle 10 Hard = 24+2+4): groups come

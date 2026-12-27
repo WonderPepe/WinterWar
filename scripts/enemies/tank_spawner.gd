@@ -10,11 +10,16 @@ extends Node
 signal tank_spawned(tank: Tank)
 
 @export var tank_scene: PackedScene
+@export var heavy_tank_scene: PackedScene ## T7: the SMK (`WaveData.heavy_tanks`, battle 3 only).
+@export var heavy_route: int = 1 ## T7: ...always takes this route (1 = the middle one, TankRoute2).
 @export var tanks_root: Node3D
 @export var crew_scene: PackedScene ## T2: the crew who bail out of a burning tank (riflemen).
 @export var crew_root: Node3D ## ...are added here (Game/Enemies, replicated by its spawner).
 @export var forest_approach_m: float = 40.0 ## T3: wave tanks start this far back in the forest.
 @export var max_wrecks: int = 3 ## T3: older wrecks are removed (behind the black day screen).
+
+## T7 (host): the route kept free for this battle's heavy tank (-1 = none). Other tanks don't take it.
+var reserved_route: int = -1
 
 var _count: int = 0
 var _rng := RandomNumberGenerator.new()
@@ -37,9 +42,10 @@ func get_routes() -> Array[Path3D]:
 
 
 ## Host: a new tank at the start of a route (-1 = a random free one). `approach_m` > 0 starts
-## it that far back in the forest (T3 wave tanks). Returns it (or null).
-func spawn_tank(route_index: int = -1, approach_m: float = 0.0) -> Tank:
-	if not multiplayer.is_server() or tank_scene == null or tanks_root == null:
+## it that far back in the forest (T3 wave tanks). `heavy` = the SMK (T7). Returns it (or null).
+func spawn_tank(route_index: int = -1, approach_m: float = 0.0, heavy: bool = false) -> Tank:
+	var scene: PackedScene = heavy_tank_scene if heavy else tank_scene
+	if not multiplayer.is_server() or scene == null or tanks_root == null:
 		return null
 	var routes := get_routes()
 	if routes.is_empty():
@@ -47,7 +53,7 @@ func spawn_tank(route_index: int = -1, approach_m: float = 0.0) -> Tank:
 		return null
 	if route_index < 0 or route_index >= routes.size():
 		route_index = _pick_route(routes)
-	var tank: Tank = tank_scene.instantiate()
+	var tank: Tank = scene.instantiate()
 	_count += 1
 	tank.name = "Tank%d" % _count
 	tank.route = routes[route_index]
@@ -66,7 +72,7 @@ func spawn_tank(route_index: int = -1, approach_m: float = 0.0) -> Tank:
 func _pick_route(routes: Array[Path3D]) -> int:
 	var free: Array[int] = []
 	for i in routes.size():
-		if _tanks_on_route(routes[i]).is_empty():
+		if i != reserved_route and _tanks_on_route(routes[i]).is_empty():
 			free.append(i)
 	if not free.is_empty():
 		return free[_rng.randi() % free.size()]
@@ -74,6 +80,8 @@ func _pick_route(routes: Array[Path3D]) -> int:
 	var best: int = -1
 	var best_newest: int = 0
 	for i in routes.size():
+		if i == reserved_route:
+			continue
 		var newest: int = 0
 		var only_wrecks: bool = true
 		for t in _tanks_on_route(routes[i]):
@@ -103,6 +111,16 @@ func _tanks_on_route(route: Path3D) -> Array[Tank]:
 ## Host: a wave tank (T3): from the forest, on a free route.
 func spawn_wave_tank() -> Tank:
 	return spawn_tank(-1, forest_approach_m)
+
+
+## Host (T7): the SMK, from the forest, on its own route. An old wreck there is taken away first.
+func spawn_heavy_tank() -> Tank:
+	var routes := get_routes()
+	if heavy_route >= 0 and heavy_route < routes.size():
+		for t in _tanks_on_route(routes[heavy_route]):
+			if t.is_destroyed():
+				t.queue_free()
+	return spawn_tank(heavy_route, forest_approach_m, true)
 
 
 ## Tanks still in the fight (not burning, not a wreck).

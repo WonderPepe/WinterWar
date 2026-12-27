@@ -397,7 +397,7 @@ func run() -> void:
 	var w2: WaveData = spawner.get_composition(2)
 	var w3: WaveData = spawner.get_composition(3)
 	check(spawner.get_composition(1).officers == 1 and spawner.get_composition(1).mg_teams == 0, "wave 1: riflemen and one officer")
-	check(w2.mg_teams == 2 and w3.mg_teams == 0 and w3.tanks == 2, "machine-gun teams in wave 2, two tanks in wave 3")
+	check(w2.mg_teams == 2 and w3.mg_teams == 0 and w3.tanks == 1 and w3.heavy_tanks == 1, "machine-gun teams in wave 2, a T-26 and the SMK in wave 3")
 	for d in ["easy", "normal", "hard"]:
 		var dd: DifficultyData = load("res://resources/difficulty/%s.tres" % d)
 		check(dd.waves.size() == dd.waves_to_win, "%s: %d waves listed" % [dd.display_name, dd.waves.size()])

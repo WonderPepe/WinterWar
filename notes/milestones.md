@@ -906,3 +906,8 @@ details it doesn't tell (1 / 2 / 3 put an unlit bottle away; aim for the engine 
 The first public release with the mobile battle (MB1–MB4f), W4 / W5 (the Maxim's mount, belt, handgrip), the smoother loading
 and battle work (WU1, WU2, MP1–MP2d), FG1 and UX9. New in the export: the iPhone page fix (MB4c) and the phone texture
 formats (`for_mobile`), see `graphics-and-web.md` / `gotchas.md`.
+
+## T7 – the SMK heavy tank in battle 3 (2026-12-26)
+Owner: his SMK model in one battle only; "in battle 3, only 1 smk tank and one t-26. two molotovs will break it. it can go to mine
+where t-26 stop near trench. track breaks and it keeps shooting there." Details: `tank-and-molotov.md`
+"SMK heavy tank (T7)". T8 (27 Dec, owner: "lower turret did not move and shoot"): the front turret looks, turns and fires by itself.

@@ -32,13 +32,13 @@ func wait_for(cond: Callable, limit: float) -> bool:
 
 
 func run() -> void:
-	# --- The owner's choice: one tank in battles 4–8, two in 9–10, on every difficulty.
+	# --- The owner's choice, on every difficulty (battle 3: one T-26 + the SMK, see test_t7).
 	for n in ["easy", "normal", "hard"]:
 		var d: DifficultyData = load("res://resources/difficulty/%s.tres" % n)
 		var got: Array[int] = []
 		for w in d.waves:
 			got.append(w.tanks)
-		check(got == [0, 0, 2, 0, 1, 0, 2, 0, 0, 0], "%s: tanks per battle %s" % [n, str(got)])
+		check(got == [0, 0, 1, 0, 1, 0, 2, 0, 0, 0], "%s: tanks per battle %s" % [n, str(got)])
 	check(WaveData.describe(8, 1, 1, 1) == "8 riflemen · 1 officer · 1 machine-gun team · 1 tank"
 			and WaveData.describe(6, 0, 0, 2).ends_with("2 tanks") and not WaveData.describe(6, 1, 0).contains("tank"),
 			"HUD line names the tanks")

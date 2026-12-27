@@ -86,6 +86,11 @@ func _physics_process(delta: float) -> void:
 	if body.is_in_group(&"tank_wrecks"):
 		left_speed = 0.0
 		right_speed = 0.0
+		# T7 fix: wheels back to where the model has them – the wreck's dark coat is painted on the unturned
+		# wheels and flickered through the turned ones (star patterns).
+		for wheels in _wheel_materials:
+			if wheels:
+				wheels.set_shader_parameter(&"wheel_angles", Vector3.ZERO)
 		set_physics_process(false) # a wreck never drives again
 		return
 	var now: Transform3D = body.global_transform

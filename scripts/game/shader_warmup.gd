@@ -106,6 +106,13 @@ func _warm_up() -> void:
 		tank_model.add_child(track_anim)
 		_temp.append(tank_model)
 		_places[tank_model] = Vector3(0.3, 0.0, 2.5)
+		# T7: the SMK's painted hull has a normal map – a material of its own kind.
+		var smk_model: Node3D = load("res://assets/models/vehicles/smk/model.gltf").instantiate()
+		player.get_parent().add_child(smk_model)
+		smk_model.scale = Vector3.ONE * 0.02
+		smk_model.global_position = cam.global_position - cam.global_basis.z * 2.5 + cam.global_basis.x * 0.5
+		_temp.append(smk_model)
+		_places[smk_model] = Vector3(0.5, 0.0, 2.5)
 	# GR1: the F-1 hand grenade (its material is first seen when a Soviet throws one).
 	var grenade: Node3D = GrenadeManager.make_grenade(true)
 	player.get_parent().add_child(grenade)

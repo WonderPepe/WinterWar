@@ -164,6 +164,20 @@ func _run_host() -> void:
 			check(gone, "MC2: …and he dies a few seconds later")
 	else:
 		check(false, "MC1: a living Soviet for the blow")
+	# T7: the SMK drives onto the mine, then two bottles on its engine deck.
+	var smk: Tank = (get_tree().get_first_node_in_group("tank_spawner") as TankSpawner).spawn_heavy_tank()
+	smk._distance = smk._route_length - 3.0
+	var front := smk.get_node("Turret2") as SecondTurret
+	var stuck: bool = await wait_for(func() -> bool: return smk.track_broken, 15.0)
+	check(stuck, "T7: the SMK runs onto the mine (host)")
+	front.set_physics_process(false) # T8: held at a known angle, the client reports what he sees
+	front.turret_yaw = 0.7
+	front.gun_pitch = -0.1
+	front.show_gun_fire.rpc()
+	await get_tree().create_timer(1.5).timeout
+	smk.molotov_hit(smk.engine_deck.get_center())
+	await get_tree().create_timer(1.5).timeout
+	smk.molotov_hit(smk.engine_deck.get_center())
 	var reported: bool = await wait_for(func() -> bool: return _client_done, 20.0)
 	check(reported, "client sent its report")
 	for line in _client_lines:
@@ -290,6 +304,26 @@ func _run_client() -> void:
 			ccheck(pin_seen, "MC2: the client sees the Soviet holding the bayonet (bayonet_phase synced)")
 			await wait_for(func() -> bool: return me.is_dead, 9.0)
 			ccheck(me.is_dead, "MC2: the client's soldier dies on it")
+	# T7: the host's SMK, seen here.
+	var smk: Array[Tank] = [null]
+	var came: bool = await wait_for(func() -> bool:
+		for t in get_tree().get_nodes_in_group("tanks"):
+			if (t as Tank).mine_at_end:
+				smk[0] = t
+		return smk[0] != null, 20.0)
+	ccheck(came, "T7: the client gets the SMK")
+	if came:
+		await wait_for(func() -> bool: return smk[0].track_broken, 15.0)
+		ccheck((smk[0].model.find_child("broken_track_L", true, false) as Node3D).visible, "T7: the client sees the mine break its track")
+		var front := smk[0].get_node("Turret2") as SecondTurret
+		await wait_for(func() -> bool: return absf(front.rotation.y - 0.7) < 0.02, 4.0)
+		ccheck(absf(front.rotation.y - 0.7) < 0.02 and absf(front.gun_pivot.rotation.x + 0.1) < 0.02 and front._gun_mesh.global_position.distance_to((front.gun_pivot.global_transform * front._gun_offset).origin) < 0.05, "T8: the client sees the front turret turn (%.2f)" % front.rotation.y)
+		await wait_for(func() -> bool: return smk[0].deck_hits == 1, 8.0)
+		ccheck(smk[0].get_node_or_null("DeckSmoke") != null, "T7: ...and the engine smoke after the first bottle")
+		await wait_for(func() -> bool: return smk[0].state == Tank.State.BURNING, 8.0)
+		var fire: bool = smk[0].get_node_or_null("EngineFire") != null
+		await frames(3) # (the old smoke goes at the end of the frame)
+		ccheck(fire and smk[0].get_node_or_null("DeckSmoke") == null, "T7: ...and the fire after the second (fire %s, state %d)" % [fire, smk[0].state])
 	_client_report.rpc_id(1, _lines)
 	await wait_for(func() -> bool: return _finish, 30.0)
 	NetworkManager.leave_game() # like the pause menu's "Main menu"
