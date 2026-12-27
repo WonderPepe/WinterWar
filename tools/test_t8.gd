@@ -49,6 +49,17 @@ func run() -> void:
 	var t2 := smk.get_node("Turret2") as SecondTurret
 	check(t2 != null and t2._turret_mesh != null and t2._gun_mesh != null and t2._turret_mesh.top_level, "the front turret and its gun are moving parts now")
 	check(t2.muzzle.global_position.distance_to(smk.global_transform * Vector3(-0.116, 1.96, -3.985)) < 0.02, "its muzzle is at the end of the barrel")
+	# The barrels are open: looking into the muzzle, nothing until 25 cm deep (owner: "do not have shooting hole").
+	for i in 2:
+		await get_tree().process_frame # (the turret pictures take their places in the first frame)
+	for gun: Array in [[smk._gun_mesh, smk.muzzle, "76 mm"], [t2._gun_mesh, t2.muzzle, "45 mm"]]:
+		var mesh := (gun[0] as MeshInstance3D).mesh.generate_triangle_mesh()
+		var into: Transform3D = (gun[0] as Node3D).global_transform.affine_inverse()
+		var from: Vector3 = (gun[1] as Node3D).global_transform * Vector3(0.004, 0.003, -0.2) # (a little off the middle: not along a seam)
+		var way: Vector3 = (gun[1] as Node3D).global_basis.z
+		var hit: Dictionary = mesh.intersect_ray(into * from, (into.basis * way).normalized())
+		var depth: float = ((gun[0] as Node3D).global_transform * (hit.position as Vector3)).distance_to(from) - 0.2 if not hit.is_empty() else -1.0
+		check(depth > 0.25, "the %s barrel has a hole (%.2f m deep)" % [gun[2], depth])
 	var config: SceneReplicationConfig = (smk.get_node("StateSync") as MultiplayerSynchronizer).replication_config
 	var paths: Array[NodePath] = config.get_properties()
 	check(paths.has(NodePath("Turret2:turret_yaw")) and paths.has(NodePath("Turret2:gun_pitch")) and paths[-1] == NodePath("Smoother:net_stamp"), "co-op: its two angles are synced, net_stamp stays last")

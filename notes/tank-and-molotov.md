@@ -309,7 +309,7 @@ Plan: project doc `claude/plan-smk-tank.md`. The front turret: T8 below.
   to soldiers from the mine.
 - Two bottles: `deck_hits` (synced). The first makes the engine smoke for good (`DeckSmoke`) and blinds the crew 4 s; the second
   → `ignite()`. Bottles elsewhere never count.
-- Model `assets/models/vehicles/smk/` (Sketchfab "Tank SMK ww2", lm9241221, CC-BY 4.0): 7,489 triangles / 9 meshes in use
+- Model `assets/models/vehicles/smk/` (Sketchfab "Tank SMK ww2", lm9241221, CC-BY 4.0): 7,565 triangles / 9 meshes in use
   (original 2,360,499 / 435, no textures) + 444 hidden ones for the broken track. One baked picture + normal map (1024 px),
   a track link picture (118 repeats). Made by `tools/smk/` (README there). Rear machine gun = a DT, as in Finland.
 - `TrackAnimator` / its shaders unchanged but for numbers in the scene; **fix for both tanks:** a wreck's wheels go back to angle 0
@@ -328,3 +328,5 @@ Owner 2026-12-27: "lower turret did not move and shoot."
 - Shared with `tank.gd`: `fire_shell()`, `fire_dt_round()`, `show_dt_round()`, `may_fire_shell()` (cut out of the old functions; the
   T-26 behaves as before). Synced: `Turret2:turret_yaw`, `Turret2:gun_pitch` (before `net_stamp`).
 - `tools/test_t8.gd`; co-op part in `test_coop.gd`; pictures in `shots_t7.gd` (`6b`, `6c_low_*`).
+- Open muzzles (27 Dec, owner: "the two guns do not have shooting hole"): `bore()` in `tools/smk/assemble.py` – rim + a 0.3 m deep hole in
+  calibre size, black from a small square painted into the hull picture (no extra draw call). Checked in `test_t8`.

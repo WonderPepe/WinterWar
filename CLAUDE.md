@@ -247,7 +247,7 @@ you work on. Update this file and the right note at the end of every milestone.
   controls, clicks on it never start the battle) and in Controls (main + pause menu) instead of the text list; phones keep the
   touch list. Details `notes/day-screen.md` "UX9".
   T7 (26 Dec, owner): the SMK heavy tank, battle 3 only (one SMK + one T-26): same `tank.gd`, scene `soviet_smk.tscn`, his Sketchfab
-  model rebuilt from 2.36 million to 7,489 triangles (`tools/smk/`); a mine at the end of its route breaks the left track, it stays
+  model rebuilt from 2.36 million to 7,565 triangles (`tools/smk/`); a mine at the end of its route breaks the left track, it stays
   there and keeps shooting; two Molotovs on the engine deck stop it (`WaveData.heavy_tanks`, `Tank.mine_at_end`, `molotovs_needed`).
   T8 (27 Dec): its front turret looks, turns (±100°) and fires by itself – 45 mm (only standing) + machine gun (`SecondTurret`, SMK child
   `Turret2`); at least 2.5 s between any two shells. Details `notes/tank-and-molotov.md` "SMK heavy tank (T7)" / "front turret (T8)".

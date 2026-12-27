@@ -15,6 +15,40 @@ for v in L['turret'].data.vertices:
     if v.co.z<2.285:v.co.z=2.262;v.co.x*=1.022;v.co.y=-.058+(v.co.y+.058)*1.022
 for v in L['turret2'].data.vertices:
     if v.co.z<1.68:v.co.z=1.655
+# T9: open muzzles (owner: "the two guns do not have shooting hole"): the flat end of each barrel becomes a rim with a
+# hole in it. The hole's colour comes from a small black square painted into an unused corner of the picture.
+import cv2 as _cv
+_g=np.load(WORK+'/bake.npz')['gid'];_free=_cv.erode((_g==0).astype('u1'),np.ones((61,61),'u1'))
+_y,_x=np.argwhere(_free>0)[0];_R=_g.shape[0];BLACK_UV=((_x+.5)/_R,(_y+.5)/_R)   # (rows of gid count from the bottom, like v)
+for _n,_c in(('albedo',(9,9,9)),('normal',(255,128,128))):
+    _p=WORK+'/smk_%s.png'%_n;_i=_cv.imread(_p);_r=_R-1-_y;_i[_r-22:_r+23,_x-22:_x+23]=_c;_cv.imwrite(_p,_i)
+def bore(o,cx,cz,r,depth,n):
+    b=bmesh.new();b.from_mesh(o.data);uv=b.loops.layers.uv.active;top=max(v.co.y for v in b.verts)
+    cap=[f for f in b.faces if all(abs(v.co.y-top)<1e-4 for v in f.verts)];rim=[e for e in {e for f in cap for e in f.edges} if sum(f in cap for f in e.link_faces)==1]
+    rv=sorted({v for e in rim for v in e.verts},key=lambda v:math.atan2(v.co.z-cz,v.co.x-cx));m=len(rv)
+    old={v:next(l[uv].uv.copy() for f in cap for l in f.loops if l.vert==v) for v in rv};mid=sum(old.values(),Vector((0,0)))/m
+    R=sum(math.hypot(v.co.x-cx,v.co.z-cz) for v in rv)/m
+    bmesh.ops.delete(b,geom=cap,context='FACES_ONLY')
+    inner=[b.verts.new((cx+(v.co.x-cx)*r/R,top,cz+(v.co.z-cz)*r/R)) for v in rv]
+    lip=[b.verts.new(v.co) for v in inner];deep=[b.verts.new((v.co.x,top-depth,v.co.z)) for v in inner]
+    def face(vs,uvs):
+        f=b.faces.new(vs)
+        for l,u in zip(f.loops,uvs):l[uv].uv=u
+        return f
+    # (outside, looking at the muzzle: the rim faces forwards, the wall of the hole faces its middle, the bottom is black)
+    K=Vector(BLACK_UV);fs=[]
+    for i in range(m):
+        j=(i+1)%m;a,c=old[rv[i]],old[rv[j]];ia,ic=mid+(a-mid)*r/R,mid+(c-mid)*r/R
+        fs.append((face([rv[i],inner[i],inner[j],rv[j]],[a,ia,ic,c]),Vector((0,1,0))))
+        p=(inner[i].co+inner[j].co)/2;fs.append((face([lip[i],deep[i],deep[j],lip[j]],[K]*4),Vector((cx-p.x,0,cz-p.z))))
+    fs.append((face(deep,[K]*m),Vector((0,1,0))))
+    b.normal_update()
+    for f,w in fs:
+        f.smooth=False
+        if f.normal.dot(w)<0:f.normal_flip()
+    b.to_mesh(o.data);b.free()
+bore(L['gun'],0,2.715,.038,.35,10);bore(L['gun2'],-.116,1.96,.0235,.30,9)
+for o in(L['gun'],L['gun2']):tris(o)
 def tex(name,alb,nrm,rough):
     m=bpy.data.materials.new(name);m.use_nodes=True;nt=m.node_tree;p=nt.nodes['Principled BSDF'];p.inputs['Roughness'].default_value=rough;p.inputs['Metallic'].default_value=0
     t=nt.nodes.new('ShaderNodeTexImage');t.image=bpy.data.images.load(alb);nt.links.new(t.outputs[0],p.inputs['Base Color'])
