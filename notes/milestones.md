@@ -925,3 +925,7 @@ Owner: "fix: small fixes from the review on 26 December". Q1–Q6 (Q7 – battle
   (`set_menu_open`) because in single player the HUD's `_process` stands still while paused.
 - Q6 `AmmoCrate` / `MolotovCrate.is_needed_by()`, `Player.find_ammo_crate(true)`: no prompt and no F at a crate with nothing for you.
 Test: `tools/test_qf1.gd`; pictures: `tools/shots_qf1.gd <folder>`.
+
+## Public v0.16.0 (2026-12-27)
+T7 + T8 (the SMK in battle 3, both guns with open barrels) and QF1. The Credits screen (`ui/main_menu.tscn`) has its own copy of the
+credits: a new CC-BY model / sound goes into BOTH `CREDITS.md` and there (`check_web_pack.gd` looks for the SMK's author).

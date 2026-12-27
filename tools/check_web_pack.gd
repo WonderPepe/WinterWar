@@ -46,6 +46,7 @@ func run() -> void:
 		[(load("res://resources/difficulty/normal.tres") as DifficultyData).waves[6].tanks == 2, "T3: tanks per wave kept in the export"],
 		[ResourceLoader.exists("res://scenes/enemies/soviet_tank.tscn"), "T1: tank scene in the export"],
 		[(load("res://assets/models/vehicles/smk/model.gltf") as PackedScene).instantiate().find_child("broken_track_L", true, false) != null, "T7: SMK model with its broken track in the export"],
+		[_menu_text().contains("lm9241221"), "T7: the SMK's author is on the Credits screen (CC-BY)"],
 		[(load("res://resources/difficulty/normal.tres") as DifficultyData).waves[2].heavy_tanks == 1, "T7: the SMK is in battle 3"],
 		[(load("res://assets/models/vehicles/t26/model.gltf") as PackedScene).instantiate().find_child("vertices_001", true, false) != null, "T1: T-26 turret part in the export"],
 		[(load("res://assets/audio/tank/engine_a.ogg") as AudioStreamOggVorbis).loop, "T1: tank engine loop in the export"],
@@ -67,3 +68,15 @@ func run() -> void:
 			fails += 1
 	print("RESULT: %s (%d failures)" % ["OK" if fails == 0 else "FAILED", fails])
 	quit()
+
+
+## All the text written into the main menu's scene (the Credits screen).
+func _menu_text() -> String:
+	var out: String = ""
+	var menu: Node = (load("res://ui/main_menu.tscn") as PackedScene).instantiate()
+	for l in menu.find_children("*", "Label", true, false):
+		out += (l as Label).text + "\n"
+	for l in menu.find_children("*", "RichTextLabel", true, false):
+		out += (l as RichTextLabel).text + "\n"
+	menu.free()
+	return out

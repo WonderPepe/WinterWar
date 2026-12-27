@@ -1993,6 +1993,9 @@ the game; the models are otherwise unchanged.
 - \"Т-26 SD\" (the T-26 tank) by MMD_SonicNewYear
   https://sketchfab.com/3d-models/26-sd-75689d006c704894aff88646017a94dc
   (also changed: wheel-axle data added to the running-gear meshes so the wheels can turn)
+- \"Tank SMK ww2\" (the SMK heavy tank) by lm9241221
+  https://sketchfab.com/3d-models/tank-smk-ww2-4a26c7e72cb046e9a5f1f28d22d4bc59
+  (also changed: rebuilt with far fewer triangles, new tracks, wheels and textures, a broken track added)
 - \"Grenade F-1 /Ф-1 Лимонка\" (the Soviet F-1 hand grenade) by chyzhykov.roman
   https://sketchfab.com/3d-models/grenade-f-1-1-020f6d6322e44b84a360299a1ee712ec
   (also changed: simplified to fewer triangles, the pin left out, scaled to metres)

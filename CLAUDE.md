@@ -254,7 +254,8 @@ you work on. Update this file and the right note at the end of every milestone.
   QF1 (27 Dec): the small bugs Q1–Q6 of the review of 26 Dec (project doc `claude/review-2026-12-26.md`): no smoke coming back after an
   explosion, no scorch mark hanging over the trench, Molotov text inside the screen with the right keys, a readable trench alert, nothing
   showing through the pause menu / end screen, no prompt at a crate when you are full. Details `notes/milestones.md` "QF1".
-  Public v0.15.0 (25 Dec: the mobile battle MB1–MB4 + MP1–MP2d, W4, W5, UX9; Web preset now also with phone textures).
+  Public v0.16.0 (27 Dec: T7, T8, QF1). Before: v0.15.0 (25 Dec: the mobile battle MB1–MB4 + MP1–MP2d, W4, W5, UX9; Web preset now also
+  with phone textures).
   Next (owner): play the public version on his phone; MB4 step 2 speed fixes if the dip list shows any. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
