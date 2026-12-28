@@ -262,12 +262,12 @@ you work on. Update this file and the right note at the end of every milestone.
   door posts with spiked planks, plank-lined firing hole; bark cut out of his photo, light worked out beforehand (`tools/bunker/`,
   `tools/build_bunker.gd`, `scripts/world/bunker_room.gd`). Picture only, plus collision for the plank floor (3 cm) and the beams. Details
   `notes/graphics-and-web.md` "The log bunker (L4)".
-  Public v0.16.1 (28 Dec: UX10). Before: v0.16.0 (27 Dec: T7, T8, QF1), v0.15.0 (25 Dec: the mobile battle MB1–MB4 + MP1–MP2d, W4, W5, UX9; Web preset now also
+  Public v0.17.0 (28 Dec: L4, L5). Before: v0.16.1 (28 Dec: UX10), v0.16.0 (27 Dec: T7, T8, QF1), v0.15.0 (25 Dec: the mobile battle MB1–MB4 + MP1–MP2d, W4, W5, UX9; Web preset now also
   with phone textures).
   L5 (28 Dec, owner-approved mockup): the trench "dug in a hurry" – log walls at the bunker / firing positions / ammunition niche, half finished walls
   beside them, bare earth elsewhere, ragged edge, slatted walkway; 12 pieces, picture only; bullets in bare earth throw soil (`tools/trench/`,
   `tools/build_trench.gd`, `scripts/world/trench_walls.gd`). Details `notes/graphics-and-web.md` "The trench dug in a hurry (L5)".
-  Next (owner): his test of L5 (L4 + L5 are not public yet). Idea he finds interesting, not ordered: the trench wears down battle by battle. Then: play the public version on his phone; MB4 step 2 speed fixes if the dip list shows any. Full touch controls (`claude/plan-mobile-touch.md`) parked.
+  L5 OK'd by the owner. Idea he finds interesting, not ordered: the trench wears down battle by battle. Next: play the public version on his phone; MB4 step 2 speed fixes if the dip list shows any. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0

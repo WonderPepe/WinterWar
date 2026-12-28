@@ -956,3 +956,7 @@ could be less polished … done in a hurry" → log walls only at the important 
 ("Mix is good. Edges ok. Start"). Interesting for later, not ordered: "a trench that wears down" battle by battle.
 Picture only; new: a bullet into bare earth throws up soil. Details: `graphics-and-web.md` "The trench dug in a hurry (L5)". Test: `test_l5.gd`; pictures:
 `shots_l5.gd`. `test_v2.gd` no longer checks the old snow lips and drifts (replaced).
+- The owner after his test: "this is ok".
+
+## Public v0.17.0 (2026-12-28)
+L4 (the log bunker) and L5 (the trench dug in a hurry).
