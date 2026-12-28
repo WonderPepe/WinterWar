@@ -97,7 +97,7 @@ static func build(theme: Theme) -> Control:
 	buttons.add_theme_constant_override("separation", 12)
 	buttons.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN # 380 px wide, not the 440 of the title
 	_big_button(buttons, "ContinueButton", "CONTINUE", "Battle 4 · 22 December 1939 · Normal")
-	_big_button(buttons, "NewCampaignBig", "NEW CAMPAIGN", "10 battles · 30 November 1939 – 15 February 1940")
+	_big_button(buttons, "NewCampaignBig", "NEW CAMPAIGN", "10 battles") # (owner, 28 Dec: no dates)
 	_choice_style(_menu_button(buttons, "NewCampaignButton", "NEW CAMPAIGN"))
 	_choice_style(_menu_button(buttons, "CoopButton", "CO-OP"))
 	_gap(left, "LinksGap", 16)

@@ -929,3 +929,8 @@ Test: `tools/test_qf1.gd`; pictures: `tools/shots_qf1.gd <folder>`.
 ## Public v0.16.0 (2026-12-27)
 T7 + T8 (the SMK in battle 3, both guns with open barrels) and QF1. The Credits screen (`ui/main_menu.tscn`) has its own copy of the
 credits: a new CC-BY model / sound goes into BOTH `CREDITS.md` and there (`check_web_pack.gd` looks for the SMK's author).
+
+## UX10 – something to look at while the game downloads (2026-12-28)
+Owner: "a new visitor waits for about 33 MB in front of an empty dark page with a bar. Show the menu photo and the title." Mockup version A
+(bar at the bottom), his texts OK, his own photo position for the upright phone (62 %), and the NEW CAMPAIGN line is only "10 battles"
+(the dates ran out over the button). Details: `day-screen.md` "UX10".

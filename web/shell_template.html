@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<!-- UX10: the page a visitor sees while the game downloads (the browser version).
+     This is the version to EDIT. Godot uses the finished copy next to it, shell.html, which also holds the
+     photo and the letters: after a change here run  python3 tools/make_web_shell.py  and export again.
+     Words like $GODOT_URL are filled in by Godot, words like @PHOTO@ by make_web_shell.py.
+     The photo, the title and every size are the same as in the main menu (tools/build_main_menu.gd,
+     scripts/ui/phone_layout.gd), so that only the buttons appear when the menu takes over. -->
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+/* Open Sans SemiBold (SIL Open Font License 1.1) and FreeMono Bold (GNU GPL v3 with the font exception),
+   only the letters this page needs. */
+@font-face { font-family: "Menu"; font-weight: 600; src: url(data:font/woff2;base64,@FONT_MENU@) format("woff2"); }
+@font-face { font-family: "Typed"; font-weight: 700; src: url(data:font/woff2;base64,@FONT_TYPED@) format("woff2"); }
+
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: #07090b;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+/* --u is one unit of the menu's own layout (1280 x 720, on an upright phone 720 x 1280); fit() below keeps it right. */
+#status {
+	--u: min(calc(100vw / 1280), calc(100vh / 720));
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	z-index: 1;
+	background-color: #07090b;
+	color: #ffffff;
+	font-family: "Menu", "Open Sans", "Noto Sans", Arial, sans-serif;
+	font-weight: 600;
+	white-space: nowrap;
+	user-select: none;
+	-webkit-user-select: none;
+	transition: opacity 0.6s ease-in-out;
+}
+
+#status.gone {
+	opacity: 0;
+	pointer-events: none;
+}
+
+#status-photo, .status-shade {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+}
+
+#status-photo {
+	object-fit: cover;
+}
+
+#status-fade {
+	background: linear-gradient(90deg, rgba(6, 8, 10, 0.92) 0%, rgba(6, 8, 10, 0.78) 30%, rgba(6, 8, 10, 0.25) 58%, rgba(6, 8, 10, 0) 75%);
+}
+
+#status-vignette {
+	background: radial-gradient(ellipse 83% 83% at 62% 45%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+#status-title {
+	position: absolute;
+	left: calc(72 * var(--u));
+	top: calc(var(--title-top, 54) * var(--u));
+	width: calc(440 * var(--u));
+	margin: 0;
+	font-size: inherit;
+	font-weight: 600;
+}
+
+#status-title span, #status-title i {
+	position: absolute;
+	left: 0;
+	font-style: normal;
+}
+
+#status-title .top {
+	top: 0;
+	font-size: calc(56 * var(--u));
+	line-height: calc(76 * var(--u));
+}
+
+#status-title .big {
+	top: calc(56 * var(--u));
+	font-size: calc(104 * var(--u));
+	line-height: calc(142 * var(--u));
+}
+
+#status-title .rule {
+	top: calc(200 * var(--u));
+	width: 100%;
+	height: max(1px, calc(1 * var(--u)));
+	background: rgba(232, 220, 192, 0.35);
+}
+
+#status-title .sub {
+	top: calc(214 * var(--u));
+	font-size: calc(15 * var(--u));
+	line-height: calc(21 * var(--u));
+}
+
+#status-load {
+	position: absolute;
+	left: calc(72 * var(--u));
+	right: calc(72 * var(--u));
+	bottom: calc(63 * var(--u));
+	visibility: hidden;
+}
+
+#status-load .words {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin-bottom: calc(8 * var(--u));
+	font-size: calc(16 * var(--u));
+	line-height: calc(22 * var(--u));
+}
+
+#status-numbers {
+	font-family: "Typed", monospace;
+	font-weight: 700;
+	font-size: calc(15 * var(--u));
+	color: rgba(255, 255, 255, 0.9);
+}
+
+#status-line {
+	height: max(2px, calc(3 * var(--u)));
+	background: rgba(232, 220, 192, 0.22);
+}
+
+#status-fill {
+	width: 0;
+	height: 100%;
+	background: #e8dcc0;
+}
+
+#status-credit {
+	position: absolute;
+	right: calc(28 * var(--u));
+	bottom: calc(28 * var(--u));
+	font-size: calc(12 * var(--u));
+	line-height: calc(17 * var(--u));
+	color: rgba(255, 255, 255, 0.8);
+}
+
+/* A phone or tablet (the same test as PhoneLayout.is_phone): the menu is centred and its small texts are bigger. */
+#status.phone #status-fade {
+	background: linear-gradient(180deg, rgba(6, 8, 10, 0.9) 0%, rgba(6, 8, 10, 0.75) 45%, rgba(6, 8, 10, 0.35) 70%, rgba(6, 8, 10, 0.55) 100%);
+}
+
+#status.phone #status-title {
+	left: calc(50% - 220 * var(--u));
+}
+
+#status.phone #status-title span {
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+#status.phone #status-title .sub {
+	top: calc(213 * var(--u));
+	font-size: calc(22 * var(--u));
+	line-height: calc(30 * var(--u));
+}
+
+#status.phone #status-load {
+	bottom: calc(78 * var(--u));
+}
+
+#status.phone #status-load .words {
+	font-size: calc(26 * var(--u));
+	line-height: calc(40 * var(--u));
+}
+
+#status.phone #status-numbers {
+	font-size: calc(24 * var(--u));
+}
+
+#status.phone #status-line {
+	height: max(2px, calc(5 * var(--u)));
+}
+
+#status.phone #status-credit {
+	bottom: calc(21 * var(--u));
+	font-size: calc(18 * var(--u));
+	line-height: calc(25 * var(--u));
+}
+
+/* Held upright: the owner moved the photo so that the soldiers are in the picture
+   (62 % = PhoneLayout.UPRIGHT_FOCUS, the menu does the same). */
+#status.phone.upright #status-photo {
+	object-position: 62% 50%;
+}
+
+#status.phone.upright #status-load {
+	bottom: calc(100 * var(--u));
+}
+
+/* Something went wrong: Godot's own message, over the photo. */
+#status-notice {
+	display: none;
+	position: absolute;
+	left: 50%;
+	top: 62%;
+	transform: translate(-50%, -50%);
+	box-sizing: border-box;
+	width: min(560px, calc(100% - 32px));
+	max-height: 60%;
+	overflow: auto;
+	padding: 18px 22px;
+	background-color: rgba(16, 19, 23, 0.94);
+	border: 1px solid rgba(255, 255, 255, 0.9);
+	font-family: "Open Sans", "Noto Sans", Arial, sans-serif;
+	font-size: 15px;
+	line-height: 1.45;
+	text-align: center;
+	white-space: normal;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#status {
+		transition: none;
+	}
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<div id="status">
+			<img id="status-photo" alt="Finnish soldiers with two dogs in front of a snow-covered dugout" src="data:image/webp;base64,@PHOTO@">
+			<div id="status-fade" class="status-shade"></div>
+			<div id="status-vignette" class="status-shade"></div>
+			<h1 id="status-title"><span class="top">WINTER WAR</span> <span class="big">SUMMA</span><i class="rule"></i><span class="sub">Battle of Summa · Mannerheim Line · 1939–40</span></h1>
+			<div id="status-load">
+				<div class="words"><span id="status-text">Downloading the game</span><span id="status-numbers"></span></div>
+				<div id="status-line" role="progressbar" aria-labelledby="status-text" aria-valuemin="0" aria-valuemax="100"><div id="status-fill"></div></div>
+			</div>
+			<div id="status-credit">SA-Kuva</div>
+			<div id="status-notice" role="alert"></div>
+			<noscript>
+				<style>#status-notice { display: block; }</style>
+				<div id="status-notice">Your browser does not support JavaScript.</div>
+			</noscript>
+		</div>
+
+		<script>
+// The page's layout follows the menu's: a phone (a finger and no mouse, as in PhoneLayout.is_phone) gets the centred one.
+(function () {
+	const status = document.getElementById('status');
+	const phone = !!window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+	function fit() {
+		if (!status.isConnected) {
+			window.removeEventListener('resize', fit);
+			return;
+		}
+		const w = window.innerWidth;
+		const h = window.innerHeight;
+		const upright = phone && h > w;
+		const u = upright ? Math.min(w / 720, h / 1280) : Math.min(w / 1280, h / 720);
+		// Where the menu puts its title: 54 on a computer, 150 on an upright phone, in the middle block on a phone held sideways.
+		const top = !phone ? 54 : (upright ? 150 : Math.max(16, 30 + (h / u - 720) / 2));
+		status.classList.toggle('phone', phone);
+		status.classList.toggle('upright', upright);
+		status.style.setProperty('--u', u + 'px');
+		status.style.setProperty('--title-top', top);
+	}
+	window.addEventListener('resize', fit);
+	fit();
+
+	// How big the download really is: Godot only knows the unpacked sizes, the server's answer tells the packed one.
+	window.summaDownloadBytes = {};
+	const realFetch = window.fetch;
+	window.fetch = function (what) {
+		const answer = realFetch.apply(this, arguments);
+		const name = typeof what === 'string' ? what : '';
+		if (/\.(pck|wasm)$/.test(name)) {
+			window.summaDownloadBytes[name] = 0;
+			answer.then(function (r) {
+				window.summaDownloadBytes[name] = Number(r.headers.get('Content-Length')) || 0;
+			}, function () {});
+		}
+		return answer;
+	};
+}());
+		</script>
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const MENU_WAIT = 20000; // ms: if the menu never says that it is ready, the page goes away by itself
+	const status = document.getElementById('status');
+	const load = document.getElementById('status-load');
+	const text = document.getElementById('status-text');
+	const numbers = document.getElementById('status-numbers');
+	const line = document.getElementById('status-line');
+	const fill = document.getElementById('status-fill');
+	const notice = document.getElementById('status-notice');
+	let finished = false; // the page is gone, or it shows an error
+
+	function showNotice(message) {
+		if (!status.isConnected) {
+			return;
+		}
+		finished = true;
+		status.classList.remove('gone');
+		load.style.visibility = 'hidden';
+		notice.textContent = '';
+		message.split('\n').forEach(function (part) {
+			notice.appendChild(document.createTextNode(part));
+			notice.appendChild(document.createElement('br'));
+		});
+		notice.style.display = 'block';
+	}
+
+	function showFailure(err) {
+		console.error(err);
+		showNotice(err instanceof Error ? err.message : (typeof err === 'string' ? err : 'An unknown error occurred.'));
+	}
+
+	function showProgress(current, total) {
+		load.style.visibility = 'visible';
+		if (!(current > 0 && total > 0)) {
+			return;
+		}
+		const part = Math.min(1, current / total);
+		const percent = Math.floor(part * 100);
+		fill.style.width = (part * 100).toFixed(2) + '%';
+		line.setAttribute('aria-valuenow', percent);
+		if (part >= 1) {
+			showStarting();
+			return;
+		}
+		// Megabytes only when the server told the size of every file.
+		const sizes = Object.values(window.summaDownloadBytes);
+		const known = sizes.length > 1 && sizes.every(function (s) { return s > 0; });
+		const mb = known ? sizes.reduce(function (a, b) { return a + b; }, 0) / 1048576 : 0;
+		numbers.textContent = percent + ' %' + (known ? ' · ' + Math.floor(mb * part) + ' of ' + Math.round(mb) + ' MB' : '');
+	}
+
+	function showStarting() {
+		load.style.visibility = 'visible';
+		text.textContent = 'Starting the game…';
+		numbers.textContent = '';
+		fill.style.width = '100%';
+	}
+
+	// The main menu calls this when it has been drawn (MainMenu._tell_page_ready): the page fades away over it.
+	window.summaMenuReady = function () {
+		if (finished) {
+			return;
+		}
+		finished = true;
+		status.classList.add('gone');
+		setTimeout(function () { status.remove(); }, 700);
+	};
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+	if (missing.length !== 0) {
+		showNotice('Error\nThe following features required to run Godot projects on the Web are missing:\n' + missing.join('\n'));
+		return;
+	}
+	showProgress(0, 0);
+	engine.startGame({
+		'onProgress': showProgress,
+	}).then(function () {
+		showStarting();
+		setTimeout(window.summaMenuReady, MENU_WAIT);
+	}, showFailure);
+}());
+		</script>
+	</body>
+</html>

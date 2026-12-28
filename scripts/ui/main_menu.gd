@@ -130,6 +130,7 @@ func _ready() -> void:
 		phone_layout.name = "PhoneLayout"
 		add_child(phone_layout)
 		phone_layout.setup(self)
+	_tell_page_ready()
 	(continue_button if continue_button.visible else new_big_button).grab_focus()
 	if NetworkManager.last_message != "":
 		# NET1: why the co-op game ended (e.g. the host left).
@@ -141,6 +142,16 @@ func _ready() -> void:
 		$Left.add_child(note)
 		NetworkManager.last_message = ""
 	_auto_coop.call_deferred()
+
+
+## UX10, browser only: the download page (web/shell.html) lies over the game until the menu has really been
+## drawn; then it fades away. It shows the same photo and title in the same place, so only the buttons appear.
+func _tell_page_ready() -> void:
+	if not OS.has_feature("web"):
+		return
+	for i in 3: # (the first frame also prepares the menu's shaders and pictures)
+		await get_tree().process_frame
+	JavaScriptBridge.eval("if (window.summaMenuReady) { window.summaMenuReady(); }", true)
 
 
 ## Continue + small New campaign with a saved run; otherwise only the big New campaign.
@@ -256,10 +267,14 @@ func next_photo() -> void:
 	_photo_fading = true
 	backdrop2.texture = _photo_textures[nxt]
 	backdrop2.modulate.a = 0.0
+	if phone_layout:
+		phone_layout.place_photos()
 	var tw := create_tween()
 	tw.tween_property(backdrop2, "modulate:a", 1.0, PHOTO_FADE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_callback(func() -> void:
 		backdrop.texture = backdrop2.texture
+		if phone_layout:
+			phone_layout.place_photos()
 		backdrop2.modulate.a = 0.0
 		_photo_fading = false)
 

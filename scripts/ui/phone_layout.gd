@@ -13,6 +13,9 @@ extends Node
 const NOTE: String = "This game is designed for keyboard and mouse controls. Please switch to a desktop computer to play"
 const DESKTOP_SIZE := Vector2i(1280, 720) ## project.godot's window size (the normal layout)
 const UPRIGHT_SIZE := Vector2i(720, 1280) ## phone held upright
+## UX10 (owner, 28 Dec): which part of a photo an upright phone shows, 0 = its left edge, 1 = its right edge (others: the
+## middle, 0.5). The dugout photo is moved so that the soldiers are in the picture. web/shell_template.html has the same.
+const UPRIGHT_FOCUS: Dictionary = {"res://assets/photos/menu_sa_kuva_a_128.jpg": 0.62}
 const WIDE: float = 560.0 ## width of the big buttons and the note on a phone
 
 ## Tests / screenshots: 1 = act as a phone, 0 = act as a computer, -1 = ask the browser.
@@ -47,6 +50,7 @@ func setup(m: MainMenu) -> void:
 	_add_note()
 	_phone_panels()
 	get_tree().root.size_changed.connect(_fit)
+	menu.resized.connect(place_photos)
 	_fit()
 
 
@@ -83,6 +87,21 @@ func fit_to(win: Vector2i) -> void:
 		left.get_node("ButtonsGap").custom_minimum_size.y = 14
 		left.get_node("NoteGap").custom_minimum_size.y = 14
 		note_box.custom_minimum_size.x = 760
+	place_photos()
+
+
+## Held upright the photo is much wider than the screen: slide it to its UPRIGHT_FOCUS. (The picture keeps covering
+## the screen: the layer gets exactly the size the photo has when it covers it, and sticks out left and right.)
+func place_photos() -> void:
+	for layer: TextureRect in [menu.backdrop, menu.backdrop2]:
+		var extra: float = 0.0
+		var focus: float = 0.5
+		if upright and layer.texture:
+			focus = UPRIGHT_FOCUS.get(layer.texture.resource_path, 0.5)
+			var photo: Vector2 = layer.texture.get_size()
+			extra = maxf(0.0, photo.x * maxf(menu.size.x / photo.x, menu.size.y / photo.y) - menu.size.x)
+		layer.offset_left = -focus * extra
+		layer.offset_right = (1.0 - focus) * extra
 
 
 ## The menu over the whole width, every line centred, bigger text; the dark fade from the top.

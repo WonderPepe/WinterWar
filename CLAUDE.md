@@ -254,6 +254,10 @@ you work on. Update this file and the right note at the end of every milestone.
   QF1 (27 Dec): the small bugs Q1–Q6 of the review of 26 Dec (project doc `claude/review-2026-12-26.md`): no smoke coming back after an
   explosion, no scorch mark hanging over the trench, Molotov text inside the screen with the right keys, a readable trench alert, nothing
   showing through the pause menu / end screen, no prompt at a crate when you are full. Details `notes/milestones.md` "QF1".
+  UX10 (28 Dec, owner-approved mockup): the browser's download page shows the menu's dugout photo + title + bar ("42 % · 14 of 33 MB"),
+  then the menu takes over in the same place (`web/shell_template.html` → `tools/make_web_shell.py` → `web/shell.html`; change the menu's
+  title / photo → change it too); upright phone: photo at 62 %; NEW CAMPAIGN says only "10 battles". Not public yet. Details
+  `notes/day-screen.md` "UX10".
   Public v0.16.0 (27 Dec: T7, T8, QF1). Before: v0.15.0 (25 Dec: the mobile battle MB1–MB4 + MP1–MP2d, W4, W5, UX9; Web preset now also
   with phone textures).
   Next (owner): play the public version on his phone; MB4 step 2 speed fixes if the dip list shows any. Full touch controls (`claude/plan-mobile-touch.md`) parked.
@@ -306,7 +310,7 @@ you work on. Update this file and the right note at the end of every milestone.
 - Windows export: `godot --headless --path . --export-release "Windows Desktop" export/windows/WinterWarSumma.exe`
   (`mkdir -p export/windows` first; needs the windows templates).
 - Web export (`mkdir -p export/web` first in a fresh clone): `godot --headless --path . --export-release "Web" export/web/index.html`, then
-  `python3 tools/web_smoke_test.py` and `tools/check_web_pack.gd`.
+  `python3 tools/web_smoke_test.py`, `python3 tools/web_download_test.py` and `tools/check_web_pack.gd`.
 - Shader errors only show with a real GL window (xvfb + `--rendering-driver opengl3`).
 
 ## Rules that are easy to break
@@ -334,7 +338,7 @@ you work on. Update this file and the right note at the end of every milestone.
 - `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1), puukko (MC3), Maxim draw calls (MP1), tripod + table (W4), handgrip + thumb trigger (W5)
 - `soldiers-effects-sound.md` – soldier mesh/poses, impact effects, audio buses, background sounds, bodies that stay (V10b) + baked body batches (V10c), Finnish soldier body for the other players (NET2b), hit information (HR1), wound reactions + blood (HR2), death falls (HR3) + settle / puffs / last cry (HR4)
 - `battle.md` – MatchDirector, assault, ammo/bandages, dusk, waves, suppression, officers, MGs, artillery, air raid (A1), saved run / retry / continue (D1), hand grenades (GR1) + throwing them back (GR2) + round a corner in the trench (GR3), trench countdown (TC1), bayonet charge (MC2) + death scene (MC4)
-- `day-screen.md` – main menu (UX5), controls picture (UX9), battle briefings (B1), photos, day screen
+- `day-screen.md` – main menu (UX5), controls picture (UX9), the browser's download page (UX10), battle briefings (B1), photos, day screen
 - `tank-and-molotov.md` – T-26 tank (T1), Molotov cocktail (T2), tanks in the waves (T3), turret feel (T4), armour stops enemy fire (T5), climbing out of the trench (C1), tank tracks (V10b), running tracks + turning wheels (T6), SMK heavy tank (T7) + its front turret (T8)
 - `gotchas.md` – full list of lessons learned
 - `tools.md` – helper tools and tests

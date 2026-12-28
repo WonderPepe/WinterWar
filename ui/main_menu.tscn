@@ -1340,7 +1340,7 @@ theme_override_fonts/font = ExtResource("5_bgtsx")
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_constants/outline_size = 0
-text = "10 battles · 30 November 1939 – 15 February 1940"
+text = "10 battles"
 
 [node name="NewCampaignButton" type="Button" parent="Left/Buttons" unique_id=669655412]
 custom_minimum_size = Vector2(380, 52)

@@ -12,6 +12,7 @@ rest of the repository; the public game only changes when `docs/` is replaced wi
    run it, and add a line to the list below.
 3. Export the web build: `godot --headless --path . --export-release "Web" export/web/index.html`
    (or in the editor: Project → Export → Web → Export Project).
+   Then `python3 tools/web_download_test.py` (the page shown while the game downloads, UX10).
 4. Replace the files in `docs/` with the new `export/web/` files (keep `docs/.nojekyll` and
    `docs/.gdignore`). Also keep a zip in `releases/WinterWarSumma-v<version>-web.zip`
    (not in git – it can be uploaded to itch.io too).

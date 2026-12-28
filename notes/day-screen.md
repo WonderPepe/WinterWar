@@ -122,6 +122,22 @@ owner-approved mockup (Claude design canvas "Winter War: Summa – main menu (UX
 - Theme: the normal Button style is opaque now (was 78 %; review UI3).
 - Test `test_ux5.gd`; screenshots `shots_ux5.gd` (both put a saved run of yours back).
 
+## UX10 – the page while the game downloads (2026-12-28, browser only)
+- `web/shell_template.html` = our own copy of Godot 4.7.2's download page (EDIT THIS). `python3 tools/make_web_shell.py` (pillow, fonttools,
+  brotli) puts the dugout photo (WebP, 121 kB) and the needed letters of Open Sans SemiBold / FreeMono Bold (24 kB) into it →
+  `web/shell.html` (one file, 205 kB, nothing to copy beside the export). The "Web" preset's `html/custom_html_shell` points there; the lab
+  preset keeps Godot's page. `web/` has a `.gdignore` (not in the pck, not shown in the editor).
+- Same photo, fades, title and sizes as the main menu, in the menu's own units (`--u`, `fit()`); phones like `PhoneLayout` (same test for "is a
+  phone"). **Move the menu's title / photo / fade → change the template too** (`test_ux10.gd`, `web_download_test.py` notice).
+- Upright phone: the dugout photo is moved to 62 % (owner) – `PhoneLayout.UPRIGHT_FOCUS` + `place_photos()` in the menu, `object-position` on
+  the page. The other two photos stay centred.
+- Bar: "Downloading the game", "42 % · 14 of 33 MB" (Godot only knows the unpacked sizes; the page reads the packed ones from the server's
+  answers, `Content-Length`; if one is missing it shows only the percentage). Then "Starting the game…" until `MainMenu._tell_page_ready()` (3 frames
+  after the menu opened) calls `window.summaMenuReady()`: the page fades away in 0.6 s. No signal for 20 s after the start → it goes by itself.
+- Errors (old browser, failed download): Godot's message in a dark box over the photo.
+- New Godot version: compare its `godot.html` (in the web template zip) with ours.
+- Tests: `test_ux10.gd`; `python3 tools/web_download_test.py` after a web export (slow download, 8 screens, the menu must lie exactly under the page).
+
 # Battle briefings (B1) and the day screen
 
 **B1 (2026-11-08, owner):** the ten battles have REAL DATES now (30 Nov, 17 Dec, 19 Dec, 22 Dec 1939,
