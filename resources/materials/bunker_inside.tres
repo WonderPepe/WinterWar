@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://resources/shaders/bunker_inside.gdshader" id="1_n5qbj"]
+[ext_resource type="Texture2D" path="res://assets/textures/bunker_wood.png" id="2_advhk"]
+[ext_resource type="Texture2D" path="res://assets/textures/bunker_wood_normal.png" id="3_r6t2d"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_n5qbj")
+shader_parameter/albedo_texture = ExtResource("2_advhk")
+shader_parameter/normal_texture = ExtResource("3_r6t2d")
+shader_parameter/normal_strength = null
+shader_parameter/brightness = null
+shader_parameter/room_light = null
+shader_parameter/weathered = null
+shader_parameter/haze_color = null
+shader_parameter/haze_density = null
+shader_parameter/haze_from = null

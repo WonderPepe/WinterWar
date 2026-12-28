@@ -9,7 +9,7 @@
 [ext_resource type="Material" path="res://resources/materials/tree_line.tres" id="7_7doj7"]
 [ext_resource type="ArrayMesh" path="res://levels/baked/trench_mesh.res" id="8_1ein0"]
 [ext_resource type="Shape3D" path="res://levels/baked/trench_shape.res" id="9_0qigd"]
-[ext_resource type="ArrayMesh" path="res://levels/baked/bunker_mesh.res" id="10_qa1vt"]
+[ext_resource type="ArrayMesh" path="res://assets/models/bunker/bunker_shadow.res" id="10_qa1vt"]
 [ext_resource type="Shape3D" path="res://levels/baked/bunker_shape.res" id="11_q4mjk"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/maxim_mg.tscn" id="12_ap10w"]
 [ext_resource type="Script" path="res://scripts/weapons/mounted_gun.gd" id="13_jhad0"]
@@ -30,6 +30,18 @@
 [ext_resource type="Script" path="res://scripts/world/ammo_crate.gd" id="28_pes0k"]
 [ext_resource type="PackedScene" path="res://scenes/props/molotov_crate.tscn" id="29_hy5fw"]
 [ext_resource type="Script" path="res://scripts/world/molotov_crate.gd" id="30_nv0f7"]
+[ext_resource type="Script" path="res://scripts/world/bunker_room.gd" id="89_bkroom"]
+[ext_resource type="ArrayMesh" path="res://assets/models/bunker/bunker_inside.res" id="90_bkin"]
+[ext_resource type="ArrayMesh" path="res://assets/models/bunker/bunker_outside.res" id="91_bkout"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bkbeam"]
+size = Vector3(5, 0.28, 0.28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bkfloor"]
+size = Vector3(5, 0.2, 4.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bksill"]
+size = Vector3(1.4, 0.2, 0.62)
 
 [sub_resource type="Sky" id="Sky_go7er"]
 sky_material = ExtResource("1_kbjoq")
@@ -356,13 +368,43 @@ shape = ExtResource("9_0qigd")
 
 [node name="Bunker" type="StaticBody3D" parent="." unique_id=20430365 groups=["navigation_source"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 59.5)
+script = ExtResource("89_bkroom")
 metadata/surface = "wood"
 
-[node name="Mesh" type="MeshInstance3D" parent="Bunker" unique_id=838342834]
+[node name="Shadow" type="MeshInstance3D" parent="Bunker" unique_id=838342834]
 mesh = ExtResource("10_qa1vt")
+cast_shadow = 3
 
 [node name="Collision" type="CollisionShape3D" parent="Bunker" unique_id=86706136]
 shape = ExtResource("11_q4mjk")
+
+[node name="BeamFront" type="CollisionShape3D" parent="Bunker" unique_id=1701944101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.835, -1.78)
+shape = SubResource("BoxShape3D_bkbeam")
+
+[node name="BeamMiddle" type="CollisionShape3D" parent="Bunker" unique_id=1701944102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.835, 0.05)
+shape = SubResource("BoxShape3D_bkbeam")
+
+[node name="BeamBack" type="CollisionShape3D" parent="Bunker" unique_id=1701944103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.835, 1.9)
+shape = SubResource("BoxShape3D_bkbeam")
+
+[node name="PlankFloor" type="CollisionShape3D" parent="Bunker" unique_id=1701944104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.47, 0)
+shape = SubResource("BoxShape3D_bkfloor")
+
+[node name="PlankSill" type="CollisionShape3D" parent="Bunker" unique_id=1701944105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, -1.47, 2.55)
+shape = SubResource("BoxShape3D_bksill")
+
+[node name="Inside" type="MeshInstance3D" parent="Bunker" unique_id=1701944106]
+cast_shadow = 0
+mesh = ExtResource("90_bkin")
+
+[node name="Outside" type="MeshInstance3D" parent="Bunker" unique_id=1701944107]
+cast_shadow = 0
+mesh = ExtResource("91_bkout")
 
 [node name="MaximMG" type="StaticBody3D" parent="." unique_id=607910048 instance=ExtResource("12_ap10w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.138, 57.35)

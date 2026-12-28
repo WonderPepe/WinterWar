@@ -168,7 +168,7 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   height and width vary with noise (fixed seeds, so the result is the same every build).
 - Places that must stay clear: `no_lip` rectangles (the sandbag walls – their loopholes start at
   the ground – and the bunker); on the ramps the lips and drifts fade out and `RampSnow` takes over.
-- Bunker sizes are written out in `bunker_mesh()` (roof 6.8 × 6.3 m, old snow slab top 1.745 m,
+- (Since L4 the bunker's picture comes from `tools/bunker/`.) Bunker sizes are written out in `bunker_mesh()` (roof 6.8 × 6.3 m, old snow slab top 1.745 m,
   walls 6 × 5.5 m). The old flat `RoofSnow` CSG box is still there (hidden inside the cap, part of
   the baked collision). If the bunker CSG changes, change these numbers too (`test_v2.gd` checks
   that the cap covers the slab and that nothing lies in front of the Maxim's hole).
@@ -267,3 +267,26 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   with its own lamp (on every other frame). `BaseMaterial3D` has no `get_shader_rid()` for scripts in 4.7.2, so the kind is
   worked out from its switches and pictures (`_shader_of`). New effects are found by themselves if they are in the scene
   when the battle loads. Mobile: without tanks, Molotovs, bombers (`NOT_ON_PHONES`). Test: `tools/test_mp2d.gd`.
+
+## The log bunker (L4, 28 Dec 2026)
+Owner's photo SA-kuva 65411. `Bunker` in `test_level.tscn` (script `scripts/world/bunker_room.gd`):
+```
+Bunker            StaticBody3D  the old collision (bunker_shape.res) + PlankFloor, PlankSill, BeamFront / Middle / Back
+├─ Inside         11 800 triangles, bunker_inside.tres   logs, beams, posts, plank floor, door, lining of the firing hole
+├─ Outside         5 500 triangles, bunker_outside.tres  outer logs, notched corners, log ends, roof edge
+└─ Shadow         ten plain boxes that only throw the shadow (the logs throw none)
+```
+- Made by `tools/bunker/make_textures.py` + `make_mesh.py` (Python) → `tools/build_bunker.gd`. Change numbers there, never the .res files.
+- **One picture sheet** (`bunker_wood.png` 2048 × 1024 + `_normal` 1024 × 512; ≈ 2.7 MB of compressed web download, both picture formats): four rows of bark cut out of the photo, two rows of sawn planks, eight
+  cut log ends, moss. The bark rows repeat every 4.6 m – made so that other log walls (the trench) can use them too.
+- **Light worked out beforehand**: for every corner of the model, how much sky it sees through the firing hole and the door (+ 3 bounces),
+  and from which way. Stored in the vertex colour, only dims the AMBIENT light (`AO`, `AO_LIGHT_AFFECT = 0`), so weather, dusk, sun through the
+  hole and muzzle flashes work as usual; costs nothing per frame. `room_light` / `brightness` in the materials = how light the room looks.
+- **Haze:** fog lay as a grey veil in the dark room (battles 7–9). `bunker_inside.gdshader` has none while the viewer is in the room; from
+  outside it fades with the battle's fog (`DuskLight._set_room_haze`). The gun, its table and the crate get copies of their materials without
+  fog, which `bunker_room.gd` fades by the same sum when the viewer is outside (fog colour as emission, 10 times a second, only on a change).
+- **Bullet holes:** the collision is flat, the logs bulge 5.6 cm out of it → `bunker_room.gd` `on_the_logs()` moves the hole onto the round log.
+- Posts stand so far in the wall that the camera (35 cm from the wall) keeps ≥ 9 cm from them – no collision needed; the beams have it because
+  a jumping head would go into them.
+- The room's old flat log walls were taken out of `trench_mesh.res`, and the snow out of the doorway (both by `build_bunker.gd`).
+- Cost in view: draw calls 1–6 FEWER than before (the old walls were two extra materials), +17 000 triangles; both pictures VRAM-compressed.

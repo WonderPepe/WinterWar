@@ -938,3 +938,13 @@ Owner: "a new visitor waits for about 33 MB in front of an empty dark page with 
 ## Public v0.16.1 (2026-12-28)
 UX10 (the page while the game downloads, the photo on an upright phone, "10 battles" on the button). First release made with our own download page
 (`web/shell.html`).
+
+## L4 – the log bunker like the owner's photo (2026-12-28)
+Owner: "for the bunker with maxim, i would like it to be more realistic looking" + photo SA-kuva 65411 (inside of a log bunker). Mockups in
+the game first; plan and options in project doc `claude/plan-bunker-look.md`. **Owner decisions:** version A (one open room, no partition
+wall); a floor of wooden planks, not ground; the first mockup's door ("three layers of logs … logs would fall out") → entrance 1: a sawn
+plank spiked to every log end, a round post against the wall inside and outside; the outside as in the first mockup (not like photo 65412).
+Picture only, except new collision for the plank floor (3 cm) and the three cross beams; walls, firing hole, door and navmesh unchanged.
+Details: `graphics-and-web.md` "The log bunker (L4)". Test: `test_l4.gd`; pictures: `shots_l4.gd`.
+- **Next (owner, 28 Dec):** "consider using created model to improve the trench. the wooden logs look good and more realistic than version in
+  the game." – the trench walls with the same logs, after the bunker. Mockup / plan first.

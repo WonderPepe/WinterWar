@@ -10,6 +10,8 @@ extends Node
 ## `wave_number`). The environment and sky material are COPIED at start, so the saved scene
 ## files never change. (Node and class keep their old names so the scene and tests stay.)
 
+const ROOM_WOOD: ShaderMaterial = preload("res://resources/materials/bunker_inside.tres") ## L4: the bunker's inside
+
 @export var wait_for_black: float = 6.0 ## Max seconds to wait for the black day screen before changing the look anyway.
 @export var step: float = 0.01 ## The sky is only re-lit when the blend moved this much (re-lighting is costly).
 ## V10a: how fast the clouds drift at wind 0.6 ("cloud ceiling" units per second; 0 = they stand still).
@@ -181,6 +183,7 @@ func apply_quality() -> void:
 		var base: float = MobileBattle.FOG_BASE if MobileBattle.active else float(p.fog_density) # MB4b
 		_env.fog_density = base * look.fog_scale
 	_set_enemy_sight(float(p.fog_density))
+	_set_room_haze()
 	var amount: int = int(round(float(p.snow_amount) * look.snowfall))
 	for node in get_tree().get_nodes_in_group("players"):
 		var pl := node as Player
@@ -191,6 +194,15 @@ func apply_quality() -> void:
 		var fx := pl.get_node_or_null("PlayerFX") as PlayerFX
 		if fx:
 			fx.set_drift_amount(int(round(float(p.drift_amount) * look.drift_scale)))
+
+
+## L4: the inside of the log bunker has no haze of its own (a grey veil in a dark room); seen from further away
+## it fades with the same colour and density as everything else (bunker_inside.gdshader).
+func _set_room_haze() -> void:
+	if _env == null:
+		return
+	ROOM_WOOD.set_shader_parameter("haze_color", _env.fog_light_color)
+	ROOM_WOOD.set_shader_parameter("haze_density", _env.fog_density)
 
 
 ## How far the Soviets see through this weather (fog / twilight; `Enemy.visibility_limit`, INF = no limit).

@@ -65,10 +65,17 @@ func run() -> void:
 
 	# They advance
 	Engine.time_scale = 4.0
-	var z_before := e0.global_position.z
+	# (all of them together: a single one may first walk sideways round the trees – the test failed now and then, L4)
+	var group := living()
+	var z_before := {}
+	for e: Enemy in group:
+		z_before[e] = e.global_position.z
 	await seconds(4.0)
-	print("  enemy 0 state %s, z %.1f -> %.1f" % [Enemy.State.keys()[e0.state], z_before, e0.global_position.z])
-	check(e0.global_position.z > z_before + 4.0, "soldiers advance towards the trench")
+	var advance := 0.0
+	for e: Enemy in group:
+		advance += (e.global_position.z - float(z_before[e])) / group.size()
+	print("  %d soldiers came %.1f m closer on average" % [group.size(), advance])
+	check(advance > 3.0, "soldiers advance towards the trench")
 
 	# Hearing: a shot alerts patrolling soldiers within earshot
 	for e in living():

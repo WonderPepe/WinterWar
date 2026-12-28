@@ -94,6 +94,8 @@ the game; the models are otherwise unchanged.
   a_125, a_126, a_129, a_511.
 - Main menu backgrounds: SA-kuva a_128, 144608 and 129503 (same licence), cropped (a_128 and
   129503 to 16:9), greyscale, slightly more contrast and darker.
+- The logs of the machine-gun bunker: SA-kuva 65411 (same licence); the bark of four logs in the photo was cut out, cleaned,
+  coloured and made into a texture (`assets/textures/bunker_wood.png`).
 
 ## Font
 - "FreeMono Bold" from GNU FreeFont (https://savannah.gnu.org/projects/freefont/), used for the

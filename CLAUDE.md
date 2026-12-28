@@ -258,9 +258,14 @@ you work on. Update this file and the right note at the end of every milestone.
   then the menu takes over in the same place (`web/shell_template.html` → `tools/make_web_shell.py` → `web/shell.html`; change the menu's
   title / photo → change it too); upright phone: photo at 62 %; NEW CAMPAIGN says only "10 battles". Details
   `notes/day-screen.md` "UX10".
+  L4 (28 Dec, owner's photo SA-kuva 65411 + mockups): the Maxim's bunker is a real log bunker – round peeled logs, beams on posts, plank floor,
+  door posts with spiked planks, plank-lined firing hole; bark cut out of his photo, light worked out beforehand (`tools/bunker/`,
+  `tools/build_bunker.gd`, `scripts/world/bunker_room.gd`). Picture only, plus collision for the plank floor (3 cm) and the beams. Details
+  `notes/graphics-and-web.md` "The log bunker (L4)".
   Public v0.16.1 (28 Dec: UX10). Before: v0.16.0 (27 Dec: T7, T8, QF1), v0.15.0 (25 Dec: the mobile battle MB1–MB4 + MP1–MP2d, W4, W5, UX9; Web preset now also
   with phone textures).
-  Next (owner): play the public version on his phone; MB4 step 2 speed fixes if the dip list shows any. Full touch controls (`claude/plan-mobile-touch.md`) parked.
+  Next (owner, 28 Dec): the TRENCH walls with the bunker's logs ("look good and more realistic") – mockup / plan first, after his test of L4.
+  Then: play the public version on his phone; MB4 step 2 speed fixes if the dip list shows any. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
   `claude/plan-online-coop.md`), AR4 (reloads: Mosin stripper clip, grey cuff reveal), the v0.6.0
@@ -334,7 +339,7 @@ you work on. Update this file and the right note at the end of every milestone.
 - `milestones.md` – milestone history, owner decisions per milestone, development ideas
 - `coop-issues.md` – co-op: what works, what breaks, status (NET2)
 - `architecture.md` – multiplayer architecture, co-op connection + load gate (NET1) + retry / day-screen hold (NET2), conventions, groups, physics layers, map coordinates
-- `graphics-and-web.md` – web export limits, quality presets, P1 graphics (sky, snow, forest LOD), weather per battle (B3), motion: spruce sway + cloud drift (V10a), ground tiles (TR1)
+- `graphics-and-web.md` – web export limits, quality presets, P1 graphics (sky, snow, forest LOD), weather per battle (B3), motion: spruce sway + cloud drift (V10a), ground tiles (TR1), the log bunker (L4)
 - `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1), puukko (MC3), Maxim draw calls (MP1), tripod + table (W4), handgrip + thumb trigger (W5)
 - `soldiers-effects-sound.md` – soldier mesh/poses, impact effects, audio buses, background sounds, bodies that stay (V10b) + baked body batches (V10c), Finnish soldier body for the other players (NET2b), hit information (HR1), wound reactions + blood (HR2), death falls (HR3) + settle / puffs / last cry (HR4)
 - `battle.md` – MatchDirector, assault, ammo/bandages, dusk, waves, suppression, officers, MGs, artillery, air raid (A1), saved run / retry / continue (D1), hand grenades (GR1) + throwing them back (GR2) + round a corner in the trench (GR3), trench countdown (TC1), bayonet charge (MC2) + death scene (MC4)

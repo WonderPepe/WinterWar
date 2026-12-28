@@ -46,6 +46,7 @@ func spawn_landing_puff(pos: Vector3, normal: Vector3) -> void:
 @export var flash_light_min_darkness: float = 0.3 ## No glow when it is lighter than this.
 @export var flash_light_max_distance: float = 80.0 ## No glow further from your camera than this.
 
+const BUNKER_ROOM = preload("res://scripts/world/bunker_room.gd") ## L4: where the logs of the bunker bulge out
 const HOLE_COLORS: Dictionary = {
 	"snow": Color(0.32, 0.36, 0.44),
 	"wood": Color(0.09, 0.06, 0.04),
@@ -197,6 +198,10 @@ func spawn_impact(pos: Vector3, normal: Vector3, surface: String, attach_to: Nod
 		_play_ricochet(pos)
 	if not _sprays.has(surface):
 		surface = "snow"
+	if surface == "wood" and attach_to == null: # L4: the bunker's logs are round, its collision is flat
+		var on_log: Array[Vector3] = BUNKER_ROOM.on_the_logs(pos, normal)
+		pos = on_log[0]
+		normal = on_log[1]
 	var up: Vector3 = Vector3.RIGHT if absf(normal.y) > 0.99 else Vector3.UP
 	_spawn_spray(surface, pos, normal, up)
 	if not HOLE_COLORS.has(surface):

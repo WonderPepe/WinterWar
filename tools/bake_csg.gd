@@ -3,6 +3,7 @@ extends SceneTree
 ## collision shapes in levels/baked/. Run it after editing the CSG source, then rebuild the
 ## level and re-bake the navigation mesh:
 ##   godot --headless --path . --script tools/bake_csg.gd
+## L4: afterwards run tools/build_bunker.gd too (it takes the bunker room's flat log walls out of the trench mesh).
 
 func _initialize() -> void:
 	run()
@@ -20,7 +21,8 @@ func run() -> void:
 		var tris: int = 0
 		for s in mesh.get_surface_count():
 			tris += mesh.surface_get_array_index_len(s) / 3 if mesh.surface_get_array_index_len(s) > 0 else mesh.surface_get_array_len(s) / 3
-		ResourceSaver.save(mesh, "res://levels/baked/%s_mesh.res" % n.to_lower(), ResourceSaver.FLAG_COMPRESS)
+		if n != "Bunker": # L4: only its shape is used, the picture comes from tools/build_bunker.gd
+			ResourceSaver.save(mesh, "res://levels/baked/%s_mesh.res" % n.to_lower(), ResourceSaver.FLAG_COMPRESS)
 		ResourceSaver.save(shape, "res://levels/baked/%s_shape.res" % n.to_lower(), ResourceSaver.FLAG_COMPRESS)
 		print("%s: %d surfaces, %d triangles, %d collision faces" % [n, mesh.get_surface_count(), tris, shape.get_faces().size() / 3])
 	quit()

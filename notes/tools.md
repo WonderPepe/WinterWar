@@ -37,7 +37,9 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
   `shots_ux8.gd [prefix]` (UX8 phone layout, run with `--resolution 390x844` upright or `844x390` sideways),
   `test_ux8.gd` (UX8: a computer gets the old menu untouched, a phone the centred layout / note / cards column,
   720 × 1280 upright, 1280 × 720 sideways and after leaving the menu).
-- `bake_csg.gd` bakes `levels/source/trench_csg.tscn` into `levels/baked/*.res`; then rebuild the
+- `tools/bunker/` (Python: `make_textures.py`, `make_mesh.py`, see its README) + `build_bunker.gd` make the log bunker (L4); `test_l4.gd`,
+  `shots_l4.gd` (pictures into `tools/shots/`; options `b=4` battle, `only=gunner,door`, `pre=x_`).
+- `bake_csg.gd` bakes `levels/source/trench_csg.tscn` into `levels/baked/*.res` (then `build_bunker.gd`, L4); then rebuild the
   level (`build_scenes.gd`) and run `bake_nav.gd`. `make_sounds.py` synthesizes placeholder sounds.
 - Run tests through `tools/run.gd` (see above): `test_m1.gd` … `test_m5.gd`,
   `test_benchmark.gd`, `test_mouse.gd` (needs a real window, e.g. xvfb),

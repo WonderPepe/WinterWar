@@ -55,7 +55,7 @@ Godot 4.7, GDScript, Compatibility renderer (so it can be exported to the web).
 | Draw calls per frame | ~165 average, ~220 max | ≤ 300 |
 | Triangles per frame (incl. shadows) | ~275 000 | ≤ 400 000 |
 | CPU: physics (16 enemies; 24 since v0.12: ~+1 ms) | ~2.5–3 ms (desktop) | ≤ 8 ms total in the browser |
-| Download (web) | ~79 MB (≈35 MB compressed; v0.16.0 – the phone texture formats are +12 MB, ≈ +6 MB compressed of it) | ≤ 100 MB uncompressed, target ≤ 30 MB transferred (compressed). May be exceeded when visual quality or gameplay justify it – browser loading time and runtime performance come first (owner, 12 Dec 2026) |
+| Download (web) | ~83 MB (≈38 MB compressed; after L4, the log bunker's wood: +4 MB, ≈ +2.7 MB compressed; v0.16.0 was ~79 / ≈35 – the phone texture formats are +12 MB, ≈ +6 MB compressed of it) | ≤ 100 MB uncompressed, target ≤ 30 MB transferred (compressed). May be exceeded when visual quality or gameplay justify it – browser loading time and runtime performance come first (owner, 12 Dec 2026) |
 | Textures | 6 generated textures, ≤ 2048 px, VRAM-compressed | ≤ 2048 px, VRAM-compressed |
 
 ## Graphics (P1: clear freezing day)
