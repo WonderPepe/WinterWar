@@ -39,7 +39,9 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
   720 × 1280 upright, 1280 × 720 sideways and after leaving the menu).
 - `tools/bunker/` (Python: `make_textures.py`, `make_mesh.py`, see its README) + `build_bunker.gd` make the log bunker (L4); `test_l4.gd`,
   `shots_l4.gd` (pictures into `tools/shots/`; options `b=4` battle, `only=gunner,door`, `pre=x_`).
-- `bake_csg.gd` bakes `levels/source/trench_csg.tscn` into `levels/baked/*.res` (then `build_bunker.gd`, L4); then rebuild the
+- `tools/trench/` (Python: `make_earth.py`, `make_mesh.py`, see its README) + `build_trench.gd` make the trench walls (L5); `test_l5.gd`,
+  `shots_l5.gd` (same options as `shots_l4.gd`; prints draw calls and triangles per view).
+- `bake_csg.gd` bakes `levels/source/trench_csg.tscn` into `levels/baked/*.res` (then `build_bunker.gd`, L4, and `build_trench.gd`, L5); then rebuild the
   level (`build_scenes.gd`) and run `bake_nav.gd`. `make_sounds.py` synthesizes placeholder sounds.
 - Run tests through `tools/run.gd` (see above): `test_m1.gd` … `test_m5.gd`,
   `test_benchmark.gd`, `test_mouse.gd` (needs a real window, e.g. xvfb),

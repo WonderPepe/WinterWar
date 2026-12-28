@@ -7,6 +7,7 @@ extends RefCounted
 ##   - BunkerSnow:  a domed snow cap on the bunker roof + low banks against its side walls
 ##   - Aprons:      snow that smooths the landings at the top of the four exit ramps
 ##   - heap_mesh(): the rounded earth heaps beside the sandbag walls (firing positions)
+## L5: the game no longer uses TrenchLips and FloorDrifts – the edge and the drifts are part of the trench pieces (tools/trench/).
 ## All meshes use the snow shader. Vertex colour green < 1 = trampled / earthy snow.
 
 const STEP := 0.6 ## longest piece of a trench edge (m); shorter = smoother but more triangles

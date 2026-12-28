@@ -181,3 +181,6 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - L4: a `varying` can only be set in `vertex()` / `fragment()` itself, not in a function they call – so a `.gdshaderinc` that sets varyings must
   contain the whole `vertex()`.
 - L4: `DuskLight` preloads `bunker_inside.tres`: deleting that file breaks every script that knows DuskLight (also `build_bunker.gd`).
+- L5: relief (a normal map) on a wall that throws no shadow itself: where the wall is turned a little AWAY from the low sun its bumps still catch it and
+  the dark side is full of bright specks. `trench_earth.gdshader` `light()` lets the sun in only where the wall itself faces it.
+- L5: corners of walls read from a baked CSG mesh differ by a few cm; rounding them to 0.1 m splits some pairs. Snap points closer than 10 cm together.

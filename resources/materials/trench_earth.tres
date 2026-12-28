@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://resources/shaders/trench_earth.gdshader" id="1_s1wdt"]
+[ext_resource type="Texture2D" path="res://assets/textures/trench_earth.png" id="2_vdtm6"]
+[ext_resource type="Texture2D" path="res://assets/textures/snow_mask.png" id="3_hqivl"]
+[ext_resource type="Texture2D" path="res://assets/textures/trench_earth_normal.png" id="4_qdpyj"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_s1wdt")
+shader_parameter/albedo_texture = ExtResource("2_vdtm6")
+shader_parameter/normal_texture = ExtResource("4_qdpyj")
+shader_parameter/noise_texture = ExtResource("3_hqivl")
+shader_parameter/stone_color = null
+shader_parameter/snow_color = null

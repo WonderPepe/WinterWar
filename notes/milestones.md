@@ -946,5 +946,13 @@ wall); a floor of wooden planks, not ground; the first mockup's door ("three lay
 plank spiked to every log end, a round post against the wall inside and outside; the outside as in the first mockup (not like photo 65412).
 Picture only, except new collision for the plank floor (3 cm) and the three cross beams; walls, firing hole, door and navmesh unchanged.
 Details: `graphics-and-web.md` "The log bunker (L4)". Test: `test_l4.gd`; pictures: `shots_l4.gd`.
-- **Next (owner, 28 Dec):** "consider using created model to improve the trench. the wooden logs look good and more realistic than version in
-  the game." – the trench walls with the same logs, after the bunker. Mockup / plan first.
+- The owner after his test: "bunker is ok".
+
+## L5 – the trench dug in a hurry (2026-12-28)
+Owner (with L4): "consider using created model to improve the trench. the wooden logs look good and more realistic than version in the game."
+Mockups, map and plan: project doc `claude/plan-trench-look.md`. **Owner decisions:** walls A (thick logs like the bunker); "only walls and walkway" (no
+dugout door, wire, lantern, signs or covered shelters now); "sometimes it was just dug in trench without wooden structures. the edges of the trench
+could be less polished … done in a hurry" → log walls only at the important places, half finished walls beside them, bare earth elsewhere, a ragged edge
+("Mix is good. Edges ok. Start"). Interesting for later, not ordered: "a trench that wears down" battle by battle.
+Picture only; new: a bullet into bare earth throws up soil. Details: `graphics-and-web.md` "The trench dug in a hurry (L5)". Test: `test_l5.gd`; pictures:
+`shots_l5.gd`. `test_v2.gd` no longer checks the old snow lips and drifts (replaced).

@@ -8,4 +8,6 @@ Only needed to change the bunker's shape, light or wood – not to play or chang
     godot --headless --path . --script tools/run.gd -- tools/build_bunker.gd    # -> assets/models/bunker/*.res
     godot --headless --path . --script tools/run.gd -- tools/test_l4.gd
 
+The shapes of logs, planks and boxes are in `woodlib.py`, which the trench (`tools/trench/`) uses too.
+
 Details: `notes/graphics-and-web.md` "The log bunker (L4)".

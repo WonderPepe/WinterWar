@@ -46,6 +46,7 @@ func spawn_landing_puff(pos: Vector3, normal: Vector3) -> void:
 @export var flash_light_min_darkness: float = 0.3 ## No glow when it is lighter than this.
 @export var flash_light_max_distance: float = 80.0 ## No glow further from your camera than this.
 
+const TRENCH_WALLS = preload("res://scripts/world/trench_walls.gd") ## L5: log wall or bare earth
 const BUNKER_ROOM = preload("res://scripts/world/bunker_room.gd") ## L4: where the logs of the bunker bulge out
 const HOLE_COLORS: Dictionary = {
 	"snow": Color(0.32, 0.36, 0.44),
@@ -129,7 +130,7 @@ func _ready() -> void:
 		hole.visible = false
 		add_child(hole)
 		_holes.append(hole)
-	for surface in ["snow", "wood", "cloth", "metal"]:
+	for surface in ["snow", "wood", "earth", "cloth", "metal"]:
 		var pool: Array[CPUParticles3D] = []
 		for i in sprays_per_surface:
 			var p := _make_spray(surface)
@@ -198,6 +199,11 @@ func spawn_impact(pos: Vector3, normal: Vector3, surface: String, attach_to: Nod
 		_play_ricochet(pos)
 	if not _sprays.has(surface):
 		surface = "snow"
+	if attach_to == null:
+		var wall: Array = TRENCH_WALLS.hit(pos, normal, surface) # L5: bare earth throws up soil, no splinters
+		pos = wall[0]
+		normal = wall[1]
+		surface = wall[2]
 	if surface == "wood" and attach_to == null: # L4: the bunker's logs are round, its collision is flat
 		var on_log: Array[Vector3] = BUNKER_ROOM.on_the_logs(pos, normal)
 		pos = on_log[0]
@@ -605,7 +611,7 @@ func _light_flash(pos: Vector3) -> void:
 
 
 ## Particles for one kind of hit. Snow: a burst of powder that hangs in the air a moment.
-## Wood: small dark splinters that fall quickly. Cloth: a little dust.
+## Earth: dark lumps of soil. Wood: small dark splinters that fall quickly. Cloth: a little dust.
 ## Metal (tank armour): a few bright sparks that fly off and drop.
 func _make_spray(surface: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
@@ -641,6 +647,18 @@ func _make_spray(surface: String) -> CPUParticles3D:
 			# A little darker and bluer than sunlit snow, or you couldn't see it against the ground.
 			fade.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
 			fade.colors = PackedColorArray([Color(0.72, 0.77, 0.86, 1.0), Color(0.78, 0.82, 0.9, 0.75), Color(0.84, 0.88, 0.94, 0.0)])
+		"earth": # L5: lumps of frozen soil from the trench wall (no bullet hole: it wouldn't show)
+			p.amount = 16
+			p.lifetime = 0.9
+			p.spread = 45.0
+			p.initial_velocity_min = 1.0
+			p.initial_velocity_max = 4.0
+			p.gravity = Vector3(0, -8.0, 0)
+			q.size = Vector2(0.065, 0.065)
+			p.scale_amount_min = 0.5
+			p.scale_amount_max = 1.8
+			fade.set_color(0, Color(0.2, 0.17, 0.14, 1.0))
+			fade.set_color(1, Color(0.25, 0.22, 0.18, 0.0))
 		"wood":
 			p.amount = 12
 			p.lifetime = 0.8

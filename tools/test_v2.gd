@@ -33,7 +33,7 @@ func _ready() -> void:
 		await get_tree().physics_frame
 	var level: Node = game.get_node("Level") if game.has_node("Level") else game.find_child("EarthworkSnow", true, false).get_parent()
 	var snow: Node3D = level.get_node("EarthworkSnow")
-	check(snow != null and snow.get_child_count() == 4, "EarthworkSnow has its 4 meshes (lips, drifts, ramp snow, bunker snow)")
+	check(snow != null and snow.get_child_count() == 2, "EarthworkSnow has its 2 meshes (ramp snow, bunker snow; the trench edges came new with L5: test_l5)")
 	check(_collisions(snow) == 0, "the snow has no collision: bullets and feet pass through it")
 	var in_nav := snow.is_in_group("navigation_source")
 	for c in snow.get_children():
@@ -49,30 +49,10 @@ func _ready() -> void:
 			tris += (post.get_node("EarthHeap" + side) as MeshInstance3D).mesh.surface_get_array_index_len(0) / 3
 	check(tris < 40000, "all the V2 snow together is under 40 000 triangles (%d)" % tris)
 
-	# The lips are low: nothing a standing soldier's eyes (0.2 m above the ground) cannot see over.
-	var top := -10.0
-	for v in _verts(snow.get_node("TrenchLips")):
-		top = maxf(top, v.y)
-	check(top > 0.05 and top < 0.17, "the snow lips are low (highest point %.2f m above the ground)" % top)
-
-	# The drifts stay at the foot of the walls.
-	var floor_y := -1.4
-	var drift_top := -10.0
-	for v in _verts(snow.get_node("FloorDrifts")):
-		drift_top = maxf(drift_top, v.y)
-	check(drift_top - floor_y > 0.1 and drift_top - floor_y < 0.3, "the floor drifts are low (%.2f m above the floor)" % (drift_top - floor_y))
-
-	# The loopholes of the firing positions stay open: no lip and no drift higher than a few cm
-	# inside the hole (0.8 m wide, from the ground to 0.42 m, in the sandbag wall).
 	check(posts.size() == 4, "4 firing positions")
-	var lip_v := _verts(snow.get_node("TrenchLips"))
 	for post: Node3D in posts:
 		var o := post.global_position
 		var worst := 0.0
-		for v in lip_v:
-			if absf(v.x - o.x) < 0.6 and v.z > o.z - 0.75 and v.z < o.z + 0.15:
-				worst = maxf(worst, v.y)
-		check(worst < 0.02, "%s: no snow lip in front of the loophole (%.3f)" % [post.name, worst])
 		# The heaps: still the old wedge as collision, and the rounded heap covers it.
 		for side in ["West", "East"]:
 			var col := post.get_node("EarthHeap%sCollision" % side) as CollisionShape3D
@@ -133,13 +113,6 @@ func _ready() -> void:
 			if tri_mesh.intersect_segment(from, from + dir * 6.0).size() > 0:
 				blocked += 1
 	check(blocked == 0, "the Maxim gunner sees out through the hole: no snow in the way (%d of 15 lines blocked)" % blocked)
-
-	# Nothing changed for bullets: a ray along the ground just above a lip passes; the trench
-	# body and the bunker still have their baked collision.
-	var space := get_viewport().get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(Vector3(-30, 0.06, 59.6), Vector3(-30, 0.06, 40))
-	check(space.intersect_ray(q).is_empty() or absf(space.intersect_ray(q).position.z - 59.6) > 5.0, "a bullet skimming the trench edge is not stopped by the lip")
-	check((level.get_node("Trench/Collision") as CollisionShape3D).shape is ConcavePolygonShape3D, "the trench keeps its baked collision")
 
 	print("RESULT: ", "OK (0 failures)" if fails == 0 else "FAILED (%d failures)" % fails)
 	get_tree().quit(1 if fails > 0 else 0)

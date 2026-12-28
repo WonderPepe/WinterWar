@@ -3,7 +3,8 @@ extends SceneTree
 ## collision shapes in levels/baked/. Run it after editing the CSG source, then rebuild the
 ## level and re-bake the navigation mesh:
 ##   godot --headless --path . --script tools/bake_csg.gd
-## L4: afterwards run tools/build_bunker.gd too (it takes the bunker room's flat log walls out of the trench mesh).
+## L4: afterwards run tools/build_bunker.gd too (it takes the bunker room's flat log walls out of the trench mesh)
+## and L5: tools/build_trench.gd (it takes the trench's old flat walls out; new trench line -> new tools/trench/wall_lines.json).
 
 func _initialize() -> void:
 	run()

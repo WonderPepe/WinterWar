@@ -55,7 +55,7 @@ Godot 4.7, GDScript, Compatibility renderer (so it can be exported to the web).
 | Draw calls per frame | ~165 average, ~220 max | ≤ 300 |
 | Triangles per frame (incl. shadows) | ~275 000 | ≤ 400 000 |
 | CPU: physics (16 enemies; 24 since v0.12: ~+1 ms) | ~2.5–3 ms (desktop) | ≤ 8 ms total in the browser |
-| Download (web) | ~83 MB (≈38 MB compressed; after L4, the log bunker's wood: +4 MB, ≈ +2.7 MB compressed; v0.16.0 was ~79 / ≈35 – the phone texture formats are +12 MB, ≈ +6 MB compressed of it) | ≤ 100 MB uncompressed, target ≤ 30 MB transferred (compressed). May be exceeded when visual quality or gameplay justify it – browser loading time and runtime performance come first (owner, 12 Dec 2026) |
+| Download (web) | ~86 MB (≈40 MB compressed; after L4 + L5, the wood of the log bunker and the earth of the trench: +7 MB, ≈ +4.5 MB compressed; v0.16.0 was ~79 / ≈35 – the phone texture formats are +12 MB, ≈ +6 MB compressed of it) | ≤ 100 MB uncompressed, target ≤ 30 MB transferred (compressed). May be exceeded when visual quality or gameplay justify it – browser loading time and runtime performance come first (owner, 12 Dec 2026) |
 | Textures | 6 generated textures, ≤ 2048 px, VRAM-compressed | ≤ 2048 px, VRAM-compressed |
 
 ## Graphics (P1: clear freezing day)
@@ -63,10 +63,11 @@ Godot 4.7, GDScript, Compatibility renderer (so it can be exported to the web).
   thin clouds). Its colours can be changed in `resources/materials/winter_sky.tres`.
 - **Snow**: `resources/shaders/snow.gdshader` – wind ripples, soft patches, sparkles, ice on
   the bog and trampled snow on the trench floor. Material: `resources/materials/snow_ground.tres`.
-- **Soft earthworks** (V2): rounded snow lips on the trench edges, drifts at the foot of the
-  walls, rounded earth heaps and a snow cap on the bunker – made by `tools/earthwork_snow.gd`
+- **The trench** (L5): log walls at the bunker, the firing positions and the ammunition niche, half finished walls
+  beside them, bare dug earth elsewhere – made by `tools/trench/`, picture only.
+- **Soft earthworks** (V2): rounded earth heaps and a snow cap on the bunker – made by `tools/earthwork_snow.gd`
   when the scenes are built. Only pictures: they stop no bullets.
-- **Log walls**: `resources/shaders/log_wall.gdshader` – trench walls and bunker, snow on top.
+- **Log walls**: `resources/shaders/log_wall.gdshader` – the Soviet machine gun nests, snow on top.
 - **Tank tracks and wheels** (T6): `resources/shaders/tank_track.gdshader` slides the link picture
   along the track belts (with a little packed snow and dirt), `tank_wheels.gdshader` turns the
   wheels – both driven by `scripts/enemies/track_animator.gd` from how the tank really moves.
@@ -206,7 +207,7 @@ Godot 4.7, GDScript, Compatibility renderer (so it can be exported to the web).
 ## Editing the trench and bunker
 They are built from CSG shapes in `levels/source/trench_csg.tscn` and baked into plain meshes
 (`levels/baked/`) because CSG is slow to load in a browser. After editing the CSG scene, the
-meshes and the navigation mesh must be re-baked (`tools/bake_csg.gd`, then `tools/bake_nav.gd`
+meshes and the navigation mesh must be re-baked (`tools/bake_csg.gd`, `tools/build_bunker.gd`, `tools/build_trench.gd`, then `tools/bake_nav.gd`
 – or ask Claude to do it).
 
 ## Folders

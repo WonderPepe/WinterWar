@@ -8,13 +8,10 @@ extends Node
 ##   resources/materials/bunker_inside.tres, bunker_outside.tres  (only if they don't exist yet)
 ## and tidies the baked level parts around it (doing it twice changes nothing):
 ##   levels/baked/trench_mesh.res               the room's old flat log walls are taken out (logs stand there now)
-##   levels/baked/snow_trench_lips / floor_drifts_mesh.res   no snow in the doorway (the plank floor lies there)
 ## Collision is NOT touched: the walls' shape is still levels/baked/bunker_shape.res + trench_shape.res.
 
 const OUT := "res://assets/models/bunker/"
 const MAT := "res://resources/materials/"
-const DOORWAY := AABB(Vector3(0.40, -3.0, 61.55), Vector3(1.60, 3.6, 0.84)) ## world metres
-const PASSAGE := AABB(Vector3(0.40, -3.0, 61.55), Vector3(1.60, 2.6, 2.35)) ## the short way from the trench to the door
 
 
 func _ready() -> void:
@@ -41,8 +38,6 @@ func _ready() -> void:
 		print("bunker_%s.res: %d triangles (%s)" % [part, arr[Mesh.ARRAY_INDEX].size() / 3, error_string(err)])
 	_shadow()
 	_filter("trench_mesh", func(mat: Material, _c: Vector3) -> bool: return not mat.resource_path.ends_with("/bunker_logs.tres"))
-	_filter("snow_trench_lips_mesh", func(_mat: Material, c: Vector3) -> bool: return not DOORWAY.has_point(c))
-	_filter("snow_floor_drifts_mesh", func(_mat: Material, c: Vector3) -> bool: return not PASSAGE.has_point(c))
 	get_tree().quit()
 
 

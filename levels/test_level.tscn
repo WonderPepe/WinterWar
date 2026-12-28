@@ -19,8 +19,6 @@
 [ext_resource type="Material" path="res://resources/materials/sandbag.tres" id="17_vg8fp"]
 [ext_resource type="Material" path="res://resources/materials/sandbag_snow.tres" id="18_uu81q"]
 [ext_resource type="Material" path="res://resources/materials/sandbag_core.tres" id="19_6wuxv"]
-[ext_resource type="ArrayMesh" path="res://levels/baked/snow_trench_lips_mesh.res" id="20_kaa6k"]
-[ext_resource type="ArrayMesh" path="res://levels/baked/snow_floor_drifts_mesh.res" id="21_h8ll6"]
 [ext_resource type="ArrayMesh" path="res://levels/baked/snow_ramp_snow_mesh.res" id="22_4b7wo"]
 [ext_resource type="ArrayMesh" path="res://levels/baked/snow_bunker_snow_mesh.res" id="23_x6sc1"]
 [ext_resource type="Script" path="res://scripts/world/deep_snow_zone.gd" id="24_w55l6"]
@@ -33,6 +31,18 @@
 [ext_resource type="Script" path="res://scripts/world/bunker_room.gd" id="89_bkroom"]
 [ext_resource type="ArrayMesh" path="res://assets/models/bunker/bunker_inside.res" id="90_bkin"]
 [ext_resource type="ArrayMesh" path="res://assets/models/bunker/bunker_outside.res" id="91_bkout"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_01.res" id="92_tr01"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_02.res" id="93_tr02"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_03.res" id="94_tr03"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_04.res" id="95_tr04"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_05.res" id="96_tr05"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_06.res" id="97_tr06"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_07.res" id="98_tr07"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_08.res" id="99_tr08"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_09.res" id="100_tr09"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_10.res" id="101_tr10"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_11.res" id="102_tr11"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_12.res" id="103_tr12"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bkbeam"]
 size = Vector3(5, 0.28, 0.28)
@@ -366,6 +376,56 @@ mesh = ExtResource("8_1ein0")
 [node name="Collision" type="CollisionShape3D" parent="Trench" unique_id=871668789]
 shape = ExtResource("9_0qigd")
 
+[node name="Pieces" type="Node3D" parent="Trench" unique_id=1701944200]
+
+[node name="Piece01" type="MeshInstance3D" parent="Trench/Pieces" unique_id=1701944201]
+cast_shadow = 0
+mesh = ExtResource("92_tr01")
+
+[node name="Piece02" type="MeshInstance3D" parent="Trench/Pieces" unique_id=1701944202]
+cast_shadow = 0
+mesh = ExtResource("93_tr02")
+
+[node name="Piece03" type="MeshInstance3D" parent="Trench/Pieces" unique_id=1701944203]
+cast_shadow = 0
+mesh = ExtResource("94_tr03")
+
+[node name="Piece04" type="MeshInstance3D" parent="Trench/Pieces" unique_id=1701944204]
+cast_shadow = 0
+mesh = ExtResource("95_tr04")
+
+[node name="Piece05" type="MeshInstance3D" parent="Trench/Pieces" unique_id=1701944205]
+cast_shadow = 0
+mesh = ExtResource("96_tr05")
+
+[node name="Piece06" type="MeshInstance3D" parent="Trench/Pieces" unique_id=1701944206]
+cast_shadow = 0
+mesh = ExtResource("97_tr06")
+
+[node name="Piece07" type="MeshInstance3D" parent="Trench/Pieces" unique_id=1701944207]
+cast_shadow = 0
+mesh = ExtResource("98_tr07")
+
+[node name="Piece08" type="MeshInstance3D" parent="Trench/Pieces" unique_id=1701944208]
+cast_shadow = 0
+mesh = ExtResource("99_tr08")
+
+[node name="Piece09" type="MeshInstance3D" parent="Trench/Pieces" unique_id=1701944209]
+cast_shadow = 0
+mesh = ExtResource("100_tr09")
+
+[node name="Piece10" type="MeshInstance3D" parent="Trench/Pieces" unique_id=1701944210]
+cast_shadow = 0
+mesh = ExtResource("101_tr10")
+
+[node name="Piece11" type="MeshInstance3D" parent="Trench/Pieces" unique_id=1701944211]
+cast_shadow = 0
+mesh = ExtResource("102_tr11")
+
+[node name="Piece12" type="MeshInstance3D" parent="Trench/Pieces" unique_id=1701944212]
+cast_shadow = 0
+mesh = ExtResource("103_tr12")
+
 [node name="Bunker" type="StaticBody3D" parent="." unique_id=20430365 groups=["navigation_source"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 59.5)
 script = ExtResource("89_bkroom")
@@ -565,14 +625,6 @@ mesh = SubResource("ArrayMesh_topyu")
 mesh = SubResource("ArrayMesh_d26lg")
 
 [node name="EarthworkSnow" type="Node3D" parent="." unique_id=919820023]
-
-[node name="TrenchLips" type="MeshInstance3D" parent="EarthworkSnow" unique_id=1622118513]
-cast_shadow = 0
-mesh = ExtResource("20_kaa6k")
-
-[node name="FloorDrifts" type="MeshInstance3D" parent="EarthworkSnow" unique_id=266608642]
-cast_shadow = 0
-mesh = ExtResource("21_h8ll6")
 
 [node name="RampSnow" type="MeshInstance3D" parent="EarthworkSnow" unique_id=1893129326]
 cast_shadow = 0

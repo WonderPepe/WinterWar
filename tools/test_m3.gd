@@ -118,10 +118,13 @@ func run() -> void:
 	check(watcher.is_kneeling, "soldier kneels to fire")
 	check(p.health == 100, "god mode: no damage")
 	p.god_mode = false
-	var t0 := Time.get_ticks_msec()
-	while p.health == 100 and Time.get_ticks_msec() - t0 < 60000:
+	Engine.time_scale = 3.0 # he misses a lot: the first hit came after 1 to 55 s, now and then later (L5: 60 s was too short)
+	var waited := 0.0
+	while p.health == 100 and waited < 180.0:
 		await seconds(0.5)
-	check(p.health < 100, "enemy fire damages the player (health %d after %.0f s)" % [p.health, (Time.get_ticks_msec() - t0) / 1000.0])
+		waited += 0.5
+	Engine.time_scale = 1.0
+	check(p.health < 100, "enemy fire damages the player (health %d after %.0f s)" % [p.health, waited])
 	p.god_mode = true
 
 	# Player's shot kills; dead soldier stops colliding; alive count drops

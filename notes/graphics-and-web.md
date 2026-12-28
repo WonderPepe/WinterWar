@@ -157,6 +157,7 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
   1–2 ms + physics 2.5–4 ms with 16 enemies (native). Keep new art within the README's budget table.
 
 ## Soft snow on the earthworks (V2) – how it is built
+- (Since L5 `TrenchLips` and `FloorDrifts` are gone: the edge and the drifts belong to the trench pieces, see "The trench dug in a hurry".)
 - `tools/earthwork_snow.gd` (helper of the builder, static functions) makes the meshes;
   `build_scenes.gd` (`_build_earthwork_snow`, `_heap_mesh`) saves them in `levels/baked/`
   (`snow_*_mesh.res`, `heap_*_mesh.res`) and links them in `levels/test_level.tscn`. Re-run the
@@ -290,3 +291,17 @@ Bunker            StaticBody3D  the old collision (bunker_shape.res) + PlankFloo
   a jumping head would go into them.
 - The room's old flat log walls were taken out of `trench_mesh.res`, and the snow out of the doorway (both by `build_bunker.gd`).
 - Cost in view: draw calls 1–6 FEWER than before (the old walls were two extra materials), +17 000 triangles; both pictures VRAM-compressed.
+
+## The trench dug in a hurry (L5, 28 Dec 2026)
+`Trench/Pieces/Piece01 … 12` in `test_level.tscn` (10 along the line, 2 rear trenches; two materials each: `trench_earth.tres`, `trench_wood.tres`).
+**Picture only**: collision (`trench_shape.res`), the 2 m width and the navmesh are the old ones.
+- Three kinds of wall, by place: **log walls** (bunker ± 17.5 m, the four firing positions ± 5 m, ammunition niche), **half finished** for 5.5 m beside
+  them (posts, the lower logs, some missing or slipped) and at two places in each rear trench, **bare earth** elsewhere. The list is in
+  `tools/trench/make_mesh.py` (`LOGS`, `HALF`, `REAR_HALF`) and the same in `scripts/world/trench_walls.gd`. Later idea "the trench wears down": other lists per battle.
+- The earth is one unbroken skin along every wall line (12 rows: drift at the foot, dug wall, ragged edge). The edge is at most 0.11 m high towards the
+  enemy (standing eyes: 0.20 m) and up to 0.34 m at the back; at the loopholes and under the bunker there is none; at the ramps it runs out.
+- Nothing at eye height reaches more than 0.24 m into the trench (camera ≥ 0.35 m from the flat wall, near edge ≈ 9 cm).
+- Wood = the bunker's picture sheet and code (`tools/bunker/woodlib.py`); new pictures: `trench_earth.png` 1024 + relief 512. Light worked out beforehand like L4.
+- Bullets: `ImpactEffects.spawn_impact` asks `trench_walls.gd hit()`: log wall → the hole sits on the round log; bare earth → lumps of soil ("earth" spray), no hole.
+- Cost (draw calls / triangles, battle 4, same views before → after): along the trench 98 / 238 000 → 105 / 254 000; at the bunker's back 91 / 193 000 →
+  88 / 174 000; rear trench 102 / 265 000 → 101 / 255 000; from the enemy's side 114 / 281 000 → 119 / 293 000. 83 000 triangles in all, out of view = not drawn.

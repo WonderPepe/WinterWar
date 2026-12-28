@@ -315,7 +315,7 @@ static func _shader_of(material: Material) -> String:
 func _show_short_effects(effects: ImpactEffects, cam: Camera3D, front: Vector3, arty: ArtilleryBarrage,
 		guns: Array[MountedGun], lights: bool) -> void:
 	if effects:
-		for surface in ["snow", "wood", "cloth", "metal"]:
+		for surface in ["snow", "wood", "earth", "cloth", "metal"]:
 			effects.spawn_impact(front, cam.global_basis.z, surface, null, true) # facing the camera, silent
 		var f: Node3D = effects._flashes[0] # another soldier's muzzle flash (shown directly: spawn_flash's
 		f.global_position = front          # timer and glow are for real shots)
