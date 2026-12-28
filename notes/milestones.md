@@ -934,3 +934,7 @@ credits: a new CC-BY model / sound goes into BOTH `CREDITS.md` and there (`check
 Owner: "a new visitor waits for about 33 MB in front of an empty dark page with a bar. Show the menu photo and the title." Mockup version A
 (bar at the bottom), his texts OK, his own photo position for the upright phone (62 %), and the NEW CAMPAIGN line is only "10 battles"
 (the dates ran out over the button). Details: `day-screen.md` "UX10".
+
+## Public v0.16.1 (2026-12-28)
+UX10 (the page while the game downloads, the photo on an upright phone, "10 battles" on the button). First release made with our own download page
+(`web/shell.html`).
