@@ -118,6 +118,7 @@ var _shots_this_stop: int = 0
 var _deep_snow_count: int = 0
 var _hold_time: float = 0.0         # time spent at the jump-off point
 var _assault_after: float = 10.0
+var _broken_in: bool = false # host: see has_broken_in()
 var _entry_point: Vector3           # where we land in the trench
 var _retarget_timer: float = 0.0
 var _stuck_time: float = 0.0
@@ -343,10 +344,10 @@ func _update_senses(dt: float) -> void:
 		# In the final rush there is no careful spotting: in the trench, anyone in sight is shot at.
 		# EC1b: looked at from the height he has when he fires at that Finn (crouched at one down low),
 		# not from his eyes of the moment – else crouching hides the Finn, he stands, sees him, crouches...
-		_can_see_target = is_in_trench() and _target != null and is_instance_valid(_target) \
+		_can_see_target = has_broken_in() and _target != null and is_instance_valid(_target) \
 				and not _target.is_dead and global_position.distance_to(_target.global_position) < 60.0
 		if _can_see_target:
-			var eye: Vector3 = global_position + Vector3.UP * (CROUCH_EYES if _is_low(_target.global_position) else STAND_EYES)
+			var eye: Vector3 = global_position + Vector3.UP * (CROUCH_EYES if _crouches_at(_target.global_position) else STAND_EYES)
 			_can_see_target = _has_line_of_sight(_target.head.global_position, eye) \
 					or _has_line_of_sight(_chest_of(_target), eye)
 		return
@@ -860,7 +861,7 @@ func take_damage(amount: float, attacker_id: int, hit_position: Vector3, _hit_no
 			_set_target(attacker) # turns towards whoever shot him (and goes for him if he is close)
 			_last_known_position = attacker.global_position
 	elif attacker and state == State.ASSAULT:
-		if not is_in_trench():
+		if not has_broken_in():
 			pass # still rushing: keep running
 		elif _target == null or not is_instance_valid(_target) or _target.is_dead:
 			_set_target(attacker)
@@ -968,6 +969,13 @@ func is_in_trench() -> bool:
 	return global_position.y < TRENCH_FLOOR_BELOW and global_position.z > TRENCH_FRONT_Z
 
 
+## Host: he has jumped into the trench once. From then on he hunts the Finns wherever they go – up a ramp and out behind the
+## line too – and counts as a Soviet who got in until he is dead. (Without this memory a soldier following a Finn up a ramp
+## was "not in the trench" half-way up, turned round to run into it, was in it again, turned … and stood there for good.)
+func has_broken_in() -> bool:
+	return _broken_in or is_in_trench()
+
+
 ## At the jump-off point in front of the trench: fire for a while, then rush in.
 func _hold_at_goal(delta: float) -> void:
 	if data.kind == EnemyData.Kind.MG_GUNNER and not mg_released:
@@ -1004,6 +1012,7 @@ func can_join_assault() -> bool:
 func _begin_assault() -> void:
 	_deployed = false
 	_entry_point = _pick_trench_entry()
+	_broken_in = false
 	is_kneeling = false
 	_aim_time = 0.0
 	state = State.ASSAULT
@@ -1024,7 +1033,9 @@ func _pick_trench_entry() -> Vector3:
 
 
 func _assault(delta: float) -> void:
-	if not is_in_trench():
+	if is_in_trench():
+		_broken_in = true
+	if not _broken_in:
 		if is_prone:
 			_stop() # thrown flat by fire during the rush: up again when it eases
 			_face_towards(_entry_point, delta)
@@ -1079,7 +1090,7 @@ func _trench_fight(delta: float) -> void:
 			_bound_shots_left = _rng.randi_range(BOUND_SHOTS_MIN, BOUND_SHOTS_MAX)
 		_stop()
 		is_kneeling = false
-		_want_crouch = _is_low(_target.global_position) # EC1: fires from the crouch at a Finn down low
+		_want_crouch = _crouches_at(_target.global_position) # EC1: fires from the crouch at a Finn down low
 		_face_towards(_target.global_position, delta)
 		_aim_time += delta
 		var now: float = Time.get_ticks_msec() / 1000.0
@@ -1108,6 +1119,7 @@ const BOUND_TIME_MIN: float = 2.0 ## ...then this long moving closer.
 const BOUND_TIME_MAX: float = 3.0
 const NAV_HEIGHT_OFFSET: float = 0.4 ## EC1b: the navmesh lies ~0.4 m above the ground: path points are lowered by this.
 const TRENCH_PATH_DISTANCE: float = 0.3 ## EC1b: next path corner when this close to the last one (trench)...
+const PRONE_EYES := Vector3(0.0, 0.5, -0.7) ## Where a man lying flat looks from.
 const FIELD_PATH_DISTANCE: float = 1.0   ## ...and out on the field (the NavigationAgent3D's own value).
 const TRENCH_BLOCKED_REPATH: float = 0.6 ## EC1b: blocked this long in the trench → a new path.
 const KEEP_APART_SPEED: float = 2.0 ## EC1b: how fast two soldiers too close slide apart (m/s, at full overlap).
@@ -1147,12 +1159,17 @@ func _is_low(point: Vector3) -> bool:
 	return point.y < LOW_TARGET_BELOW
 
 
+## Down in the trench he crouches at a Finn who is down there too; up on a ramp or the open ground he stands, to see over the edge.
+func _crouches_at(point: Vector3) -> bool:
+	return _is_low(point) and is_in_trench()
+
+
 ## Host, EC1: his speed for this frame while moving in the trench towards `goal` – and whether he
 ## crouches (`_want_crouch`). Towards a Finn down low he mostly crouches (crouch stretches of
 ## `trench_crouch_time_min..max` s), with short upright dashes in between, so that he spends
 ## `trench_crouch_share` of the time crouched. Towards a Finn up on open ground he runs upright.
 func _trench_move_speed(goal: Vector3) -> float:
-	if not _is_low(goal):
+	if not _crouches_at(goal):
 		return data.hurry_speed
 	var now: float = _now()
 	if now >= _upright_dash_end:
@@ -1329,7 +1346,7 @@ func bullet_near(from: Vector3, to: Vector3, strength: float) -> void:
 
 ## Host: makes him more suppressed (less if an officer is near, more without a leader).
 func add_suppression(amount: float) -> void:
-	if state == State.DEAD or (state == State.ASSAULT and is_in_trench()):
+	if state == State.DEAD or (state == State.ASSAULT and has_broken_in()):
 		return # in the trench it's hand-to-hand: nobody ducks any more
 	var now: float = _now()
 	amount *= data.nerve
@@ -1363,7 +1380,7 @@ func _update_suppression(delta: float) -> void:
 	var prone: bool = is_prone
 	if _deployed:
 		prone = true
-	elif (state == State.ASSAULT and is_in_trench()) or state == State.HOLD or is_throwing:
+	elif (state == State.ASSAULT and has_broken_in()) or state == State.HOLD or is_throwing:
 		prone = false # (HOLD: ducks behind the trench wall instead, see _hold; GR1: finishes his throw)
 	elif now < _dash_until and not is_pinned():
 		prone = false # making a dash for it
@@ -1412,7 +1429,7 @@ func _comrades_within(radius: float) -> Array[Enemy]:
 ## Officer (host, ~5×/s): when his men are pinned down, he whistles them back up.
 func _officer_think(dt: float) -> void:
 	_whistle_timer -= dt
-	if _whistle_timer > 0.0 or state == State.DEAD or is_in_trench():
+	if _whistle_timer > 0.0 or state == State.DEAD or has_broken_in():
 		return
 	for e in _comrades_within(data.rally_radius_m):
 		if e.suppression >= e.data.prone_threshold:
@@ -1554,12 +1571,50 @@ func _gunner_lost() -> void:
 ## trench (80–130 m) → down and open fire. Otherwise keep following the riflemen.
 func _mg_attack(delta: float) -> void:
 	var may_deploy: bool = global_position.z >= _mg_no_deploy_before_z
-	if (_can_see_target and may_deploy and distance_to_trench() <= _mg_fire_range) or _at_final_gun_position():
+	# F1: he sees a Finn standing, but wouldn't lying down (a stone in the way): on to a better place.
+	var blind: bool = _can_see_target and not _sees_target_lying_down()
+	if not blind and ((_can_see_target and may_deploy and distance_to_trench() <= _mg_fire_range) or _at_final_gun_position()):
 		_deploy()
 		return
+	nav_agent.target_desired_distance = 0.5 # exactly there: a metre beside it a stone may be in the way again
 	if _move_to(attack_point, data.walk_speed):
+		if absf(attack_point.z - _mg_final_goal.z) < 0.5:
+			_deploy() # as far as he goes: no better place found
+			return
 		is_kneeling = true # caught up with the riflemen: wait for them to go on
 	_face_towards(_last_known_position, delta)
+
+
+## F1: would he still see his target when he lies down here with the gun? Behind a tank stone or in a crater a gunner
+## sees nothing from the ground – then he goes on to a better place instead of lying there silent.
+func _sees_target_lying_down() -> bool:
+	if _target == null or not is_instance_valid(_target):
+		return false
+	for margin: Vector3 in [Vector3(0.0, -0.12, 0.0), Vector3(-0.25, 0.0, 0.0), Vector3(0.25, 0.0, 0.0)]: # (not just by a hair)
+		if not _target_seen_from(global_transform * (PRONE_EYES + margin)):
+			return false
+	return true
+
+
+func _target_seen_from(from: Vector3) -> bool:
+	return _has_line_of_sight(_target.head.global_position, from) or _has_line_of_sight(_chest_of(_target), from)
+
+
+## F1: the gunner's next place, moved up to 8 m sideways if he would see nothing there lying down (a stone, a trunk).
+func _place_with_a_view(goal: Vector3) -> Vector3:
+	if _target == null or not is_instance_valid(_target):
+		return goal
+	var terrain := get_tree().get_first_node_in_group("terrain") as TerrainGenerator
+	if terrain == null:
+		return goal
+	for aside: float in [0.0, 1.5, -1.5, 3.0, -3.0, 5.0, -5.0, 8.0, -8.0]:
+		var spot := Vector3(goal.x + aside, 0.0, goal.z)
+		spot.y = terrain.get_height(spot.x, spot.z)
+		var towards: Vector3 = _target.global_position - spot
+		towards.y = 0.0
+		if _target_seen_from(spot + Vector3.UP * PRONE_EYES.y + towards.normalized() * 0.7):
+			return spot
+	return goal
 
 
 ## Metres from the front edge of the Finnish trench (positive = in front of it).
@@ -1596,6 +1651,8 @@ func _mg_follow(delta: float) -> void:
 		_deployed = false # up, and after them
 		_mg_burst_left = 0
 		_mg_no_deploy_before_z = goal.z - 2.0
+	if global_position.distance_to(goal) < 15.0:
+		goal = _place_with_a_view(goal)
 	attack_point = goal
 	_mg_hurry = goal.z - global_position.z > 8.0 # well behind his riflemen: hurry
 	if is_instance_valid(mg_assistant):
@@ -1610,7 +1667,7 @@ func _mg_leader() -> Enemy:
 	var best_dist: float = INF
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var e := node as Enemy
-		if e == null or e == self or e.state == State.DEAD or e.is_mg_team_member() or e.is_panicking() or e.is_in_trench():
+		if e == null or e == self or e.state == State.DEAD or e.is_mg_team_member() or e.is_panicking() or e.has_broken_in():
 			continue
 		var d: float = e.global_position.distance_to(global_position)
 		if d < best_dist:
@@ -1668,7 +1725,7 @@ func _move_to(destination: Vector3, speed: float) -> bool:
 	if is_prone:
 		_stop() # lying flat: nobody walks
 		return global_position.distance_to(destination) < 3.0 and nav_agent.is_navigation_finished()
-	if barrage_hold_z < INF and not is_in_trench():
+	if barrage_hold_z < INF and not has_broken_in():
 		# Our own guns are shelling the trench: hurry forward behind the shells, but stop short.
 		destination.z = minf(destination.z, barrage_hold_z + _hold_offset)
 		speed = maxf(speed, data.hurry_speed)
@@ -1676,7 +1733,7 @@ func _move_to(destination: Vector3, speed: float) -> bool:
 		speed = maxf(speed, data.hurry_speed) # catching up with his riflemen
 	# EC1b: in the zigzag trench he must reach each corner before turning, or he cuts the
 	# corner and walks into the wall (out on the field 1 m is fine and smoother).
-	nav_agent.path_desired_distance = TRENCH_PATH_DISTANCE if is_in_trench() else FIELD_PATH_DISTANCE
+	nav_agent.path_desired_distance = TRENCH_PATH_DISTANCE if has_broken_in() else FIELD_PATH_DISTANCE
 	if nav_agent.target_position.distance_to(destination) > 0.5:
 		nav_agent.target_position = destination
 	if nav_agent.is_navigation_finished():
@@ -1691,7 +1748,7 @@ func _move_to(destination: Vector3, speed: float) -> bool:
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	is_kneeling = false
-	if is_in_trench():
+	if has_broken_in():
 		# EC1b: safety net – walking but not getting anywhere (a corner, a comrade) for a moment: work the
 		# path out again from where he stands (its first point is then the corner right next to him).
 		var step: float = Vector2(global_position.x - _trench_last_pos.x, global_position.z - _trench_last_pos.z).length()
@@ -1736,7 +1793,7 @@ func _consider_bayonet(dt: float) -> void:
 		return
 	if is_instance_valid(mg_gunner):
 		return # a machine-gun helper stays with his gun
-	var fighting: bool = (state == State.ASSAULT and is_in_trench()) or state == State.HOLD
+	var fighting: bool = (state == State.ASSAULT and has_broken_in()) or state == State.HOLD
 	if not fighting or not _can_see_target or _target == null or not is_instance_valid(_target):
 		return
 	if not can_bayonet(_target):
@@ -1884,7 +1941,7 @@ func _consider_grenade(dt: float) -> void:
 		return # flat on the snow (or running for his life) he can't throw
 	# GR3: in the trench fight only round a corner – at a Finn he knows is there but can't see
 	# right now (a Finn in sight is shot), and never close by.
-	var in_trench: bool = state == State.ASSAULT and is_in_trench()
+	var in_trench: bool = state == State.ASSAULT and has_broken_in()
 	if in_trench and _can_see_target:
 		return
 	if data.kind == EnemyData.Kind.MG_GUNNER or _deployed or is_instance_valid(mg_gunner):
@@ -2047,7 +2104,7 @@ func _update_visuals() -> void:
 		capsule.height = 1.7
 		collision.rotation.x = PI / 2.0
 		collision.position = Vector3(0.0, 0.3, -0.15)
-		eyes.position = Vector3(0.0, 0.5, -0.7)
+		eyes.position = PRONE_EYES
 		return
 	collision.rotation.x = 0.0
 	collision.position.z = 0.0

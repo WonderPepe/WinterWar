@@ -230,7 +230,7 @@ func find_target(reach: float = -1.0) -> Dictionary:
 			# (Right up against him the centre line can be off to the side: still a hit.)
 			if eye.distance_to(point) > e.body_radius() + 0.35:
 				continue
-		var q := PhysicsRayQueryParameters3D.create(eye, point, 1) # the world: walls, sandbags, bunker
+		var q := PhysicsRayQueryParameters3D.create(eye, point, 1 | Battlefield.LAYER) # walls, sandbags, bunker, stones
 		q.exclude = [player.get_rid()]
 		if not space.intersect_ray(q).is_empty():
 			continue

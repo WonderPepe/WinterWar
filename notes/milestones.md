@@ -960,3 +960,30 @@ Picture only; new: a bullet into bare earth throws up soil. Details: `graphics-a
 
 ## Public v0.17.0 (2026-12-28)
 L4 (the log bunker) and L5 (the trench dug in a hurry).
+
+## F1 – the battlefield (2026-12-29)
+Owner: "improve the battlefield in front to make it a bit more realistic while keeping good performance. Tanks should have a couple ways to move and enemy
+infantry should not get stuck, but they should have little cover and not have completely open field like now." Two mockups rendered in the game; plan, numbers and
+decisions in project doc `claude/plan-battlefield-look.md`. **Owner decisions:** no lone spruces, shot-off trunks instead, the spruce forest stays; deep snow ("the images
+were mostly taken after winter war"), 90 % less heather, "only craters should show ground". 
+Built: ground, tank stones, wire, crossed-pole barriers, boulders, stumps, trunks, logs, telegraph poles, bushes; bullets / sight / grenades / the player stop at stone and wood;
+new walking map; the three tank routes go through gaps in the stones. Details: `graphics-and-web.md` "The battlefield in front (F1)". Test: `test_field.gd`;
+slow stuck test `soak_f1.gd`; pictures `shots_f1.gd`. Machine gunners now look for a place with a view (`battle.md`). All tests pass.
+Next: F2 (six tank routes with a wreck check along the whole route; soldiers make their firing stops behind cover), F3 optional (the field changes battle by battle).
+
+**F1b – after the owner's first test (29 Dec):** (1) "remove the heather and grass from the front of trench to stones/barbed wire. stumps, logs and stones were ok" → no plants at all
+there (bushes too; `PLANTS_FROM_STONES`). (2) "the pines which are mostly intact, should be near enemies spawn. battlefield should have mostly trunks and broken logs" → 8 whole pines
+only at the forest (z < −78), out on the field 7 bare trunks and 7 pines broken in two, 78 shot-off trunks (was 64), 74 logs splintered at both ends (was 52). (3) A Soviet stuck on an exit
+ramp without the "Soviets in the trench" text: an old bug, fixed (`battle.md` "Out of the trench again"). New test `test_ramp.gd`.
+
+Owner's benchmark after F1b (29 Dec, Windows, Radeon 780M, High, 1904 × 1022): 397.2 FPS (2.52 ms), 1% low 270 (3.7 ms), worst 15.5 ms, draw calls 183 avg / 258 max, 329k triangles,
+physics 2.93 ms, 181 MB / 100 MB video, load 1.2 s. Against 30 Nov (HR3): −9 % FPS, 1% low 360 → 270, draw calls −30 / −57 (max under the README's 300 again), +69k triangles, +0.5 ms
+physics; that covers everything since HR4, not only F1. Same benchmark in the cloud, v0.17.0 → F1b, two runs each: physics 2.2 / 2.5 → 2.9 / 2.8 ms, so F1 adds about 0.5 ms.
+
+**F1c (29 Dec), owner:** "reduce the number of long bushes since they do reduce visibility and they would have been destroyed in the battlefield really. you can reduce 50%. Fewer small stumps
+and logs far away is ok. reduce max 25 %." → bushes 420 → 210; beyond z = −20 every 4th stump (194 → 146) and log (44 → 33) is gone. Everything else stands where it stood
+(`FAR_WOOD_LEFT_OUT`).
+
+**F1d (29 Dec), owner:** "reduce still the long bushes or heather. it can be reduced 50%. the long bushes which are almost height of enemy waist, reduce visibility." → bushes 210 → 105 and the
+ones left only knee high (0.4–0.65 m, were 0.8–1.9 m), heather 170 → 85. F1–F1d committed 29 Dec (owner OK).
+Wire belts at both sides: mockup made, owner: "let's do wires later" (project doc `claude/plan-battlefield-look.md`, "F1e").

@@ -4,6 +4,8 @@ extends Node
 ## others), nothing written into the saved scene resources. Not part of the game:
 ##   godot --headless --path . --script tools/run.gd -- tools/test_b3.gd
 
+const OPEN_LANE := preload("res://tools/open_lane.gd")
+
 var fails := 0
 
 
@@ -82,10 +84,13 @@ func run() -> void:
 	check(p.snow_particles.emitting == false, "battle 3: no falling snow")
 	check(Enemy.visibility_limit == INF, "battle 3 (clear): no limit on the enemy's sight")
 	# --- Fog limits what the enemy sees (B3) ---
-	var enemy: Enemy = spawner._spawn_enemy(Vector3(-30, 0, -60), Vector3(-30, 0, 20))
-	p.global_position = Vector3(-30, 0.0, 40) # 100 m south of him, in the open
+	var terrain: TerrainGenerator = get_tree().get_first_node_in_group("terrain")
+	var x: float = OPEN_LANE.x_near(get_tree(), -30.0, -60.0, 40.0, 1.4) # (F1: nothing in between)
+	var x_near: float = OPEN_LANE.x_near(get_tree(), x, -60.0, 0.0, 1.4)
+	var enemy: Enemy = spawner._spawn_enemy(Vector3(x, 0, -60), Vector3(x, 0, 20))
+	p.global_position = Vector3(x, terrain.get_height(x, 40), 40) # 100 m south of him, in the open
 	await seconds(0.5)
-	enemy.global_position = Vector3(-30, enemy.global_position.y, -60)
+	enemy.global_position = Vector3(x, enemy.global_position.y, -60)
 	enemy.rotation.y = PI
 	await seconds(0.2)
 	check(enemy._find_visible_player() == p, "clear weather: a soldier sees you at 100 m")
@@ -93,7 +98,8 @@ func run() -> void:
 	check(enemy._find_visible_player() == p, "150 m of visibility: still sees you at 100 m")
 	Enemy.visibility_limit = 80.0
 	check(enemy._find_visible_player() == null, "80 m of visibility (heavy snow): does NOT see you at 100 m")
-	p.global_position = Vector3(-30, 0.0, 0.0) # 60 m away
+	enemy.global_position.x = x_near
+	p.global_position = Vector3(x_near, terrain.get_height(x_near, 0.0), 0.0) # 60 m away
 	await seconds(0.2)
 	check(enemy._find_visible_player() == p, "…but sees you at 60 m")
 	Enemy.visibility_limit = INF

@@ -515,7 +515,7 @@ func _set_dead(value: bool) -> void:
 	is_dead = value
 	# Dead bodies are ignored by bullets and other bodies; keep colliding with the ground only.
 	collision_layer = 0 if is_dead else 0b10
-	collision_mask = 0b1 if is_dead else 0b111
+	collision_mask = 0b1100001 if is_dead else 0b1100111 # (+ field and wire, F1)
 	# (NET2b: the PlayerBody falls over by itself when it sees is_dead.)
 
 

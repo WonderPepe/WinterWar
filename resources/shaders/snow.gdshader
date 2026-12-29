@@ -2,7 +2,8 @@ shader_type spatial;
 // Snow for the ground, the trench parapet, drifts and the bunker roof.
 // - Textures are placed by world position, so they line up across separate meshes.
 // - Wind ripples (normal map) at two sizes, big soft brightness patches, glittering sparkles.
-// - Terrain vertex colour: red < 1 = ice on the bog, green < 1 = trampled/dirty snow.
+// - Terrain vertex colour: red < 1 = ice on the bog, green < 1 = trampled/dirty snow,
+//   blue < 1 = crater earth, alpha < 1 = road (F1).
 // - Custom light(): a little "wrap" lighting because snow scatters light inside itself.
 
 uniform sampler2D snow_normal : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -55,6 +56,12 @@ void fragment() {
 	col *= 0.97 + 0.06 * near.b;
 	col = mix(col, ice_color * (0.9 + 0.2 * big.r), ice);
 	col = mix(col, dirt_color * (0.8 + 0.4 * near.b), dirt);
+	// F1: the battlefield. Blue < 1 = the bare earth of a shell crater, alpha < 1 = the road (packed snow, a little greyer).
+	float earth = clamp(1.0 - COLOR.b, 0.0, 1.0);
+	float grain = (texture(snow_mask, mat2(vec2(0.6, 0.8), vec2(-0.8, 0.6)) * world_pos.xz * 0.13).r - 0.5) * 1.1 + (big.r - 0.5) * 0.4 + (near.b - 0.5) * 1.0;
+	float bare = earth * smoothstep(0.0, 0.35, earth - 0.12 + grain * 0.8);
+	col *= 1.0 - 0.11 * clamp(1.0 - COLOR.a, 0.0, 1.0);
+	col = mix(col, dirt_color * (0.42 + 0.5 * near.b), bare);
 	ALBEDO = col;
 	ROUGHNESS = mix(0.9, 0.3, ice);
 	SPECULAR = 0.3;
@@ -65,7 +72,7 @@ void fragment() {
 	float s1 = texture(snow_mask, uv * 2.0).g;
 	float s2 = texture(snow_mask, uv * 2.0 + cam.xz * 0.013 + cam.y * 0.021).g;
 	float near_fade = 1.0 - smoothstep(sparkle_distance * 0.3, sparkle_distance, dist);
-	v_sparkle = s1 * s2 * sparkle_strength * near_fade * (1.0 - dirt) * (1.0 - ice * 0.5);
+	v_sparkle = s1 * s2 * sparkle_strength * near_fade * (1.0 - dirt) * (1.0 - bare) * (1.0 - ice * 0.5);
 	v_ice = ice;
 }
 

@@ -33,7 +33,7 @@ static var coop_start_battle: int = 1
 var difficulty: int = 1
 var waves_to_win: int = 8
 var trench_limit: int = 6
-var in_trench: int = 0 ## Living Soviets inside the trench right now.
+var in_trench: int = 0 ## Living Soviets who got into the trench (also if they went on up a ramp after a Finn).
 ## TC1: seconds left to clear the trench below `trench_limit`; -1 = no countdown (fewer inside).
 var breach_time_left: float = -1.0
 var waves_cleared: int = 0
@@ -149,7 +149,7 @@ func _process(delta: float) -> void:
 	var count: int = 0
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var e := node as Enemy
-		if e and e.state != Enemy.State.DEAD and e.is_in_trench():
+		if e and e.state != Enemy.State.DEAD and e.has_broken_in(): # (also one who went on up a ramp)
 			count += 1
 	in_trench = count
 	if in_trench < trench_limit:

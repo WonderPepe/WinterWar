@@ -35,6 +35,11 @@ extends StaticBody3D
 @export var bog_flatness: float = 0.2 ## 0 = perfectly flat, 1 = as hilly as elsewhere.
 @export var bog_height: float = -0.6 ## Bog sits a little lower than the trench line.
 
+@export_group("Battlefield (F1)")
+## Folds, craters and the road in front of the trench, made by tools/build_field.gd. Empty = the plain hills.
+@export var field: FieldData
+@export var field_ice: float = 0.25 ## How much of the bog's blown-clean ice still shows with the field on it.
+
 @export_group("Trench earthworks")
 ## Area (x, z, width, depth) covered by the CSG "earth slab" of the trench.
 ## Inside it the ground is lowered to become the trench floor.
@@ -63,7 +68,7 @@ func get_height(x: float, z: float) -> float:
 		# Inside a slab: lowered floor, except the outermost edge (hidden inside the slab walls).
 		return -trench_depth if _on_trench_floor(x, z) else 0.0
 	var t: float = smoothstep(0.0, 1.0, outside / blend_margin)
-	return lerpf(0.0, natural, t)
+	return lerpf(0.0, natural, t) + (field.lift_at(x, z) if field else 0.0)
 
 
 ## Rebuilds the mesh and the collision shape.
@@ -156,7 +161,8 @@ func _add_mesh(heights: PackedFloat32Array, n: int, half: float) -> void:
 			if _on_trench_floor(ix - half, iz - half):
 				shade_h[iz * n + ix] = 0.0
 	# Vertex colours tell the snow shader what is where:
-	# red below 1 = ice on the bog, green below 1 = trampled, dirty snow (trench floor).
+	# red below 1 = ice on the bog, green below 1 = trampled, dirty snow (trench floor),
+	# blue below 1 = earth of a crater, alpha below 1 = the road (F1).
 	for iz in n:
 		for ix in n:
 			var i: int = iz * n + ix
@@ -176,6 +182,9 @@ func _add_mesh(heights: PackedFloat32Array, n: int, half: float) -> void:
 			var ice: float = patch * _bog_weight(z) * 0.85
 			var dirt: float = 0.7 if _on_trench_floor(x, z) else 0.0
 			colors[i] = Color(1.0 - ice, 1.0 - dirt, 1.0)
+			if field:
+				var earth: float = field.earth[i] / 255.0
+				colors[i] = Color(1.0 - ice * field_ice * (1.0 - earth), 1.0 - dirt, 1.0 - earth, 1.0 - field.road[i] / 255.0)
 			uvs[i] = Vector2(x, z) * 0.25
 
 	# Cut the grid into tiles. Neighbouring tiles share their edge row of points (same position,

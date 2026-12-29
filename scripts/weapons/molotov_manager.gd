@@ -98,7 +98,7 @@ func _physics_process(delta: float) -> void:
 		var to: Vector3 = from + vel * delta
 		f.vel = vel
 		f.t += delta
-		var query := PhysicsRayQueryParameters3D.create(from, to, 0b111) # world, players, enemies
+		var query := PhysicsRayQueryParameters3D.create(from, to, 0b100111) # world, players, enemies, field (F1)
 		query.exclude = f.exclude
 		var hit: Dictionary = space.intersect_ray(query)
 		if not hit.is_empty():

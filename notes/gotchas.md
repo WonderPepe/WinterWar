@@ -184,3 +184,10 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - L5: relief (a normal map) on a wall that throws no shadow itself: where the wall is turned a little AWAY from the low sun its bumps still catch it and
   the dark side is full of bright specks. `trench_earth.gdshader` `light()` lets the sun in only where the wall itself faces it.
 - L5: corners of walls read from a baked CSG mesh differ by a few cm; rounding them to 0.1 m splits some pairs. Snap points closer than 10 cm together.
+- F1: the navigation bake reads physics layer 1 only (`geometry_collision_mask`). Obstacles on another layer are silently ignored – the first field mockup's soldiers
+  walked straight through the stones. `test_field.gd` checks the ways against every obstacle.
+- F1: a static body with hundreds of shapes: use `create_shape_owner()` / `shape_owner_add_shape()` BEFORE adding it to the tree (no nodes, one build).
+- F1: things stand all over the field now. A test that needs a free line between two men asks `tools/open_lane.gd` (`x_near`) for a place; heights always from `get_height()`.
+- F1: right after loading the walking map needs a moment (~0.3 s, longer on a busy computer): wait until `map_get_path()` gives something (`test_field.gd`).
+- F1: don't change scripts while `run_all.gd` runs: every test loads them again.
+- `web_smoke_test.py` clicked where the old menu's button was and never opened a battle (UX5 … F1). Now it starts a new campaign and saves `web_game.png` – look at it.

@@ -434,3 +434,18 @@ Plan + all owner decisions: project doc `claude/plan-mobile-bunker-battle.md` (s
 ### MP2b – the group comes out one by one (23 Dec 2026)
 - `WaveSpawner._send_out` decides the group (counted in `alive_count` at once), `_bring_out_next` makes one man per frame; a
   DP-27 gunner and his helper are linked when both are out (`_link_mg_team`). Campaign too.
+
+## Machine-gun teams on the battlefield (F1, 29 Dec 2026)
+Stones, trunks and craters hide the ground: a DP-27 gunner who saw a Finn while standing often saw nothing lying down, and stayed silent for good. Now (`Enemy`):
+- `_mg_attack` sets the gun up only where he still sees the target lying down (`_sees_target_lying_down`: from `PRONE_EYES`, 12 cm lower and 25 cm to each side – not just by a hair);
+  if he wouldn't, he walks on. As far as he goes (`_mg_final_goal`) he sets up anyway.
+- `_mg_follow` moves his next place up to 8 m sideways to one with a view (`_place_with_a_view`); he goes there to half a metre (`target_desired_distance` 0.5).
+- Checked: 32 of 32 gunners fire (before: about every third was silent at the test's spot). Over whole attacks (battles 4 and 10, old and new field): soldiers on the field have a Finn in
+  sight 81–82 % of the time (old field 82–85 %), the guns are set up as long as before.
+
+## Out of the trench again (F1b, 29 Dec 2026)
+A Soviet in the trench who followed a Finn up a ramp got above y = −0.85: `is_in_trench()` (pure geometry) turned false, he got the rush order back DOWN, was "in" again … he jittered
+half-way up the ramp and the count flickered 1 / 0, so the red text was missing. Now the host remembers it: `Enemy._broken_in` (set in `_assault`, reset in `_begin_assault`).
+- `has_broken_in()` = he has been in the trench during this assault: keeps hunting (`_trench_fight`), also outside behind the line, and **counts** for the text and the 30 s countdown.
+- `is_in_trench()` stays "he is down there right now": only for crouching (`_crouches_at`), eye height, speed. New rules about the trench fight should ask `has_broken_in()`.
+- He still stops where he sees the Finn and shoots – also on a ramp. Test: `tools/test_ramp.gd`.

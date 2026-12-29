@@ -18,7 +18,7 @@ extends Node3D
 ## `min_gap_s` (for the whole battlefield). A soldier asks for a place first (`reserve()`).
 
 const GRAVITY := 9.8
-const BOUNCE_MASK := 0b10001 ## world + armour: grenades bounce off the ground, walls, tanks and wrecks.
+const BOUNCE_MASK := 0b110001 ## world + armour + field: grenades bounce off the ground, walls, tanks, wrecks, stones and trunks.
 const STEP := 1.0 / 60.0 ## The flight is worked out in steps this long...
 const SAMPLE_EVERY := 2 ## ...and every 2nd step is kept (30 points per second, the rest is in between).
 const RADIUS := 0.03 ## The grenade is ~55 mm across.
@@ -168,7 +168,7 @@ func simulate(origin: Vector3, velocity: Vector3, duration: float) -> Dictionary
 				var into: float = v.dot(n)
 				if into < 0.0:
 					var along: Vector3 = v - n * into
-					var hard: bool = ImpactEffects.surface_of(hit.collider, n) in ["wood", "metal"]
+					var hard: bool = ImpactEffects.surface_of(hit.collider, n) in ["wood", "metal", "stone"]
 					v = along * (hard_tangent_keep if hard else tangent_keep) - n * into * (hard_restitution if hard else restitution)
 				if n.y > 0.85 and v.length() < rest_speed:
 					resting = true # lies still on (nearly) flat ground

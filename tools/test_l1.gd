@@ -184,7 +184,8 @@ func run() -> void:
 		check(not hc.is_empty() and eye_crouch.distance_to(hc.position) < 2.0, tag + ": crouching you are hidden")
 		# An enemy far out in front: the line to the HEAD goes through the hole, the line to the
 		# chest and the legs is stopped by the wall / the ground.
-		var far := Vector3(x, 0.2, zf - 40.0)
+		var far := Vector3(x, 0.0, zf - 40.0)
+		far.y = (get_tree().get_first_node_in_group("terrain") as TerrainGenerator).get_height(far.x, far.z) + 1.5 # (F1: the field rises; he fires from his shoulder)
 		check(hit(space, far, eye).is_empty(), tag + ": an enemy straight ahead can hit the head (through the hole)")
 		check(not hit(space, far, Vector3(x, -0.5, zf + 0.4)).is_empty(), tag + ": ... but not the chest")
 		check(not hit(space, far + Vector3(30, 0, 0), eye).is_empty(), tag + ": ... and nobody far off to the side (36 deg)")

@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://resources/shaders/field_prop.gdshader" id="1_bgi0y"]
+[ext_resource type="Texture2D" path="res://assets/textures/bark.png" id="2_3qfgj"]
+[ext_resource type="Texture2D" path="res://assets/textures/snow_mask.png" id="3_s3c6y"]
+[ext_resource type="Texture2D" path="res://assets/textures/field_stone.png" id="4_xicnd"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_bgi0y")
+shader_parameter/stone_texture = ExtResource("4_xicnd")
+shader_parameter/bark_texture = ExtResource("2_3qfgj")
+shader_parameter/noise_texture = ExtResource("3_s3c6y")
+shader_parameter/stone_tint = null
+shader_parameter/wood_tint = null
+shader_parameter/broken_color = null
+shader_parameter/snow_color = null
+shader_parameter/stone_snow = null
+shader_parameter/wood_snow = null

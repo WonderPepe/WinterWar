@@ -22,7 +22,6 @@
 [ext_resource type="ArrayMesh" path="res://levels/baked/snow_ramp_snow_mesh.res" id="22_4b7wo"]
 [ext_resource type="ArrayMesh" path="res://levels/baked/snow_bunker_snow_mesh.res" id="23_x6sc1"]
 [ext_resource type="Script" path="res://scripts/world/deep_snow_zone.gd" id="24_w55l6"]
-[ext_resource type="Material" path="res://resources/materials/snow_drift.tres" id="25_6p073"]
 [ext_resource type="NavigationMesh" path="res://levels/test_level_navmesh.res" id="26_uwnq0"]
 [ext_resource type="PackedScene" path="res://scenes/props/ammo_crate.tscn" id="27_f6uq2"]
 [ext_resource type="Script" path="res://scripts/world/ammo_crate.gd" id="28_pes0k"]
@@ -43,6 +42,29 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_10.res" id="101_tr10"]
 [ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_11.res" id="102_tr11"]
 [ext_resource type="ArrayMesh" path="res://assets/models/trench/trench_12.res" id="103_tr12"]
+[ext_resource type="Script" path="res://scripts/world/battlefield.gd" id="f1_script"]
+[ext_resource type="Resource" path="res://levels/baked/field_data.res" id="f1_data"]
+[ext_resource type="Material" path="res://resources/materials/field_plants.tres" id="f1_plants"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_prop_far_1.res" id="f1_prop_far_1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_prop_far_2.res" id="f1_prop_far_2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_prop_far_3.res" id="f1_prop_far_3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_prop_far_4.res" id="f1_prop_far_4"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_prop_near_1.res" id="f1_prop_near_1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_prop_near_2.res" id="f1_prop_near_2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_prop_near_3.res" id="f1_prop_near_3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_prop_near_4.res" id="f1_prop_near_4"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_plants_far_1.res" id="f1_plants_far_1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_plants_far_2.res" id="f1_plants_far_2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_plants_far_3.res" id="f1_plants_far_3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_plants_far_4.res" id="f1_plants_far_4"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_plants_near_1.res" id="f1_plants_near_1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_plants_near_2.res" id="f1_plants_near_2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_plants_near_3.res" id="f1_plants_near_3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_plants_near_4.res" id="f1_plants_near_4"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_wire_near_1.res" id="f1_wire_near_1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_wire_near_2.res" id="f1_wire_near_2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_wire_near_3.res" id="f1_wire_near_3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/field/field_wire_near_4.res" id="f1_wire_near_4"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bkbeam"]
 size = Vector3(5, 0.28, 0.28)
@@ -302,15 +324,15 @@ _surfaces = [{
 [sub_resource type="Curve3D" id="Curve3D_5d3je"]
 bake_interval = 0.5
 _data = {
-"points": PackedVector3Array(-1, 0, -7.6666665, 1, 0, 7.6666665, -68, 0, -106, -2.3333333, 0, -15.166667, 2.3333333, 0, 15.166667, -62, 0, -60, -2.5, 0, -14.166667, 2.5, 0, 14.166667, -54, 0, -15, -1.6666666, 0, -10.666667, 1.6666666, 0, 10.666667, -47, 0, 25, -0.5, 0, -4, 0.5, 0, 4, -44, 0, 49),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+"points": PackedVector3Array(-1, 0, -7.6666667, 1, 0, 7.6666667, -68, 0, -106, -2.3333333, 0, -15.1666667, 2.3333333, 0, 15.1666667, -62, 0, -60, -2.3333333, 0, -12.3333333, 2.3333333, 0, 12.3333333, -54, 0, -15, -1.3333333, 0, -7.8333333, 1.3333333, 0, 7.8333333, -48, 0, 14, -0.6666667, 0, -5.8333333, 0.6666667, 0, 5.8333333, -46, 0, 32, -0.3333333, 0, -2.8333333, 0.3333333, 0, 2.8333333, -44, 0, 49),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
 }
-point_count = 5
+point_count = 6
 
 [sub_resource type="Curve3D" id="Curve3D_ihpuy"]
 bake_interval = 0.5
 _data = {
-"points": PackedVector3Array(1.6666666, 0, -7, -1.6666666, 0, 7, 6, 0, -106, 2, 0, -12.666667, -2, 0, 12.666667, -4, 0, -64, -1.1666666, 0, -10.666667, 1.1666666, 0, 10.666667, -6, 0, -30, -1.6666666, 0, -9, 1.6666666, 0, 9, 3, 0, 0, -0.5, 0, -8.166667, 0.5, 0, 8.166667, 4, 0, 24, -0.33333334, 0, -4.1666665, 0.33333334, 0, 4.1666665, 6, 0, 49),
+"points": PackedVector3Array(1.6666667, 0, -7, -1.6666667, 0, 7, 6, 0, -106, 2, 0, -12.6666667, -2, 0, 12.6666667, -4, 0, -64, -1.1666667, 0, -10.6666667, 1.1666667, 0, 10.6666667, -6, 0, -30, -1.6666667, 0, -9, 1.6666667, 0, 9, 3, 0, 0, -0.5, 0, -8.1666667, 0.5, 0, 8.1666667, 4, 0, 24, -0.3333333, 0, -4.1666667, 0.3333333, 0, 4.1666667, 6, 0, 49),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
 }
 point_count = 6
@@ -318,10 +340,10 @@ point_count = 6
 [sub_resource type="Curve3D" id="Curve3D_ynct4"]
 bake_interval = 0.5
 _data = {
-"points": PackedVector3Array(0.8333333, 0, -8, -0.8333333, 0, 8, 74, 0, -106, 2.6666667, 0, -16, -2.6666667, 0, 16, 69, 0, -58, 3.3333333, 0, -14.166667, -3.3333333, 0, 14.166667, 58, 0, -10, 2, 0, -9.833333, -2, 0, 9.833333, 49, 0, 27, 0.5, 0, -3.6666667, -0.5, 0, 3.6666667, 46, 0, 49),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+"points": PackedVector3Array(0.8333333, 0, -8, -0.8333333, 0, 8, 74, 0, -106, 2.6666667, 0, -16, -2.6666667, 0, 16, 69, 0, -58, 3, 0, -12.5, -3, 0, 12.5, 58, 0, -10, 1.6666667, 0, -7.1666667, -1.6666667, 0, 7.1666667, 51, 0, 17, 0.8333333, 0, -5.3333333, -0.8333333, 0, 5.3333333, 48, 0, 33, 0.3333333, 0, -2.6666667, -0.3333333, 0, 2.6666667, 46, 0, 49),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
 }
-point_count = 5
+point_count = 6
 
 [node name="TestLevel" type="Node3D" unique_id=468647320]
 
@@ -342,6 +364,7 @@ directional_shadow_max_distance = 70.0
 script = ExtResource("2_m2xr1")
 noise = SubResource("FastNoiseLite_b8rxm")
 snow_material = ExtResource("3_hj2pq")
+field = ExtResource("f1_data")
 
 [node name="MapBounds" type="StaticBody3D" parent="." unique_id=1755813991 groups=["navigation_source"]]
 
@@ -363,6 +386,7 @@ shape = SubResource("BoxShape3D_0uxjv")
 
 [node name="Forest" type="Node3D" parent="." unique_id=1573767989 groups=["navigation_source"]]
 script = ExtResource("4_04rbu")
+lone_trees = 0
 trunk_material = ExtResource("5_ndqk6")
 foliage_material = ExtResource("6_c5dyf")
 tree_line_material = ExtResource("7_7doj7")
@@ -640,31 +664,113 @@ mesh = ExtResource("23_x6sc1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0, -20)
 script = ExtResource("24_w55l6")
 size = Vector3(26, 4, 14)
-drift_material = ExtResource("25_6p073")
 
 [node name="DeepSnow2" type="Area3D" parent="DeepSnowZones" unique_id=1691864549]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, -55)
 script = ExtResource("24_w55l6")
 size = Vector3(30, 4, 16)
-drift_material = ExtResource("25_6p073")
 
 [node name="DeepSnow3" type="Area3D" parent="DeepSnowZones" unique_id=226092583]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -85)
 script = ExtResource("24_w55l6")
 size = Vector3(24, 4, 18)
-drift_material = ExtResource("25_6p073")
 
 [node name="DeepSnow4" type="Area3D" parent="DeepSnowZones" unique_id=1938205225]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 0, 5)
 script = ExtResource("24_w55l6")
 size = Vector3(22, 4, 12)
-drift_material = ExtResource("25_6p073")
 
 [node name="DeepSnow5" type="Area3D" parent="DeepSnowZones" unique_id=1147007350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 32)
 script = ExtResource("24_w55l6")
 size = Vector3(40, 4, 8)
-drift_material = ExtResource("25_6p073")
+
+[node name="Battlefield" type="Node3D" parent="." unique_id=1801000000]
+script = ExtResource("f1_script")
+data = ExtResource("f1_data")
+plants_material = ExtResource("f1_plants")
+
+[node name="Pieces" type="Node3D" parent="Battlefield" unique_id=1801000001]
+
+[node name="PropFar1" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000002]
+cast_shadow = 0
+mesh = ExtResource("f1_prop_far_1")
+
+[node name="PropFar2" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000003]
+cast_shadow = 0
+mesh = ExtResource("f1_prop_far_2")
+
+[node name="PropFar3" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000004]
+cast_shadow = 0
+mesh = ExtResource("f1_prop_far_3")
+
+[node name="PropFar4" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000005]
+cast_shadow = 0
+mesh = ExtResource("f1_prop_far_4")
+
+[node name="PropNear1" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000006]
+mesh = ExtResource("f1_prop_near_1")
+
+[node name="PropNear2" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000007]
+mesh = ExtResource("f1_prop_near_2")
+
+[node name="PropNear3" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000008]
+mesh = ExtResource("f1_prop_near_3")
+
+[node name="PropNear4" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000009]
+mesh = ExtResource("f1_prop_near_4")
+
+[node name="PlantsFar1" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000010 groups=["field_plants"]]
+cast_shadow = 0
+mesh = ExtResource("f1_plants_far_1")
+
+[node name="PlantsFar2" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000011 groups=["field_plants"]]
+cast_shadow = 0
+mesh = ExtResource("f1_plants_far_2")
+
+[node name="PlantsFar3" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000012 groups=["field_plants"]]
+cast_shadow = 0
+mesh = ExtResource("f1_plants_far_3")
+
+[node name="PlantsFar4" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000013 groups=["field_plants"]]
+cast_shadow = 0
+mesh = ExtResource("f1_plants_far_4")
+
+[node name="PlantsNear1" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000014 groups=["field_plants"]]
+cast_shadow = 0
+mesh = ExtResource("f1_plants_near_1")
+
+[node name="PlantsNear2" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000015 groups=["field_plants"]]
+cast_shadow = 0
+mesh = ExtResource("f1_plants_near_2")
+
+[node name="PlantsNear3" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000016 groups=["field_plants"]]
+cast_shadow = 0
+mesh = ExtResource("f1_plants_near_3")
+
+[node name="PlantsNear4" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000017 groups=["field_plants"]]
+cast_shadow = 0
+mesh = ExtResource("f1_plants_near_4")
+
+[node name="WireNear1" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000018]
+cast_shadow = 0
+visibility_range_end = 130.0
+mesh = ExtResource("f1_wire_near_1")
+
+[node name="WireNear2" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000019]
+cast_shadow = 0
+visibility_range_end = 130.0
+mesh = ExtResource("f1_wire_near_2")
+
+[node name="WireNear3" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000020]
+cast_shadow = 0
+visibility_range_end = 130.0
+mesh = ExtResource("f1_wire_near_3")
+
+[node name="WireNear4" type="MeshInstance3D" parent="Battlefield/Pieces" unique_id=1801000021]
+cast_shadow = 0
+visibility_range_end = 130.0
+mesh = ExtResource("f1_wire_near_4")
 
 [node name="Navigation" type="NavigationRegion3D" parent="." unique_id=1928741068]
 navigation_mesh = ExtResource("26_uwnq0")

@@ -41,6 +41,8 @@ Run with a Godot 4.7.2 binary from the project folder, e.g.
   `shots_l4.gd` (pictures into `tools/shots/`; options `b=4` battle, `only=gunner,door`, `pre=x_`).
 - `tools/trench/` (Python: `make_earth.py`, `make_mesh.py`, see its README) + `build_trench.gd` make the trench walls (L5); `test_l5.gd`,
   `shots_l5.gd` (same options as `shots_l4.gd`; prints draw calls and triangles per view).
+- `build_field.gd` makes the battlefield (F1; numbers at its top), then `bake_nav.gd`, then `test_field.gd`; `field/make_textures.py` draws its pictures. `shots_f1.gd` (views,
+  battle, quality, a real attack with tanks, the phone's battle; prints draw calls and triangles), `soak_f1.gd [wave=10]` (a whole attack, nobody shoots: who gets stuck? ~1 min, by hand).
 - `bake_csg.gd` bakes `levels/source/trench_csg.tscn` into `levels/baked/*.res` (then `build_bunker.gd`, L4, and `build_trench.gd`, L5); then rebuild the
   level (`build_scenes.gd`) and run `bake_nav.gd`. `make_sounds.py` synthesizes placeholder sounds.
 - Run tests through `tools/run.gd` (see above): `test_m1.gd` … `test_m5.gd`,

@@ -267,6 +267,12 @@ you work on. Update this file and the right note at the end of every milestone.
   L5 (28 Dec, owner-approved mockup): the trench "dug in a hurry" – log walls at the bunker / firing positions / ammunition niche, half finished walls
   beside them, bare earth elsewhere, ragged edge, slatted walkway; 12 pieces, picture only; bullets in bare earth throw soil (`tools/trench/`,
   `tools/build_trench.gd`, `scripts/world/trench_walls.gd`). Details `notes/graphics-and-web.md` "The trench dug in a hurry (L5)".
+  F1 (29 Dec, owner-approved mockups; plan `claude/plan-battlefield-look.md`): the battlefield – tank stones with five gaps, wire, boulders, stumps, shot-off trunks, logs, craters, a road
+  with telegraph poles, deep snow (only craters show earth), no lone spruces; made by `tools/build_field.gd` → then ALWAYS `bake_nav.gd`. Stones and wood = physics layer 6 "field"
+  (bullets, sight, player – never the soldiers' bodies, so nobody gets stuck), wire = layer 7. DP-27 gunners look for a place with a view (`notes/battle.md`). Details `notes/graphics-and-web.md` "The battlefield in front (F1)". F1b (owner's first test):
+  no plants between trench and stones, whole pines only at the forest, bare / broken pines + broken logs on the field; a Soviet who follows you up a ramp no longer gets stuck and still counts
+  (`Enemy.has_broken_in()`, `test_ramp.gd`). F1c / F1d: only 105 knee-high bushes, half the heather, a quarter fewer stumps / logs far out. Owner OK, 29 Dec. Next (owner: "wires later"): F1e wire belts at both
+  sides of the field (mockup made, project doc), then F2: six tank routes, soldiers use cover.
   L5 OK'd by the owner. Idea he finds interesting, not ordered: the trench wears down battle by battle. Next: play the public version on his phone; MB4 step 2 speed fixes if the dip list shows any. Full touch controls (`claude/plan-mobile-touch.md`) parked.
   Later: owner's choice – the rest of the UI plan (UX1 screen bugs, UX2 battle won → briefing, UX3, UX4 end
   screens, UX6), online co-op ON0–ON5 (plan in Claude Docs, project doc
@@ -332,7 +338,7 @@ you work on. Update this file and the right note at the end of every milestone.
   render black in WebGL / on AMD).
 - New `project.godot` settings, autoloads or `class_name`s: tell the owner **Project → Reload
   Current Project**.
-- Level geometry changed → re-bake the navmesh (`Navigation` in `levels/test_level.tscn`).
+- Level geometry or the battlefield changed → re-bake the navmesh (`tools/bake_nav.gd`; it reads physics layer 1 only).
 - Keep new art within the README's performance budget (web: ≤ 100 MB / target ≤ 30 MB compressed; may be
   exceeded for clear visual / gameplay gains – loading time and runtime performance first); web limits:
   `notes/graphics-and-web.md`.
@@ -341,7 +347,7 @@ you work on. Update this file and the right note at the end of every milestone.
 - `milestones.md` – milestone history, owner decisions per milestone, development ideas
 - `coop-issues.md` – co-op: what works, what breaks, status (NET2)
 - `architecture.md` – multiplayer architecture, co-op connection + load gate (NET1) + retry / day-screen hold (NET2), conventions, groups, physics layers, map coordinates
-- `graphics-and-web.md` – web export limits, quality presets, P1 graphics (sky, snow, forest LOD), weather per battle (B3), motion: spruce sway + cloud drift (V10a), ground tiles (TR1), the log bunker (L4), trench walls (L5)
+- `graphics-and-web.md` – web export limits, quality presets, P1 graphics (sky, snow, forest LOD), weather per battle (B3), motion: spruce sway + cloud drift (V10a), ground tiles (TR1), the log bunker (L4), trench walls (L5), the battlefield (F1)
 - `weapons.md` – Mosin/Suomi view models, Maxim, first-person arms (W1, W2, AR1 clothing), Suomi cocking handle + cases (W3), hit zones (D9), rifle-butt blow (MC1), puukko (MC3), Maxim draw calls (MP1), tripod + table (W4), handgrip + thumb trigger (W5)
 - `soldiers-effects-sound.md` – soldier mesh/poses, impact effects, audio buses, background sounds, bodies that stay (V10b) + baked body batches (V10c), Finnish soldier body for the other players (NET2b), hit information (HR1), wound reactions + blood (HR2), death falls (HR3) + settle / puffs / last cry (HR4)
 - `battle.md` – MatchDirector, assault, ammo/bandages, dusk, waves, suppression, officers, MGs, artillery, air raid (A1), saved run / retry / continue (D1), hand grenades (GR1) + throwing them back (GR2) + round a corner in the trench (GR3), trench countdown (TC1), bayonet charge (MC2) + death scene (MC4)

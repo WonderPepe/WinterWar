@@ -164,6 +164,8 @@ melee={
 3d_physics/layer_3="enemies"
 3d_physics/layer_4="triggers"
 3d_physics/layer_5="armour"
+3d_physics/layer_6="field"
+3d_physics/layer_7="wire"
 
 [physics]
 

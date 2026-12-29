@@ -1,6 +1,8 @@
 extends Node
 ## Automated test for MB4: the harder mobile battle and the lab dip-finder.
 
+const OPEN_LANE := preload("res://tools/open_lane.gd")
+
 var fails := 0
 var game: Node
 
@@ -95,7 +97,10 @@ func run() -> void:
 	check(not MobileBattle.covers_gunner(p), "upright on the gun: bullets can reach him")
 	# a Soviet straight in front, 40 m out, upright gunner: a clear line to his head
 	var space := get_tree().root.get_world_3d().direct_space_state
-	var from: Vector3 = gun().global_position + Vector3(0, 0.6, -40)
+	var terrain := get_tree().get_first_node_in_group("terrain") as TerrainGenerator
+	var from: Vector3 = gun().global_position + Vector3(0, 0, -40)
+	from.x = OPEN_LANE.x_near(get_tree(), from.x, from.z, 52.0, 1.5, 1.5, 0.3) # (F1: beside the tank stones)
+	from.y = terrain.get_height(from.x, from.z) + 1.5
 	var q := PhysicsRayQueryParameters3D.create(from, p.head.global_position, Tank.BULLET_MASK)
 	var h := space.intersect_ray(q)
 	check(not h.is_empty() and h.collider == p, "a shot from 40 m in front reaches the upright gunner's head")

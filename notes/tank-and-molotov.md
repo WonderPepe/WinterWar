@@ -18,7 +18,7 @@ Moved from CLAUDE.md (2026-11-01). Read when working on this area; keep it up to
 - Driving (host): `route` (Path3D, group `tank_route`, `Level/TankRoutes/TankRoute1..3`, builder
   `TANK_ROUTES` → `_smooth_curve()` Catmull-Rom handles) – `_distance` along the baked curve,
   hull yaw turns towards a point `look_ahead_m` ahead, height/pitch/roll from
-  `TerrainGenerator.get_height()` under 4 track points (smoothed). Routes end at z = 49 (owner:
+  `TerrainGenerator.get_height()` under 4 track points (smoothed). F1: they go through gaps in the tank stones (`LANES` in `tools/build_field.gd` = `TANK_ROUTES`). Routes end at z = 49 (owner:
   3 m closer than the first 46; nose at 51.3; trench front edge ≈ 57) and avoid the lone trees (test_t1 rebuilds their positions with
   ForestScatter's random numbers). Synced (StateSync): position, rotation, `turret_yaw`,
   `gun_pitch` (ALWAYS), `drive_speed`, `state` (ON_CHANGE). State enum: new values at the END.

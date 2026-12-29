@@ -30,8 +30,8 @@ const SOUNDS_DIR := "res://assets/audio/tank/"
 ## layer 3 out (soldiers must not shoot or hide each other), so they ask for layer 5 instead:
 ## bullets, sight and blast lines all stop at a tank or a wreck.
 const ARMOUR_LAYER := 0b10000
-const SIGHT_MASK := 0b10001 ## world + armour: what blocks an enemy's view and a blast.
-const BULLET_MASK := 0b10011 ## world + players + armour: what enemy bullets and shells hit.
+const SIGHT_MASK := 0b110001 ## world + armour + field (F1: stones, trunks): what blocks an enemy's view and a blast.
+const BULLET_MASK := 0b110011 ## world + players + armour + field: what enemy bullets and shells hit.
 
 @export_group("Driving")
 @export var speed: float = 2.0 ## m/s with nobody in sight (T-26 in snow: a fast walk).

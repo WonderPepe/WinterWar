@@ -1,6 +1,6 @@
 extends Node
 ## Applies the graphics quality setting (Settings autoload) to this level:
-## sun shadows, tree draw distance, fog, falling and drifting snow.
+## sun shadows, tree and bush draw distance, fog, falling and drifting snow.
 ## Runs when the game starts and whenever the player changes a setting.
 
 func _ready() -> void:
@@ -20,6 +20,9 @@ func apply() -> void:
 	if forest:
 		forest.set_visibility_end(p.tree_distance)
 		forest.set_detail_distance(p.tree_detail_distance)
+	var field := get_tree().get_first_node_in_group("battlefield") as Battlefield
+	if field:
+		field.set_plant_distance(p.plant_distance)
 	# Fog density and falling / drifting snow depend on the battle's weather too (B3): DuskLight.
 	var weather := get_tree().get_first_node_in_group("weather") as DuskLight
 	if weather:

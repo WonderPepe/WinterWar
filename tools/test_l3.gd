@@ -105,6 +105,12 @@ func run() -> void:
 		var up := m.global_position + Vector3(0, 0.6, 0)
 		floor_ok = floor_ok and (not ray(up, up + Vector3(3, 0, 0)).is_empty() or not ray(up, up + Vector3(0, 0, 3)).is_empty())
 	check(floor_ok, "every rear spawn stands on the trench floor (y -1.4) far behind the line (z > 95)")
+	# The walking map is built in the background: wait until it is there.
+	var map_ready: RID = get_tree().root.get_world_3d().navigation_map
+	for i in 600:
+		if not NavigationServer3D.map_get_path(map_ready, Vector3(0, 0, -60), Vector3(0, 0, 10), true).is_empty():
+			break
+		await get_tree().physics_frame
 	for x in [-40.0, 40.0]:
 		var res: Array = path_length(Vector3(x, -1.0, 105.5), Vector3(x * 0.75, -1.0, 61.0))
 		var path: PackedVector3Array = res[0]

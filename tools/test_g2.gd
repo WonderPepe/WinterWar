@@ -7,6 +7,8 @@ var game: Node
 var p: Player
 var spawner: WaveSpawner
 var terrain: TerrainGenerator
+const OPEN_LANE := preload("res://tools/open_lane.gd")
+
 var fails := 0
 
 
@@ -230,17 +232,17 @@ func run() -> void:
 	check(ResourceLoader.exists("res://assets/audio/officer_whistle_placeholder.wav"), "whistle sound (placeholder) exists")
 
 	# --- 4. DP-27 team ---
-	var gun_spot: Vector3 = ground(-30, -40)
-	var gunner: Enemy = spawn("soviet_mg_gunner", ground(-30, -60), gun_spot)
-	var helper: Enemy = spawn("soviet_rifleman", ground(-28, -61), gun_spot + Vector3(1.3, 0, 0.5))
+	var gun_x: float = OPEN_LANE.x_near(get_tree(), -30.0, -40.0, 40.0) # (F1: a place with a free line of fire)
+	var gun_spot: Vector3 = ground(gun_x, -40)
+	var gunner: Enemy = spawn("soviet_mg_gunner", ground(gun_x, -60), gun_spot)
+	var helper: Enemy = spawn("soviet_rifleman", ground(gun_x + 2.0, -61), gun_spot + Vector3(1.3, 0, 0.5))
 	gunner.mg_assistant = helper
 	helper.mg_gunner = gunner
 	helper.home_point = ground(-36, 38)
 	await physics(5)
 	check(gunner.visual.muzzle.position == SoldierMesh.MUZZLE_DP27 and gunner.mg_ammo == 47, "gunner scene: DP-27, 47-round pan")
 	# Player out in the open 100 m in front of them.
-	p.global_position = ground(-30, 60) + Vector3(0, 0.2, 0)
-	p.global_position = ground(-30, 40) + Vector3(0, 0.2, 0)
+	p.global_position = ground(gun_x, 40) + Vector3(0, 0.2, 0)
 	gunner.state = Enemy.State.PATROL
 	helper.state = Enemy.State.PATROL
 	t0 = Time.get_ticks_msec()

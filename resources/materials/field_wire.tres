@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://resources/shaders/field_plants.gdshader" id="1_v0nxy"]
+[ext_resource type="Texture2D" path="res://assets/textures/field_wire.png" id="2_i18iq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_v0nxy")
+shader_parameter/albedo_texture = ExtResource("2_i18iq")
+shader_parameter/texture_pixels = 512.0
+shader_parameter/fade_end = null

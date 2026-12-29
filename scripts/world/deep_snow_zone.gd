@@ -6,7 +6,7 @@ extends Area3D
 
 @export var size: Vector3 = Vector3(20, 4, 12) ## Width, height, depth of the zone in metres.
 @export var drift_height: float = 0.35 ## How far the drift visual sticks up from the ground.
-@export var drift_material: Material
+@export var drift_material: Material ## Empty = no drift is drawn (the zone still slows you down).
 
 
 func _ready() -> void:
@@ -31,6 +31,8 @@ func _ready() -> void:
 
 
 func _make_drift() -> void:
+	if drift_material == null:
+		return # F1: the battlefield's ground is shaped, no lumps of snow on it
 	# A squashed sphere half-buried in the ground looks like a snow drift.
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.5

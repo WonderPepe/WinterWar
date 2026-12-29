@@ -4,6 +4,8 @@ extends Node
 ## When a soldier is wounded or killed, the host sends WHERE he was hit (zone), where it came
 ## FROM (a yaw byte, relative to the way he faces) and how hard / what hurt him (cause).
 
+const OPEN_LANE := preload("res://tools/open_lane.gd")
+
 var fails := 0
 var game: Node
 var p: Player
@@ -118,7 +120,7 @@ func run() -> void:
 
 	# --- Head shot kill from the front.
 	info_when_dead.clear()
-	var h := spawn(10.0, 0.0, 0.0)
+	var h := spawn(OPEN_LANE.x_near(get_tree(), 10.0, 0.0, -6.0, 1.6, 1.6, 0.4), 0.0, 0.0) # (F1: nothing in between)
 	await frames(3)
 	shoot_from(h, Vector3.FORWARD, mosin, Vector3(0.0, 1.65, 0.0))
 	check(h.state == Enemy.State.DEAD and h.visual.death_zone == Enemy.HitZone.HEAD, "head shot kill: zone HEAD")

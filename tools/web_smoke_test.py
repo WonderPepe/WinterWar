@@ -10,6 +10,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.join(os.getcwd(), "export", "web")
 SHOTS = os.path.join(os.getcwd(), "tools", "shots")
 PORT = 8061
+LOAD = 90
 
 def serve():
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
@@ -37,11 +38,18 @@ async def main():
         print(f"engine started: {started} ({time.time() - t0:.1f} s)")
         await asyncio.sleep(5)
         await page.screenshot(path=os.path.join(SHOTS, "web_menu.png"))
-        await page.mouse.click(480, 197)  # Single Player (960x540 layout)
-        await asyncio.sleep(20)
-        await page.screenshot(path=os.path.join(SHOTS, "web_game.png"), timeout=180000)
-        await asyncio.sleep(25)  # the software renderer is slow: look again later
-        await page.screenshot(path=os.path.join(SHOTS, "web_game_later.png"), timeout=180000)
+        # The menu of UX5 (960 x 540 layout): NEW CAMPAIGN, then START in the difficulty panel.
+        await page.mouse.click(198, 275)
+        await asyncio.sleep(3)
+        await page.screenshot(path=os.path.join(SHOTS, "web_campaign.png"), timeout=180000)
+        for key in ("Enter", "Enter"):
+            await page.keyboard.press(key)
+            await asyncio.sleep(2)
+        await asyncio.sleep(LOAD)  # the software renderer is slow: shaders, warm-up
+        await page.screenshot(path=os.path.join(SHOTS, "web_loading.png"), timeout=300000)
+        await page.mouse.click(150, 480)
+        await asyncio.sleep(25)
+        await page.screenshot(path=os.path.join(SHOTS, "web_game.png"), timeout=300000)
         await browser.close()
     print("console errors:", errors if errors else "none")
     print("RESULT:", "OK" if started and not errors else "FAILED")

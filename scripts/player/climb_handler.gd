@@ -74,7 +74,7 @@ func find_ledge() -> Variant:
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = capsule
 	q.transform = Transform3D(Basis.IDENTITY, land + Vector3(0, player.stand_height / 2.0 + 0.1, 0))
-	q.collision_mask = 0b101 # world + tanks
+	q.collision_mask = 0b101 | Battlefield.LAYER # world + tanks + stones and trunks
 	if not space.intersect_shape(q, 1).is_empty():
 		return null
 	return land

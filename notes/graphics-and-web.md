@@ -305,3 +305,39 @@ Bunker            StaticBody3D  the old collision (bunker_shape.res) + PlankFloo
 - Bullets: `ImpactEffects.spawn_impact` asks `trench_walls.gd hit()`: log wall → the hole sits on the round log; bare earth → lumps of soil ("earth" spray), no hole.
 - Cost (draw calls / triangles, battle 4, same views before → after): along the trench 98 / 238 000 → 105 / 254 000; at the bunker's back 91 / 193 000 →
   88 / 174 000; rear trench 102 / 265 000 → 101 / 255 000; from the enemy's side 114 / 281 000 → 119 / 293 000. 83 000 triangles in all, out of view = not drawn.
+
+## The battlefield in front (F1, 29 Dec 2026)
+Owner's photos SA-kuva 144612, 144616 and one of a road with telegraph poles. `Battlefield` in `test_level.tscn` (`scripts/world/battlefield.gd`):
+```
+Terrain          field = field_data.res (FieldData): folds, 26 craters, road, a rise of 4.4 m towards the forest
+Forest           lone_trees 0 (the forests themselves are unchanged)
+Battlefield      makes three bodies when the battle starts: Stones, Wood (layer 6 "field"), Wire (layer 7 "wire")
+└─ Pieces        20 merged meshes: PropFar/Near1…4 (stone + wood), PlantsFar/Near1…4, WireNear1…4
+Navigation       walking map with a hole for everything a man walks round (about 700 of them)
+```
+- **Made by `tools/build_field.gd`** (all numbers at its top, fixed seeds) → then ALWAYS `bake_nav.gd` → `test_field.gd`. Pictures: `tools/field/make_textures.py`
+  (drawn by the script, no photo). Never edit the .res files. The scene only links to them.
+- **Nobody can get stuck:** soldiers' bodies (mask 1 + 2) don't notice layers 6 and 7; the walking map alone leads them round. Bullets, sight, blasts,
+  grenades, bottles, the rifle butt and the player notice layer 6; only the player notices the wire.
+- The navigation bake reads **layer 1 only**: `add_walking_obstacles()` puts tall stand-ins on layer 1 for the bake (tool + editor), never in the game.
+  Stumps farther out than z = −8 are left out (you can't see it from the trench; every hole makes the map bigger: 6 912 → 13 264 polygons,
+  finding a way across the field 0.4 → 1.1 ms on the cloud computer, only when a soldier gets a new goal).
+- **What you see:** the standing eye is ~0.2 m above the ground, so the field RISES towards the forest (a lower field would hide behind the ground in front),
+  the tank stones stand in a 0.3 m dip and nothing near the trench is tall. `test_field` guards it: ≥ 85 % of standing men's heads seen, 25–80 % of lying ones.
+- Ground: `get_height()` = the old hills + `FieldData.lift_at()` (0 from z = 52 on: trench untouched). Vertex colour blue < 1 = crater earth, alpha < 1 = road.
+  Owner: deep snow everywhere, **only craters show earth**. The five smooth snow lumps are gone (`drift_material` empty); the slow zones still work.
+- `field_prop.gdshader`: stones and wood in one material (vertex alpha says which). `field_plants.gdshader`: pictures with holes; quality level sets how far
+  (`plant_distance` 60 / 90 / 120 m). Pieces beyond z = −20 throw no shadow.
+- The snow on the trench edge is a little darker now (`trench_earth.tres` `snow_color` 0.80, 0.85, 0.94) so that it matches the field. Darker still shows flat facets.
+- Tank stones: 2.7 m apart (≈ 1.7 m free: a man fits, a T-26 (2.4 m) doesn't); five gaps, `LANES` in the build script; routes 1–3 of the level are lanes 1, 3, 5,
+  lanes 2, 4, 6 are free for F2.
+- F1b: from the trench to the tank stones no plants, only stumps, logs, stones (`PLANTS_FROM_STONES`). Whole pines only at the forest (`PINES_BEHIND_Z`); on the field bare trunks,
+  pines broken in two (crown beside the trunk) and logs splintered at both ends. Triangle limit in `test_field`: 45 000 (F1d: 41 900).
+- F1c / F1d (owner): 105 bushes (from 420), knee high at most (`BUSH_HEIGHT`: taller ones hid the Soviets), 85 tufts of heather (from 170); a quarter of the stumps and logs beyond z = −20 are
+  left out: `leave_out` / `_thin_out()` plans a thing but doesn't build it, so everything else keeps its place. Plants cost next to nothing (1 500 triangles, 8 meshes, no physics): their number is a question of looks, not of speed.
+- **Cost after F1c** (same views, attack running; a run differs by a few thousand from the next, the men stand elsewhere): normal view 155 / 312 000, enemy's side 218 / 403 000 (at the budget's edge, a hair over;
+  the player hardly ever sees it: add nothing out there
+  without taking something away); phone battle 29 / 179 000. Web data file 50.8 MB.
+- **Cost** (F1, High, battle 3 with an attack running, before → after): normal view 170 → 146 draw calls, 234 000 → 298 000 triangles; Mosin sights 146 → 101, 198 000 → 238 000; from the
+  enemy's side 226 → 202, 329 000 → 381 000 (budget 300 / 400 000). The phone's battle, empty field: 47 → 29 draw calls, 152 000 → 179 000 triangles. During the loading warm-up 371 000 → 418 000.
+  Fewer draw calls because the lone spruces are gone. Web data file 46.2 → 50.7 MB (≈ +2.3 MB compressed). FPS on real hardware: not measured yet.

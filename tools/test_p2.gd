@@ -62,7 +62,8 @@ func run() -> void:
 	var pfx: PlayerFX = p.get_node("PlayerFX")
 	check(pfx.drift.top_level and pfx.drift.emitting, "drifting snow around the player (High)")
 	check(pfx.breath.get_parent() == p.camera, "breath vapour in front of the camera")
-	p.global_position = Vector3(-10, 0.5, 30)
+	var ground_y: float = (get_tree().get_first_node_in_group("terrain") as TerrainGenerator).get_height(-10, 30)
+	p.global_position = Vector3(-10, ground_y + 0.3, 30)
 	await get_tree().physics_frame
 	var heard_step := false
 	for i in 40:

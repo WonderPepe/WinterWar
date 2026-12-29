@@ -746,10 +746,11 @@ func _build_level(mats: Dictionary) -> Node:
 # ---------------------------------------------------------------- T1: tank
 ## Tank routes (x, z): from the forest edge in the south to just in front of the trench
 ## (front edge at z ≈ 57; the last point is where the tank stops). Height comes from the terrain.
+## F1: they go through gaps in the tank stones – keep in step with LANES in tools/build_field.gd.
 const TANK_ROUTES := [
-	[Vector2(-68, -106), Vector2(-62, -60), Vector2(-54, -15), Vector2(-47, 25), Vector2(-44, 49)],
+	[Vector2(-68, -106), Vector2(-62, -60), Vector2(-54, -15), Vector2(-48, 14), Vector2(-46, 32), Vector2(-44, 49)],
 	[Vector2(6, -106), Vector2(-4, -64), Vector2(-6, -30), Vector2(3, 0), Vector2(4, 24), Vector2(6, 49)],
-	[Vector2(74, -106), Vector2(69, -58), Vector2(58, -10), Vector2(49, 27), Vector2(46, 49)],
+	[Vector2(74, -106), Vector2(69, -58), Vector2(58, -10), Vector2(51, 17), Vector2(48, 33), Vector2(46, 49)],
 ]
 const T26_TURRET := Vector3(0.014, 1.5, 0.07)       # turret ring centre (model is in metres)
 const T26_TRUNNION := Vector3(0.022, 1.888, -0.654) # where the gun turns up/down

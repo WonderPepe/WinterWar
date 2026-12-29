@@ -128,7 +128,7 @@ properties/16/replication_mode = 1
 
 [node name="Player" type="CharacterBody3D" unique_id=992209146]
 collision_layer = 2
-collision_mask = 7
+collision_mask = 103
 floor_max_angle = 0.80285144
 floor_snap_length = 0.3
 script = ExtResource("1_y4r1p")

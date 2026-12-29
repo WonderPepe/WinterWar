@@ -21,7 +21,7 @@ const KNIFE_SLOT: int = 2
 @export var hip_position: Vector3 = Vector3(0.13, -0.17, -0.3) ## Gun position (from the eye) when not aiming.
 @export var base_fov: float = 75.0
 @export var friendly_fire: bool = false
-@export_flags_3d_physics var shot_collision_mask: int = 0b111 ## What bullets can hit.
+@export_flags_3d_physics var shot_collision_mask: int = 0b100111 ## What bullets can hit.
 @export var wall_check_distance: float = 0.9 ## Pull the gun back when a wall is closer than this.
 @export var switch_time: float = 0.4
 
