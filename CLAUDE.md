@@ -262,7 +262,7 @@ you work on. Update this file and the right note at the end of every milestone.
   door posts with spiked planks, plank-lined firing hole; bark cut out of his photo, light worked out beforehand (`tools/bunker/`,
   `tools/build_bunker.gd`, `scripts/world/bunker_room.gd`). Picture only, plus collision for the plank floor (3 cm) and the beams. Details
   `notes/graphics-and-web.md` "The log bunker (L4)".
-  Public v0.17.0 (28 Dec: L4, L5). Before: v0.16.1 (28 Dec: UX10), v0.16.0 (27 Dec: T7, T8, QF1), v0.15.0 (25 Dec: the mobile battle MB1–MB4 + MP1–MP2d, W4, W5, UX9; Web preset now also
+  Public v0.18.0 (29 Dec: F1). Before: v0.17.0 (28 Dec: L4, L5), v0.16.1 (28 Dec: UX10), v0.16.0 (27 Dec: T7, T8, QF1), v0.15.0 (25 Dec: the mobile battle MB1–MB4 + MP1–MP2d, W4, W5, UX9; Web preset now also
   with phone textures).
   L5 (28 Dec, owner-approved mockup): the trench "dug in a hurry" – log walls at the bunker / firing positions / ammunition niche, half finished walls
   beside them, bare earth elsewhere, ragged edge, slatted walkway; 12 pieces, picture only; bullets in bare earth throw soil (`tools/trench/`,

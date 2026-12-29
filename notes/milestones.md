@@ -987,3 +987,6 @@ and logs far away is ok. reduce max 25 %." → bushes 420 → 210; beyond z = �
 **F1d (29 Dec), owner:** "reduce still the long bushes or heather. it can be reduced 50%. the long bushes which are almost height of enemy waist, reduce visibility." → bushes 210 → 105 and the
 ones left only knee high (0.4–0.65 m, were 0.8–1.9 m), heather 170 → 85. F1–F1d committed 29 Dec (owner OK).
 Wire belts at both sides: mockup made, owner: "let's do wires later" (project doc `claude/plan-battlefield-look.md`, "F1e").
+
+## Public v0.18.0 (2026-12-29)
+F1 (the battlefield in front of the trench, F1–F1d) with the ramp fix. The new field has not been measured on the owner's phone yet.

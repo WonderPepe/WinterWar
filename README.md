@@ -52,10 +52,10 @@ Godot 4.7, GDScript, Compatibility renderer (so it can be exported to the web).
 ## Performance budget (measured after P1 graphics, High quality)
 | | Now | Budget for future graphics |
 |---|---|---|
-| Draw calls per frame | ~165 average, ~220 max | ≤ 300 |
-| Triangles per frame (incl. shadows) | ~275 000 | ≤ 400 000 |
+| Draw calls per frame | 183 average, 258 max (owner's benchmark after F1, 29 Dec 2026) | ≤ 300 |
+| Triangles per frame (incl. shadows) | ~329 000 (same benchmark) | ≤ 400 000 |
 | CPU: physics (16 enemies; 24 since v0.12: ~+1 ms) | ~2.5–3 ms (desktop) | ≤ 8 ms total in the browser |
-| Download (web) | ~86 MB (≈40 MB compressed; after L4 + L5, the wood of the log bunker and the earth of the trench: +7 MB, ≈ +4.5 MB compressed; v0.16.0 was ~79 / ≈35 – the phone texture formats are +12 MB, ≈ +6 MB compressed of it) | ≤ 100 MB uncompressed, target ≤ 30 MB transferred (compressed). May be exceeded when visual quality or gameplay justify it – browser loading time and runtime performance come first (owner, 12 Dec 2026) |
+| Download (web) | ~91 MB (≈42 MB compressed; F1, the battlefield: +4.5 MB, ≈ +2.3 MB compressed; L4 + L5, the wood of the log bunker and the earth of the trench: +7 MB, ≈ +4.5 MB; v0.16.0 was ~79 / ≈35 – the phone texture formats are +12 MB, ≈ +6 MB compressed of it) | ≤ 100 MB uncompressed, target ≤ 30 MB transferred (compressed). May be exceeded when visual quality or gameplay justify it – browser loading time and runtime performance come first (owner, 12 Dec 2026) |
 | Textures | 6 generated textures, ≤ 2048 px, VRAM-compressed | ≤ 2048 px, VRAM-compressed |
 
 ## Graphics (P1: clear freezing day)
